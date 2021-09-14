@@ -6,7 +6,7 @@
 - Implement backup files (.bak) when editing PAL/TRN
     - A copy of the PAL/TRN file is created automatically (e.g. redv.trn.bak)
         - Only if it does not exist and only when saving
-    - Add associated setting in the settings dialog
+    - Add setting to enable/disable the feature (enabled by default)
 - Add export options for level tiles to be compatible with Tiled
     - https://github.com/diasurgical/modding-tools/tree/master/Tiled
     - Special tiles must be merged into the spritesheet (for the right tiles)
