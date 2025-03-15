@@ -501,6 +501,7 @@ QString PaletteWidget::getSelectedPath() const
         if (valuePair.first == this->ui->pathComboBox->currentText())
             return key;
     }
+    return getWidgetsDefaultPath();
 }
 
 static QRectF getColorCoordinates(quint8 index)
