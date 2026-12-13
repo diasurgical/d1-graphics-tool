@@ -408,7 +408,7 @@ void MainWindow::openFile(const OpenAsParam &params)
     D1Trn *newUniqTrn = new D1Trn(newPal);
     newUniqTrn->load(D1Trn::IDENTITY_PATH);
 
-    D1Trn *newTrn = new D1Trn(newUniqTrn->getResultingPalette());
+    D1Trn *newTrn = new D1Trn(newUniqTrn->getResultingPalette(), true);
     newTrn->load(D1Trn::IDENTITY_PATH);
 
     QFileInfo celFileInfo = QFileInfo(openFilePath);

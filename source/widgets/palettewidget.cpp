@@ -665,7 +665,7 @@ void PaletteWidget::newOrSaveAsFile(const PWIDGET_CALLBACK_TYPE action)
         newPal = new D1Pal();
         break;
     case PaletteType::Translation:
-        newPal = new D1Trn(mw->uniqTrnWidget()->trn()->getResultingPalette());
+        newPal = new D1Trn(mw->uniqTrnWidget()->trn()->getResultingPalette(), true);
         break;
     case PaletteType::UniqTranslation:
         newPal = new D1Trn(mw->paletteWidget()->pal());
@@ -713,7 +713,7 @@ bool PaletteWidget::loadPalette(const QString &filepath)
         newPal = new D1Pal();
         break;
     case PaletteType::Translation:
-        newPal = new D1Trn(mw->uniqTrnWidget()->trn()->getResultingPalette());
+        newPal = new D1Trn(mw->uniqTrnWidget()->trn()->getResultingPalette(), true);
         break;
     case PaletteType::UniqTranslation:
         newPal = new D1Trn(mw->paletteWidget()->pal());

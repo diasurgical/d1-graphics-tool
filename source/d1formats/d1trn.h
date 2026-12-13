@@ -14,7 +14,9 @@ public:
     static constexpr const char *IDENTITY_NAME = "_null.trn";
 
     D1Trn() = default;
-    D1Trn(D1Pal *pal);
+    // baseMonsterTrn: DevilutionX (InitMonsterTRN) replaces 255 with 0 in base monster TRNs
+    // before applying them, so mirror that in the resulting palette (the stored data is untouched)
+    D1Trn(D1Pal *pal, bool baseMonsterTrn = false);
     ~D1Trn() = default;
 
     bool load(QString filepath) override;
@@ -40,5 +42,6 @@ private:
     bool modified;
     quint8 translations[D1TRN_TRANSLATIONS];
     D1Pal *palette = nullptr;
+    bool baseMonsterTrn = false;
     D1Pal resultingPalette;
 };

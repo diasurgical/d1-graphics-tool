@@ -1,7 +1,8 @@
 #include "d1trn.h"
 
-D1Trn::D1Trn(D1Pal *pal)
+D1Trn::D1Trn(D1Pal *pal, bool baseMonsterTrn)
     : palette(pal)
+    , baseMonsterTrn(baseMonsterTrn)
 {
 }
 
@@ -58,8 +59,10 @@ bool D1Trn::isModified() const
 void D1Trn::refreshResultingPalette()
 {
     for (int i = 0; i < D1TRN_TRANSLATIONS; i++) {
-        this->resultingPalette.setColor(
-            i, this->palette->getColor(this->translations[i]));
+        quint8 translation = this->translations[i];
+        if (this->baseMonsterTrn && translation == 255)
+            translation = 0;
+        this->resultingPalette.setColor(i, this->palette->getColor(translation));
     }
 }
 
