@@ -7,18 +7,26 @@ edit_uri = "edit/master/docs/"
 
 nav = [
   { "Home" = "index.md" },
-  { "Installation" = "installation.md" },
+  { "Getting Started" = [
+    { "Installation" = "getting-started/installation.md" },
+    { "Setting Up for Modding" = "getting-started/mod-setup.md" },
+  ]},
   { "Guides" = [
-    { "Editing Levels with Tiled" = "guides/level-editing-with-tiled.md" },
-    { "Restoring the Original Menu Fonts" = "guides/restoring-original-fonts.md" },
+    { "Fonts and UI" = [
+      { "Restoring the Original Menu Fonts" = "guides/fonts/restoring-original-fonts.md" },
+    ]},
+    { "Levels" = [
+      { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },
+    ]},
   ]},
   { "Reference" = [
+    { "File Formats" = "reference/file-formats.md" },
     { "Command Line" = "reference/command-line.md" },
     { "Game Data" = "reference/game-data.md" },
   ]},
   { "Development" = [
-    { "Building from Source" = "building.md" },
-    { "Contributing" = "contributing.md" },
+    { "Building from Source" = "development/building.md" },
+    { "Contributing" = "development/contributing.md" },
   ]},
   { "Changelog" = "changelog.md" },
 ]

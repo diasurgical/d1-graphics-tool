@@ -1,14 +1,21 @@
-# Editing levels with Tiled
+# Setting Up for Modding
+
+Out of the box, the tool knows the files of retail Diablo and Hellfire: which palette each graphic is shown with, the
+monsters and their color variants, and the tiles of the Tiled tilesets. A mod that changes these can tell the tool
+about it, and the Tiled kit needs a one-time setup before you can edit levels.
+
+## Game data of your mod
+
+The tables about the game's files come from a game data file. If your mod adds or changes palettes, monsters or tiles,
+make a copy of the built-in one, edit it and pick it in the settings under "Game data". If your mod is based on
+DevilutionX, you can also point "Monster variants" in the settings to its monster data folder (`assets/txtdata/monsters`), so the Variant selector offers the
+monsters your mod defines.
+The format of the file is described in [Game Data](../reference/game-data.md).
+
+## Setting up the Tiled kit
 
 The Tiled kit lets [Tiled](https://www.mapeditor.org/) open and save the DUN files that Diablo builds its fixed levels
-from, such as the quest areas and the town. The kit includes prefabricated stamps and a set of automapping rules that
-fill in the details of a level for you, such as wall shadows and tile fixes.
-
-![A Diablo level opened in Tiled](../assets/images/tiled/tiled.png)
-
-The kit doesn't include any of the game's art. This tool exports the tilesets it needs from your copy of the game.
-
-## Setting up
+from. It doesn't include any of the game's art, so the tilesets are exported from your copy of the game (or your mod).
 
 1. **Install Tiled.** Download it from [mapeditor.org](https://www.mapeditor.org/). Use version 1.5 or newer.
 
@@ -31,21 +38,19 @@ The kit doesn't include any of the game's art. This tool exports the tilesets it
     monster and object tilesets (`monsters.png`/`.tsx` and `objects.png`/`.tsx`). The tiles are drawn as they look in
     the game, including the arches of the cathedral and catacombs and the tree tops in town.
 
-    The same is available on the command line:
+    The same is available on the [command line](../reference/command-line.md):
 
     ```sh
     D1GraphicsTool convert --tiled DIABDAT.MPQ hellfire.mpq path/to/kit
     ```
 
-## Setting up Tiled
-
-1. **Open the project.** In Tiled, use File > Open File or Project and open `diablo.tiled-project` from the kit. The
+4. **Open the project.** In Tiled, use File > Open File or Project and open `diablo.tiled-project` from the kit. The
     project loads the DUN extension from the `extensions` folder and the automapping rules from `rules.txt`. If DUN
     files are not listed when opening a file, check that Project > Project Properties points to them:
 
     ![Project Properties with the extensions folder and the automapping rules](../assets/images/tiled/project-properties.png)
 
-2. **Snap to the subtiles.** DUN files place monsters and objects on subtiles, which are half the size of a tile. Go
+5. **Snap to the subtiles.** DUN files place monsters and objects on subtiles, which are half the size of a tile. Go
     to Edit > Preferences > Interface and set Fine grid divisions to `2`:
 
     ![The Fine grid divisions setting](../assets/images/tiled/fine-grid-divisions.png)
@@ -57,28 +62,4 @@ extension finds the tiles by their position in the tileset.
 
 ![The message about the number of columns of a tileset](../assets/images/tiled/tileset-columns-message.png)
 
-## Opening a DUN file
-
-The DUN files are in `levels` in DIABDAT.MPQ and in `nlevels` in hellfire.mpq. Extract the ones you want to edit with
-an MPQ tool, such as [Ladik's MPQ Editor](http://www.zezula.net/en/mpq/download.html).
-
-Before opening a DUN file, open the monster and object tilesets and the tileset of the level in Tiled (File > Open
-File or Project):
-
-| Tileset | Level |
-|---------|-------|
-| `tilesets/monsters.tsx` | Always |
-| `tilesets/objects.tsx` | Always |
-| `tilesets/tristram_mega.tsx` | Town |
-| `tilesets/cathedral_mega.tsx` | Cathedral |
-| `tilesets/catacombs_mega.tsx` | Catacombs |
-| `tilesets/caves_mega.tsx` | Caves |
-| `tilesets/hell_mega.tsx` | Hell |
-| `tilesets/crypt.tsx` | Crypt (Hellfire) |
-| `tilesets/hive.tsx` | Hive (Hellfire) |
-
-Then open the DUN file. The extension adds the open tilesets to the map, so keep only the tileset of the level open
-next to the monsters and objects. Save as a DUN file to use it in the game.
-
-The `stamps` folder has prefabricated pieces for each level type, for the Tile Stamps view of Tiled. Map > AutoMap
-applies the rules of `rules.txt` (shadows and tile fixes) to the map.
+You're now ready to [edit DUN files](../guides/levels/editing-dun-files.md).

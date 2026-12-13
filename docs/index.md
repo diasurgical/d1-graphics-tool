@@ -1,7 +1,8 @@
 # Diablo 1 Graphics Tool
 
 Diablo 1 Graphics Tool (D1GT) displays and edits the graphics of Diablo and Hellfire: CEL, CL2, CLX and PCX graphics,
-and the PAL, TRN, BIN, TIL, MIN, SOL and AMP files that go with them.
+and the PAL, TRN, BIN, TIL, MIN, SOL and AMP files that go with them. It converts them to and from ordinary images,
+in the GUI and on the command line, and exports the tilesets that the Tiled kit uses for editing levels.
 
 ![The main window with a monster sprite open](assets/images/main-window.png)
 
@@ -11,24 +12,10 @@ You may want to jump to:
 - Documentation for the [unreleased version](https://diasurgical.github.io/d1-modding-kit/prerelease/)
   (corresponds to the `master` branch).
 
-## Features
+## Getting started
 
-- Regular, level and compiled CEL support with animation.
-- Mono and multi-group CL2 support with animation.
-- PAL/TRN support.
-- Palette hits and color translation hits display.
-- Importing from and exporting to (multiple) image files (PNG, PCX, GIF, BMP, JPG, etc...).
-- Conversion between sprites/tilesets and image sheets (File > Import, Tileset > Update from Sheet), also on the
-  [command line](reference/command-line.md).
-- Exporting every graphic of the game, or the monster and object tilesets for Tiled, at once (Tools menu or command
-  line).
-- Browsing and opening the graphics of the game's MPQ archives (DIABDAT.MPQ, hellfire.mpq, spawn.mpq, ...), read-only.
+1. [Install the tool](getting-started/installation.md) and open the game's MPQ archives with File > Open MPQ.
+2. [Set it up for your mod](getting-started/mod-setup.md), including the Tiled kit if you want to edit levels.
+3. Pick a guide from the menu, or look up how the [file formats](reference/file-formats.md) fit together.
 
-## Useful links
-
-- [Installation](installation.md)
-- [Restoring the original menu fonts in DevilutionX](guides/restoring-original-fonts.md)
-- [Command line reference](reference/command-line.md)
-- [Game data for mods](reference/game-data.md)
-- [Changelog](changelog.md)
-- Questions and help: the [Diasurgical Discord](https://discord.gg/devilutionx)
+Questions and help: the [Diasurgical Discord](https://discord.gg/devilutionx).

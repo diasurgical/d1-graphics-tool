@@ -7,5 +7,5 @@ The kit does not include the game's art. Export the tilesets into this folder wi
 [D1GraphicsTool](https://github.com/diasurgical/d1-modding-kit) (Tools > Export Tiled Tilesets) from your copy of
 the game.
 
-See the guide for the setup:
-[Editing levels with Tiled](https://diasurgical.github.io/d1-modding-kit/latest/guides/level-editing-with-tiled/)
+See the guides for the [setup](https://diasurgical.github.io/d1-modding-kit/latest/getting-started/mod-setup/#setting-up-the-tiled-kit)
+and for [editing DUN files](https://diasurgical.github.io/d1-modding-kit/latest/guides/levels/editing-dun-files/).

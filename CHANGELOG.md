@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Applying translations to the colors of a sprite
 - Guide to restoring the original menu fonts in DevilutionX
 - Guide to editing levels with Tiled
+- Reference of the game's file formats
 - Documentation website
 - AppImage for Linux and MSI installer for Windows
 - macOS builds
