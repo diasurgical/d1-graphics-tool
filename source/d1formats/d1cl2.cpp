@@ -6,6 +6,9 @@
 #include <QDebug>
 #include <QList>
 #include <QMessageBox>
+#include <QVector>
+
+#include <cstring>
 
 quint16 D1Cl2Frame::computeWidthFromHeader(QByteArray &rawFrameData, bool isClx)
 {
@@ -302,27 +305,22 @@ quint8 *AppendClxFillRun(uint8_t color, unsigned width, quint8 *pBuf)
     return pBuf;
 }
 
-quint8 *AppendClxPixelsRun(D1GfxFrame *frame, int x, int y, unsigned width, quint8 *pBuf)
+quint8 *AppendClxPixelsRun(const quint8 *src, unsigned width, quint8 *pBuf)
 {
     while (width >= 0x41) {
         *pBuf = 0xBF;
         pBuf++;
-        for (int i = 0; i < 0x41; ++i) {
-            *pBuf = frame->getPixel(x + i, y).getPaletteIndex();
-            pBuf++;
-        }
+        memcpy(pBuf, src, 0x41);
+        pBuf += 0x41;
+        src += 0x41;
         width -= 0x41;
-        x += 0x41;
     }
     if (width == 0)
         return pBuf;
     *pBuf = 256 - width;
     pBuf++;
-    for (int i = 0; i < width; ++i) {
-        *pBuf = frame->getPixel(x + i, y).getPaletteIndex();
-        pBuf++;
-    }
-
+    memcpy(pBuf, src, width);
+    pBuf += width;
     return pBuf;
 }
 
@@ -340,15 +338,15 @@ quint8 *AppendClxTransparentRun(unsigned width, quint8 *pBuf)
     return pBuf;
 }
 
-quint8 *AppendClxPixelsOrFillRun(D1GfxFrame *frame, int x, int y, unsigned length, quint8 *pBuf)
+quint8 *AppendClxPixelsOrFillRun(const quint8 *src, unsigned length, quint8 *pBuf)
 {
-    int beginX = x;
-    int prevColorX = x;
+    const quint8 *begin = src;
+    const quint8 *prevColorBegin = src;
     unsigned prevColorRunLength = 1;
-    uint8_t prevColor = frame->getPixel(x, y).getPaletteIndex();
-    x++;
+    quint8 prevColor = *src;
+    src++;
     while (--length > 0) {
-        const uint8_t color = frame->getPixel(x, y).getPaletteIndex();
+        const quint8 color = *src;
         if (prevColor == color) {
             ++prevColorRunLength;
         } else {
@@ -356,25 +354,25 @@ quint8 *AppendClxPixelsOrFillRun(D1GfxFrame *frame, int x, int y, unsigned lengt
             // 3 appears to be optimal for most of our data (much better than 2, rarely very slightly worse than 4).
             constexpr unsigned MinFillRunLength = 3;
             if (prevColorRunLength >= MinFillRunLength) {
-                pBuf = AppendClxPixelsRun(frame, beginX, y, prevColorX - beginX, pBuf);
+                pBuf = AppendClxPixelsRun(begin, prevColorBegin - begin, pBuf);
                 pBuf = AppendClxFillRun(prevColor, prevColorRunLength, pBuf);
-                beginX = x;
+                begin = src;
             }
-            prevColorX = x;
+            prevColorBegin = src;
             prevColorRunLength = 1;
             prevColor = color;
         }
-        x++;
+        src++;
     }
 
     // Here we use 2 instead of `MinFillRunLength` because we know that this run
-    // is followed by transparent pixels.
+    // is followed by transparent pixels or the end of the frame.
     // Width=2 Fill command takes 2 bytes, while the Pixels command is 3 bytes.
     if (prevColorRunLength >= 2) {
-        pBuf = AppendClxPixelsRun(frame, beginX, y, prevColorX - beginX, pBuf);
+        pBuf = AppendClxPixelsRun(begin, prevColorBegin - begin, pBuf);
         pBuf = AppendClxFillRun(prevColor, prevColorRunLength, pBuf);
     } else {
-        pBuf = AppendClxPixelsRun(frame, beginX, y, prevColorX - beginX + prevColorRunLength, pBuf);
+        pBuf = AppendClxPixelsRun(begin, prevColorBegin - begin + prevColorRunLength, pBuf);
     }
     return pBuf;
 }
@@ -396,36 +394,41 @@ static quint8 *writeFrameData(D1GfxFrame *frame, quint8 *pBuf, bool isClx, int s
     pBuf += subHeaderSize;
 
     unsigned transparentRunWidth = 0;
+    // Palette indices of the pending solid run. CLX runs may span line ends,
+    // so for CLX this carries over to the next line; CL2 flushes it per line.
+    QVector<quint8> solidRun;
+    solidRun.reserve(frame->getWidth());
     for (int i = 1; i <= frame->getHeight(); i++) {
-        if ((i % CEL_BLOCK_HEIGHT) == 1) {
-            if (transparentRunWidth != 0) {
-                pBuf = AppendClxTransparentRun(transparentRunWidth, pBuf);
-                transparentRunWidth = 0;
-            }
-            if (!isClx) {
-                pHeader[i / CEL_BLOCK_HEIGHT] = SwapLE16(pBuf - reinterpret_cast<quint8 *>(pHeader)); // buf - SUB_HEADER_SIZE;
-            }
+        // CL2 frames have a sub-header with offsets to every 32nd line, so a
+        // transparent run must not span a block boundary. CLX has no such table.
+        if (!isClx && (i % CEL_BLOCK_HEIGHT) == 1) {
+            pBuf = AppendClxTransparentRun(transparentRunWidth, pBuf);
+            transparentRunWidth = 0;
+            pHeader[i / CEL_BLOCK_HEIGHT] = SwapLE16(pBuf - reinterpret_cast<quint8 *>(pHeader)); // buf - SUB_HEADER_SIZE;
         }
         int y = frame->getHeight() - i;
         // Process line:
-        unsigned solidRunWidth = 0;
         for (int x = 0; x < frame->getWidth(); x++) {
             D1GfxPixel pixel = frame->getPixel(x, y);
             if (pixel.isTransparent()) {
-                if (solidRunWidth != 0) {
-                    pBuf = AppendClxPixelsOrFillRun(frame, x - transparentRunWidth - solidRunWidth, y, solidRunWidth, pBuf);
-                    solidRunWidth = 0;
+                if (!solidRun.isEmpty()) {
+                    pBuf = AppendClxPixelsOrFillRun(solidRun.constData(), solidRun.size(), pBuf);
+                    solidRun.clear();
                 }
                 ++transparentRunWidth;
             } else {
                 pBuf = AppendClxTransparentRun(transparentRunWidth, pBuf);
                 transparentRunWidth = 0;
-                ++solidRunWidth;
+                solidRun.append(pixel.getPaletteIndex());
             }
         }
-        if (solidRunWidth != 0) {
-            pBuf = AppendClxPixelsOrFillRun(frame, frame->getWidth() - solidRunWidth, y, solidRunWidth, pBuf);
+        if (!isClx && !solidRun.isEmpty()) {
+            pBuf = AppendClxPixelsOrFillRun(solidRun.constData(), solidRun.size(), pBuf);
+            solidRun.clear();
         }
+    }
+    if (!solidRun.isEmpty()) {
+        pBuf = AppendClxPixelsOrFillRun(solidRun.constData(), solidRun.size(), pBuf);
     }
     pBuf = AppendClxTransparentRun(transparentRunWidth, pBuf);
     if (isClx) {
