@@ -1,0 +1,171 @@
+name: Release
+
+# Releases are immutable once published, so assets must exist before
+# the Publish button is pressed. Pushing a version tag builds the
+# assets and attaches them to a draft release (creating the draft if
+# one does not already exist). Publish the draft from the website
+# once all assets are present.
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build assets for'
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  RELEASE_TAG: ${{ github.event.inputs.tag || github.ref_name }}
+
+jobs:
+  linux:
+    name: Build Linux x64
+    # The .deb depends on the distro's Qt 6.2.4 packages, so build on the
+    # oldest Ubuntu that ships them to keep the package installable there.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # For workflow_dispatch, build the requested tag rather than
+          # whatever ref the workflow was dispatched from.
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake qt6-base-dev qt6-qpa-plugins libgl1-mesa-dev
+
+      - name: Configure
+        run: cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build -j $(nproc)
+
+      - name: Package
+        run: |
+          cd build
+          cpack -G DEB
+          mv ./*.deb ../D1GraphicsTool-Linux-x64.deb
+
+      - name: AppImage
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: 1
+          OUTPUT: D1GraphicsTool-Linux-x64.AppImage
+        run: |
+          DESTDIR=AppDir cmake --install build --prefix /usr
+          curl -sSfLO https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+          curl -sSfLO https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+          chmod +x linuxdeploy*.AppImage
+          QMAKE=$(command -v qmake6) ./linuxdeploy-x86_64.AppImage --appdir AppDir --plugin qt --output appimage
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: D1GraphicsTool-Linux-x64
+          path: |
+            D1GraphicsTool-Linux-x64.deb
+            D1GraphicsTool-Linux-x64.AppImage
+
+  windows:
+    name: Build Windows ${{ matrix.arch }}
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            qt_version: '6.2.4'
+            qt_arch: 'win64_msvc2019_64'
+            cmake_arch: x64
+          # Qt 6 has no 32-bit Windows builds, so x86 stays on Qt 5.
+          - arch: x86
+            qt_version: '5.15.2'
+            qt_arch: 'win32_msvc2019'
+            cmake_arch: Win32
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v3
+        with:
+          version: ${{ matrix.qt_version }}
+          arch: ${{ matrix.qt_arch }}
+          cache: 'true'
+
+      - name: Configure
+        run: cmake -S. -Bbuild -A ${{ matrix.cmake_arch }}
+
+      - name: Build
+        run: cmake --build build --config Release -j $env:NUMBER_OF_PROCESSORS
+
+      - name: Deploy Qt
+        shell: cmd
+        run: |
+          mkdir dist
+          copy build\Release\D1GraphicsTool.exe dist
+          cd dist
+          windeployqt D1GraphicsTool.exe --release --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --no-virtualkeyboard --no-translations --no-quick-import
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Compress-Archive `
+            -Path "dist/*" `
+            -DestinationPath "D1GraphicsTool-Windows-${{ matrix.arch }}.zip"
+
+      - name: Install WiX
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add --global WixToolset.UI.wixext/5.0.2
+
+      - name: MSI
+        run: |
+          cpack --config build/CPackConfig.cmake -G WIX -C Release -B build/package
+          Move-Item build/package/*.msi "D1GraphicsTool-Windows-${{ matrix.arch }}.msi"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: D1GraphicsTool-Windows-${{ matrix.arch }}
+          path: |
+            D1GraphicsTool-Windows-${{ matrix.arch }}.zip
+            D1GraphicsTool-Windows-${{ matrix.arch }}.msi
+
+  release:
+    name: Attach assets to draft
+    needs: [linux, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+
+      - name: Attach assets to the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          tag="$RELEASE_TAG"
+          # If a draft with this tag name already exists (e.g. written
+          # by hand on the website before pushing the tag), attach the
+          # assets to it without touching its notes. Otherwise create a
+          # fresh draft with auto-generated notes. A release that is
+          # already published is immutable; fail loudly in that case.
+          if gh release view "$tag" --json isDraft --jq .isDraft > /tmp/is_draft 2>/dev/null; then
+            if [ "$(cat /tmp/is_draft)" != "true" ]; then
+              echo "::error::Release $tag is already published and immutable; assets cannot be attached." >&2
+              exit 1
+            fi
+            echo "Uploading assets to existing draft $tag"
+            gh release upload "$tag" artifacts/* --clobber
+          else
+            echo "Creating draft release $tag"
+            gh release create "$tag" artifacts/* \
+              --draft --verify-tag --title "$tag" --generate-notes
+          fi

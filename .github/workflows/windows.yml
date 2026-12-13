@@ -41,3 +41,18 @@ jobs:
       with:
         name: D1GraphicsTool-Windows-x64
         path: dist
+
+    - name: Install WiX
+      run: |
+        dotnet tool install --global wix --version 5.0.2
+        wix extension add --global WixToolset.UI.wixext/5.0.2
+
+    - name: MSI
+      run: cpack --config build/CPackConfig.cmake -G WIX -C Release -B build/package
+
+    - name: Upload MSI
+      if: ${{ !env.ACT }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: D1GraphicsTool-Windows-x64-msi
+        path: build/package/*.msi

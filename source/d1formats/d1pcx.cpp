@@ -137,7 +137,7 @@ QVector<QRgb> readPalette(const QByteArray &data, const PcxHeader &header)
     if (header.bitsPerPixel == 8) {
         // VGA palette at the end of the file, grayscale if it is missing
         const qsizetype offset = data.size() - PCX_PALETTE_SIZE;
-        const bool hasPalette = offset >= 0 && static_cast<quint8>(data[offset]) == PCX_PALETTE_MARKER;
+        const bool hasPalette = offset >= 0 && static_cast<quint8>(data.constData()[offset]) == PCX_PALETTE_MARKER;
         const uchar *pal = reinterpret_cast<const uchar *>(data.constData() + offset + 1);
         for (int i = 0; i < 256; i++) {
             colors.append(hasPalette ? qRgb(pal[i * 3], pal[i * 3 + 1], pal[i * 3 + 2]) : qRgb(i, i, i));

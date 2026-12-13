@@ -90,42 +90,39 @@ set_target_properties(D1GraphicsTool PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
+include(GNUInstallDirs)
+
 install(TARGETS D1GraphicsTool
     BUNDLE DESTINATION .
-    LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR})
+    RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
 
 if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(D1GraphicsTool)
 endif()
 
+set(CPACK_PACKAGE_VENDOR "diasurgical")
+set(CPACK_PACKAGE_CONTACT "Anders Jenbo <anders@jenbo.dk>")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/diasurgical/d1-graphics-tool")
+set(CPACK_PACKAGE_DESCRIPTION "Diablo 1 Graphics Tool can open CEL/CL2 graphics files and display them with chosen color palette (PAL) and color translation (TRN) files.")
+set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Work with Diablo 1 graphics files")
+set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
+set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
+set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
 if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-  string(TOLOWER ${PROJECT_NAME} project_name)
-  set(CPACK_PACKAGE_NAME ${project_name})
-
-  # Common *nix files
   set(CPACK_STRIP_FILES TRUE)
-  install(TARGETS ${BIN_TARGET} DESTINATION bin)
-
-  set(desktop_file "${CMAKE_BINARY_DIR}/${PROJECT_NAME}")
-
-  install(FILES "${desktop_file}"
-    DESTINATION "/usr/bin/"
-    PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
-  )
 
   install(FILES "${PROJECT_SOURCE_DIR}/debian/usr/share/applications/${PROJECT_NAME}.desktop"
-    DESTINATION "/usr/share/applications"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/applications"
   )
 
   install(FILES "${PROJECT_SOURCE_DIR}/resources/icon.svg"
-    DESTINATION "/opt/d1-graphics-tool/"
-    RENAME "icon.svg"
+    DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps"
+    RENAME "d1graphicstool.svg"
   )
 
   # -G DEB
-  set(CPACK_PACKAGE_CONTACT "Anders Jenbo <anders@jenbo.dk>")
-  set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/diasurgical/d1-graphics-tool")
-  set(CPACK_PACKAGE_DESCRIPTION "Diablo 1 Graphics Tool can open CEL/CL2 graphics files and display them with chosen color palette (PAL) and color translation (TRN) files.")
+  string(TOLOWER ${PROJECT_NAME} project_name)
+  set(CPACK_PACKAGE_NAME ${project_name})
   set(CPACK_DEBIAN_PACKAGE_SECTION "graphics")
 
   if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
@@ -139,10 +136,43 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
   if(DPKG)
     list(APPEND CPACK_GENERATOR "DEB")
   endif()
+elseif(WIN32)
+  # Bundle the Qt runtime next to the executable when installing
+  get_target_property(qmake_executable Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
+  get_filename_component(qt_bin_dir "${qmake_executable}" DIRECTORY)
+  find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${qt_bin_dir}" REQUIRED)
+  install(CODE "
+    execute_process(
+      COMMAND \"${WINDEPLOYQT_EXECUTABLE}\"
+        --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler
+        --no-virtualkeyboard --no-translations --no-quick-import
+        \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/D1GraphicsTool.exe\"
+      COMMAND_ERROR_IS_FATAL ANY
+    )
+  ")
 
-  set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})
-  set(CPACK_PACKAGE_VERSION_MINOR ${PROJECT_VERSION_MINOR})
-  set(CPACK_PACKAGE_VERSION_PATCH ${PROJECT_VERSION_PATCH})
-  include(CPack)
+  # Ship the MSVC runtime as app-local DLLs
+  set(CMAKE_INSTALL_SYSTEM_RUNTIME_DESTINATION ${CMAKE_INSTALL_BINDIR})
+  include(InstallRequiredSystemLibraries)
 
+  # -G WIX
+  set(CPACK_PACKAGE_NAME "Diablo 1 Graphics Tool")
+  set(CPACK_PACKAGE_INSTALL_DIRECTORY "D1GraphicsTool")
+  set(CPACK_PACKAGE_EXECUTABLES "D1GraphicsTool;Diablo 1 Graphics Tool")
+  if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+    set(CPACK_PACKAGE_FILE_NAME "D1GraphicsTool-${PROJECT_VERSION}-Windows-x64")
+  else()
+    set(CPACK_PACKAGE_FILE_NAME "D1GraphicsTool-${PROJECT_VERSION}-Windows-x86")
+  endif()
+  # WiX wants .txt or .rtf
+  configure_file("${PROJECT_SOURCE_DIR}/LICENSE.md" "${CMAKE_BINARY_DIR}/LICENSE.txt" COPYONLY)
+  set(CPACK_RESOURCE_FILE_LICENSE "${CMAKE_BINARY_DIR}/LICENSE.txt")
+  set(CPACK_WIX_VERSION 4)
+  # Never change this, it is how Windows recognises newer versions as upgrades
+  set(CPACK_WIX_UPGRADE_GUID "C07AB7E1-DF5E-45F6-AD38-C15F1A81752D")
+  set(CPACK_WIX_PRODUCT_ICON "${PROJECT_SOURCE_DIR}/resources/icon.ico")
+  set(CPACK_WIX_PROGRAM_MENU_FOLDER ".")
+  set(CPACK_GENERATOR "WIX")
 endif()
+
+include(CPack)
