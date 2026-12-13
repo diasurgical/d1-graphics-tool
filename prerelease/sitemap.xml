@@ -4,25 +4,31 @@
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/</loc>
       </url>
       <url>
-        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/building/</loc>
-      </url>
-      <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/changelog/</loc>
       </url>
       <url>
-        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/contributing/</loc>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/development/building/</loc>
       </url>
       <url>
-        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/level-editing-with-tiled/</loc>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/development/contributing/</loc>
       </url>
       <url>
-        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/restoring-original-fonts/</loc>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/getting-started/installation/</loc>
       </url>
       <url>
-        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/installation/</loc>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/getting-started/mod-setup/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/fonts/restoring-original-fonts/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/levels/editing-dun-files/</loc>
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/command-line/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/file-formats/</loc>
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/game-data/</loc>
