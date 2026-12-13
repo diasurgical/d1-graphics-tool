@@ -75,6 +75,11 @@ endif()
 
 target_link_libraries(D1GraphicsTool PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
 
+if(MSVC)
+    # Qt 5.15 and older Qt 6 use stdext::make_checked_array_iterator, removed in VS 2026's STL
+    target_compile_options(D1GraphicsTool PRIVATE "/FI${PROJECT_SOURCE_DIR}/source/compat/msvc_stdext.h")
+endif()
+
 set_target_properties(D1GraphicsTool PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER d1-graphics-tool.savagesteel.net
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}

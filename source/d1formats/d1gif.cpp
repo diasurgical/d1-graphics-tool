@@ -237,7 +237,7 @@ bool D1Gif::save(const QString &filePath, const QList<QImage> &images, int frame
 
     if (animated) {
         // loop forever
-        out.append("\x21\xFF\x0B" "NETSCAPE2.0" "\x03\x01", 16);
+        out.append("\x21\xFF\x0BNETSCAPE2.0\x03\x01", 16);
         writeLE16(out, 0);
         out.append('\0');
     }
