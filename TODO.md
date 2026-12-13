@@ -11,7 +11,6 @@
 - TRN: DevilutionX replaces 255 with 0 in base monster TRNs before applying them (`InitMonsterTRN`), we display the raw value. Apply it to the resulting palette of the base translation only (not unique or player TRNs, and not to the saved data).
 - TRN variants: DevilutionX doesn't apply the base TRN to the walk animation of Counselor/Magistrate/Cabalist/Advocate (`magew.cl2`). `findMonsterTrnVariants` should offer no base TRN for those (unique TRN still applies).
 - CL2/CEL loaders read `rawData[o]` after `o++` without a bounds check, truncated frames read out of bounds.
-- CL2 writer: group offsets are written without `SwapLE32`.
 
 ### Upstream (DevilutionX)
 - `ClxApplyTrans` (`clx_render.cpp`) stores the `uint32_t` pixel data size in a `uint16_t remaining`, so frames with more than 64 KiB of pixel data get only partially translated, or the loop can run past the end of the sprite.
