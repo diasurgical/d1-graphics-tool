@@ -2015,9 +2015,13 @@ void LevelCelView::on_tileIndexEdit_returnPressed()
 
 void LevelCelView::on_minFrameHeightEdit_returnPressed()
 {
-    unsigned height = this->ui->minFrameHeightEdit->text().toUInt();
+    bool ok;
+    int height = this->ui->minFrameHeightEdit->text().toInt(&ok);
 
-    this->min->setSubtileHeight(height);
+    if (ok) {
+        this->min->setSubtileHeight(height); // Clamped to a sane range
+    }
+    // Refresh the edit with the height actually in use, discarding invalid input
     this->displayFrame();
 }
 

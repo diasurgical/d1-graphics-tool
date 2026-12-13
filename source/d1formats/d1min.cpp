@@ -1,5 +1,7 @@
 #include "d1min.h"
 
+#include <algorithm>
+
 #include <QBuffer>
 #include <QDebug>
 #include <QFile>
@@ -189,9 +191,7 @@ quint16 D1Min::getSubtileHeight()
 
 void D1Min::setSubtileHeight(int height)
 {
-    if (height == 0) {
-        return;
-    }
+    height = std::clamp(height, MIN_SUBTILE_HEIGHT, MAX_SUBTILE_HEIGHT);
     int width = this->subtileWidth;
     int diff = height - this->subtileHeight;
     if (diff > 0) {

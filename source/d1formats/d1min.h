@@ -15,6 +15,11 @@ class D1Min : public QObject {
     Q_OBJECT
 
 public:
+    // Subtile height is in micros (32px each). Ten already exceeds the visible
+    // screen height, and larger values only blow up memory and rendering time.
+    static constexpr int MIN_SUBTILE_HEIGHT = 1;
+    static constexpr int MAX_SUBTILE_HEIGHT = 10;
+
     D1Min() = default;
     ~D1Min() = default;
 

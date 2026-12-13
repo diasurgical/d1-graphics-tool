@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Base monster TRNs are now displayed the same way as in game (index 255 is treated as 0)
 - Replacing a tile assigned the wrong frames to its sub-tiles
 - Replacing a sub-tile no longer resets its properties
+- Entering a very large sub-tile height could freeze the application (the height is now limited to 1-10)
 
 ## 1.1.0 - 2024-12-14
 ### Fixed
