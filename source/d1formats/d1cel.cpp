@@ -150,15 +150,18 @@ bool D1Cel::load(D1Gfx &gfx, QString filePath, const OpenAsParam &params)
     return true;
 }
 
-static quint8 *writeFrameData(D1GfxFrame *frame, quint8 *pBuf, int subHeaderSize, bool writeHeader)
+static quint8 *writeFrameData(D1GfxFrame *frame, quint8 *pBuf, bool writeHeader)
 {
     // add optional {CEL FRAME HEADER}
+    // The header is always SUB_HEADER_SIZE bytes: readers (DevilutionX's CelToClx, our
+    // Auto-mode loader) only recognize a 10-byte header, so only the first 5 block offsets
+    // are stored, even for frames taller than 160px.
     quint8 *pHeader = pBuf;
     if (writeHeader) {
-        *(quint16 *)&pBuf[0] = SwapLE16(subHeaderSize); // SUB_HEADER_SIZE
+        *(quint16 *)&pBuf[0] = SwapLE16(SUB_HEADER_SIZE);
         *(quint32 *)&pBuf[2] = 0;
         *(quint32 *)&pBuf[6] = 0;
-        pBuf += subHeaderSize;
+        pBuf += SUB_HEADER_SIZE;
     }
     // convert to cel
     quint8 *pHead;
@@ -166,7 +169,7 @@ static quint8 *writeFrameData(D1GfxFrame *frame, quint8 *pBuf, int subHeaderSize
         pHead = pBuf;
         pBuf++;
         bool alpha = false;
-        if (writeHeader && (i % CEL_BLOCK_HEIGHT) == 1 /*&& (i / CEL_BLOCK_HEIGHT) * 2 < SUB_HEADER_SIZE*/) {
+        if (writeHeader && (i % CEL_BLOCK_HEIGHT) == 1 && (i / CEL_BLOCK_HEIGHT) * 2 < SUB_HEADER_SIZE) {
             *(quint16 *)(&pHeader[(i / CEL_BLOCK_HEIGHT) * 2]) = SwapLE16(pHead - pHeader); // pHead - buf - SUB_HEADER_SIZE;
         }
         for (int j = 0; j < frame->getWidth(); j++) {
@@ -202,22 +205,12 @@ bool D1Cel::writeFileData(D1Gfx &gfx, QFile &outFile)
 
     // calculate header size
     int HEADER_SIZE = 4 + 4 + numFrames * 4;
-    // calculate sub header size
-    int subHeaderSize = SUB_HEADER_SIZE;
-    for (int n = 0; n < numFrames; n++) {
-        D1GfxFrame *frame = gfx.getFrame(n);
-        if (writeHeader) {
-            int hs = (frame->getHeight() - 1) / CEL_BLOCK_HEIGHT;
-            hs = (hs + 1) * sizeof(quint16);
-            subHeaderSize = std::max(subHeaderSize, hs);
-        }
-    }
     // estimate data size
     int maxSize = HEADER_SIZE;
     for (int n = 0; n < numFrames; n++) {
         D1GfxFrame *frame = gfx.getFrame(n);
         if (writeHeader) {
-            maxSize += subHeaderSize; // SUB_HEADER_SIZE
+            maxSize += SUB_HEADER_SIZE;
         }
         maxSize += frame->getHeight() * (2 * frame->getWidth());
     }
@@ -231,7 +224,7 @@ bool D1Cel::writeFileData(D1Gfx &gfx, QFile &outFile)
     quint8 *pBuf = &buf[HEADER_SIZE];
     for (int n = 0; n < numFrames; n++) {
         D1GfxFrame *frame = gfx.getFrame(n);
-        pBuf = writeFrameData(frame, pBuf, subHeaderSize, writeHeader);
+        pBuf = writeFrameData(frame, pBuf, writeHeader);
         *(quint32 *)&buf[4 + 4 * (n + 1)] = SwapLE32(pBuf - buf);
     }
 
@@ -258,22 +251,12 @@ bool D1Cel::writeCompFileData(D1Gfx &gfx, QFile &outFile)
 
     headerSize += sizeof(quint32) * numGroups;
 
-    // calculate sub header size
-    int subHeaderSize = SUB_HEADER_SIZE;
-    for (int n = 0; n < numFrames; n++) {
-        D1GfxFrame *frame = gfx.getFrame(n);
-        if (writeHeader) {
-            int hs = (frame->getHeight() - 1) / CEL_BLOCK_HEIGHT;
-            hs = (hs + 1) * sizeof(quint16);
-            subHeaderSize = std::max(subHeaderSize, hs);
-        }
-    }
     // estimate data size
     int maxSize = headerSize;
     for (int n = 0; n < numFrames; n++) {
         D1GfxFrame *frame = gfx.getFrame(n);
         if (writeHeader) {
-            maxSize += subHeaderSize; // SUB_HEADER_SIZE
+            maxSize += SUB_HEADER_SIZE;
         }
         maxSize += frame->getHeight() * (2 * frame->getWidth());
     }
@@ -296,7 +279,7 @@ bool D1Cel::writeCompFileData(D1Gfx &gfx, QFile &outFile)
         pBuf += 4 + 4 * (ni + 1);
         for (int n = 0; n < ni; n++, idx++) {
             D1GfxFrame *frame = gfx.getFrame(idx); // TODO: what if the groups are not continuous?
-            pBuf = writeFrameData(frame, pBuf, subHeaderSize, writeHeader);
+            pBuf = writeFrameData(frame, pBuf, writeHeader);
             *(quint32 *)&hdr[4 + 4 * (n + 1)] = SwapLE32(pBuf - hdr);
         }
     }
