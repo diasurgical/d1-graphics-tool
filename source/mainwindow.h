@@ -26,7 +26,7 @@
 #include "widgets/palettewidget.h"
 
 #define D1_GRAPHICS_TOOL_TITLE "Diablo 1 Graphics Tool"
-#define D1_GRAPHICS_TOOL_VERSION "1.1.0"
+#define D1_GRAPHICS_TOOL_VERSION "1.2.0"
 
 enum class FILE_DIALOG_MODE {
     OPEN,         // open existing
