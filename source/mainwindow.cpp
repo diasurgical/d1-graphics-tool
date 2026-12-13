@@ -25,10 +25,10 @@
 #include "d1formats/d1cel.h"
 #include "d1formats/d1celtileset.h"
 #include "d1formats/d1cl2.h"
+#include "d1formats/d1pcx.h"
 #include "palette/monstertrnvariants.h"
 #include "ui_mainwindow.h"
 #include "widgets/palettewidget.h"
-#include "d1formats/pcx.h"
 
 MainWindow::MainWindow()
     : QMainWindow(nullptr)
@@ -360,7 +360,7 @@ void MainWindow::dragMoveEvent(QDragMoveEvent *event)
 {
     for (const QUrl &url : event->mimeData()->urls()) {
         QString path = url.toLocalFile().toLower();
-        if (path.endsWith(".cel") || path.endsWith(".cl2") || path.endsWith(".clx")) {
+        if (path.endsWith(".cel") || path.endsWith(".cl2") || path.endsWith(".clx") || path.endsWith(".pcx")) {
             event->acceptProposedAction();
             return;
         }
@@ -383,11 +383,12 @@ void MainWindow::openFile(const OpenAsParam &params)
     QString openFilePath = params.celFilePath;
 
     // Check file extension
+    const QString openFileSuffix = QFileInfo(openFilePath).suffix().toLower();
     if (!openFilePath.isEmpty()
-        && !openFilePath.toLower().endsWith(".cel")
-        && !openFilePath.toLower().endsWith(".cl2")
-        && !openFilePath.endsWith(".clx")
-        && !openFilePath.endsWith(".pcx")) {
+        && openFileSuffix != "cel"
+        && openFileSuffix != "cl2"
+        && openFileSuffix != "clx"
+        && openFileSuffix != "pcx") {
         return;
     }
 
@@ -491,9 +492,8 @@ void MainWindow::openFile(const OpenAsParam &params)
             QMessageBox::critical(this, "Error", "Failed loading CLX file: " + openFilePath);
             return;
         }
-    }
-    else if (openFilePath.toLower().endsWith(".pcx")) {
-        if (!Pcx::load(*this->gfx, openFilePath, params)) {
+    } else if (openFileSuffix == "pcx") {
+        if (!D1Pcx::load(*this->gfx, openFilePath)) {
             QMessageBox::critical(this, "Error", "Failed loading PCX file: " + openFilePath);
             return;
         }
@@ -616,6 +616,11 @@ void MainWindow::openFile(const OpenAsParam &params)
     // Select the first palette found in the same folder as the CEL/CL2 if it exists
     if (!firstPaletteFound.isEmpty())
         this->m_palWidget->selectPath(firstPaletteFound);
+
+    // A PCX carries its own palette, which matches the palette indices of the frame
+    if (openFileSuffix == "pcx" && D1Pal().load(openFilePath) && this->m_palWidget->loadPalette(openFilePath)) {
+        this->m_palWidget->selectPath(openFilePath);
+    }
 
     if (!isTileset && (openFilePath.toLower().endsWith(".cl2") || openFilePath.toLower().endsWith(".clx"))) {
         // Offer the translations in the same folder as the CL2 file
@@ -779,6 +784,18 @@ void MainWindow::saveFile(const QString &gfxPath)
             change = D1Cl2::save(*this->gfx, false, gfxPath);
         } else if (filePath.toLower().endsWith("clx")) {
             change = D1Cl2::save(*this->gfx, true, gfxPath);
+        } else if (filePath.toLower().endsWith("pcx")) {
+            if (!D1Pcx::canSave(*this->gfx)) {
+                QMessageBox::critical(this, "Error", "The frames are stacked vertically in a PCX file, so they must all have the same width.");
+                this->ui->statusBar->clearMessage();
+                return;
+            }
+            change = D1Pcx::save(*this->gfx, gfxPath);
+            if (!change) {
+                QMessageBox::critical(this, "Error", "Failed saving PCX file: " + gfxPath);
+                this->ui->statusBar->clearMessage();
+                return;
+            }
         } else {
             QMessageBox::critical(this, "Error", "Not supported.");
             // Clear loading message from status bar
@@ -888,7 +905,9 @@ void MainWindow::on_actionSaveAs_triggered()
     const char *filter = "CEL Files (*.cel)";
     if (!isTileset) {
         filter = "CEL/CL2/CLX Files (*.cel *.cl2 *.clx)";
-        if (this->gfx->getGroupCount() != 1) {
+        if (this->gfx->getGroupCount() == 1 && D1Pcx::canSave(*this->gfx)) {
+            filter = "CEL/CL2/CLX/PCX Files (*.cel *.cl2 *.clx *.pcx)";
+        } else if (this->gfx->getGroupCount() != 1) {
             filter = "CL2/CLX Files (*.cl2 *.clx)";
         }
     }

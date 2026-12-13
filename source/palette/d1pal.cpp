@@ -1,7 +1,16 @@
 #include "d1pal.h"
 
 #include <QDataStream>
+#include <QFileInfo>
+#include <QImage>
 #include <QTextStream>
+
+#include "d1formats/d1pcx.h"
+
+static bool isPcxPath(const QString &filePath)
+{
+    return QFileInfo(filePath).suffix().compare("pcx", Qt::CaseInsensitive) == 0;
+}
 
 bool D1Pal::load(QString filePath)
 {
@@ -10,7 +19,11 @@ bool D1Pal::load(QString filePath)
     if (!file.open(QIODevice::ReadOnly))
         return false;
 
-    if (file.size() == D1PAL_SIZE_BYTES) {
+    if (isPcxPath(filePath)) {
+        if (!this->loadPcxPalette(file)) {
+            return false;
+        }
+    } else if (file.size() == D1PAL_SIZE_BYTES) {
         this->loadRegularPalette(file);
     } else if (!this->loadJascPalette(file)) {
         return false;
@@ -40,6 +53,40 @@ void D1Pal::loadRegularPalette(QFile &file)
 
         this->colors[i] = QColor(red, green, blue);
     }
+}
+
+// The palette embedded in an 8 bit PCX
+bool D1Pal::loadPcxPalette(QFile &file)
+{
+    QImage image;
+    if (!D1Pcx::read(&file, image) || image.format() != QImage::Format_Indexed8) {
+        return false;
+    }
+
+    const QVector<QRgb> colorTable = image.colorTable();
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        this->colors[i] = i < colorTable.size() ? QColor(colorTable[i]) : QColor(0, 0, 0);
+    }
+    return true;
+}
+
+// Replace the palette embedded in an existing PCX, keeping its pixels
+bool D1Pal::savePcxPalette(const QString &filePath)
+{
+    QImage image;
+    {
+        QFile file(filePath);
+        if (!file.open(QIODevice::ReadOnly) || !D1Pcx::read(&file, image) || image.format() != QImage::Format_Indexed8) {
+            return false;
+        }
+    }
+
+    QVector<QRgb> colorTable;
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        colorTable.append(this->colors[i].rgb());
+    }
+    image.setColorTable(colorTable);
+    return D1Pcx::save(filePath, image);
 }
 
 bool D1Pal::loadJascPalette(QFile &file)
@@ -80,6 +127,16 @@ bool D1Pal::loadJascPalette(QFile &file)
 
 bool D1Pal::save(QString filePath)
 {
+    if (isPcxPath(filePath)) {
+        if (!this->savePcxPalette(filePath)) {
+            return false;
+        }
+        if (this->palFilePath == filePath) {
+            this->modified = false;
+        }
+        return true;
+    }
+
     QFile file = QFile(filePath);
 
     if (!file.open(QIODevice::WriteOnly))

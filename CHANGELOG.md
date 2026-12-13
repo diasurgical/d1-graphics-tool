@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Export to GIF, including animated GIFs of sprite frames
 - PCX support for importing and exporting images, keeping the palette indices when the colors match the palette
+- Opening and saving PCX files directly, using (and saving back) the palette stored in the file, with the green color key as transparency and the original fonts split into their glyphs
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2/CLX) and images, and from a sheet of tiles to a deduplicated tileset
 - Default zoom setting (x2 by default), zooming out automatically when the opened graphics don't fit the view
 - Configurable background color for the graphics view

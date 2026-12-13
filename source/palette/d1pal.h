@@ -50,6 +50,8 @@ public:
 private:
     void loadRegularPalette(QFile &file);
     bool loadJascPalette(QFile &file);
+    bool loadPcxPalette(QFile &file);
+    bool savePcxPalette(const QString &filePath);
 
 private:
     QString palFilePath;
