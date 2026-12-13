@@ -179,11 +179,16 @@ elseif(WIN32)
   get_target_property(qmake_executable Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
   get_filename_component(qt_bin_dir "${qmake_executable}" DIRECTORY)
   find_program(WINDEPLOYQT_EXECUTABLE windeployqt HINTS "${qt_bin_dir}" REQUIRED)
+  # Qt 6's windeployqt no longer has this option.
+  set(windeployqt_extra_flags "")
+  if(QT_VERSION_MAJOR LESS 6)
+    set(windeployqt_extra_flags "--no-virtualkeyboard")
+  endif()
   install(CODE "
     execute_process(
       COMMAND \"${WINDEPLOYQT_EXECUTABLE}\"
         --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler
-        --no-virtualkeyboard --no-translations --no-quick-import
+        ${windeployqt_extra_flags} --no-translations --no-quick-import
         \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/${CMAKE_INSTALL_BINDIR}/D1GraphicsTool.exe\"
       COMMAND_ERROR_IS_FATAL ANY
     )
