@@ -24,10 +24,13 @@ Go to the [releases page](https://github.com/diasurgical/d1-graphics-tool/releas
 - Palette hits and color translation hits display.
 - Importing from and exporting to (multiple) image files (PNG, PCX, GIF, BMP, JPG, etc...).
 - Command line conversion between sprites/tilesets and images.
+- Browsing and opening the graphics of the game's MPQ archives (DIABDAT.MPQ, hellfire.mpq, spawn.mpq, ...), read-only.
 
 ## Building
 
 The tool needs CMake, a C++20 compiler and Qt 5.15 or Qt 6 (only the Widgets module).
+zlib and bzip2 are optional, they are only needed to read MPQs that were repacked with them (the ones of the game don't use them).
+The MPQ library [mpqfs](https://github.com/diasurgical/mpqfs) is downloaded when configuring. To build offline, download its archive (the URL is in `CMakeLists.txt`), extract it and pass `-DFETCHCONTENT_SOURCE_DIR_MPQFS=<folder>`.
 
 Install the dependencies:
 
@@ -76,6 +79,8 @@ D1GraphicsTool convert -p l1.pal --monsters diabdat/ monsters.png
 D1GraphicsTool convert -p l1.pal --objects diabdat/ objects.png
 # every graphic of the extracted DIABDAT.MPQ as images, each with the palette the game uses for it
 D1GraphicsTool convert --all diabdat/ images/
+# the same straight from the MPQ (also works for --monsters and --objects)
+D1GraphicsTool convert --all DIABDAT.MPQ images/
 ```
 
 ### Special frames
@@ -108,7 +113,7 @@ Frames that would land on a neighbouring tile are left out, as a single tile can
 
 The tables about the files of the game come from a JSON file: which palettes and translations a graphics file is opened with, the monsters (and unique monsters) and their translations for the "Variant" selector, the special frames of the tilesets, and the tiles of the Tiled tilesets. The ones of retail Diablo and Hellfire are built in (see [resources/gamedata](resources/gamedata)). A mod can use its own copy: pick it in the settings under "Game data", or pass `--game-data mod.json` on the command line.
 
-All paths are relative to the folder of the extracted MPQ and matched case-insensitively. `files` are patterns matched against the end of a path: `*` matches anything but `/`, `**` also matches `/`, and `?` matches one character. So `levels/l1data/*` matches every file of that folder, and `l1.cel` matches any file with that name. The first entry that matches and whose files exist is used:
+All paths are relative to the folder of the extracted MPQ (or the root of the MPQ when it is opened directly) and matched case-insensitively. `files` are patterns matched against the end of a path: `*` matches anything but `/`, `**` also matches `/`, and `?` matches one character. So `levels/l1data/*` matches every file of that folder, and `l1.cel` matches any file with that name. The first entry that matches and whose files exist is used:
 
 ```json
 {

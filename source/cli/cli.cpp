@@ -46,6 +46,7 @@
 #include "d1formats/d1til.h"
 #include "d1formats/d1trn.h"
 #include "gamedata/gamedata.h"
+#include "mpq/mpqarchive.h"
 #include "palette/d1pal.h"
 #include "palette/monstertrnvariants.h"
 #include "tiledtilesets.h"
@@ -131,6 +132,10 @@ struct Options {
     bool objects = false;
     bool all = false;
     GameData gameData;
+    // the MPQ given as input, which is extracted to a temporary folder that replaces it in inputs
+    QString mpqInput;
+    // the number of files of the MPQ that could not be read
+    int mpqReadErrors = 0;
     // long names of the options given on the command line
     QStringList givenOptions;
 };
@@ -912,12 +917,60 @@ void writeTiledTileset(const QString &path, const QString &name, const QString &
     }
 }
 
+// The input as given on the command line
+QString inputName(const Options &opts)
+{
+    return !opts.mpqInput.isEmpty() ? opts.mpqInput : opts.inputs[0];
+}
+
+// A folder of the input for messages, the MPQ instead of the folder it is extracted to
+QString folderName(const Options &opts, const QString &folder)
+{
+    return !opts.mpqInput.isEmpty() ? opts.mpqInput : folder;
+}
+
+// Extract the files of an MPQ given as the single input to a temporary folder, which replaces it as the input, so the
+// conversions of the folder of an extracted MPQ work on it. The folder is removed with the returned archive.
+std::unique_ptr<MpqArchive> extractMpqInput(Options &opts, const std::function<bool(const QString &)> &wanted)
+{
+    if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isFile() || !MpqArchive::isMpqPath(opts.inputs[0])) {
+        return nullptr;
+    }
+    auto archive = std::make_unique<MpqArchive>();
+    QString error;
+    if (!archive->open(opts.inputs[0], error)) {
+        fail(error);
+    }
+    QStringList files;
+    for (const QString &file : archive->files()) {
+        const QString suffix = QFileInfo(file).suffix().toLower();
+        // the palettes and translations are needed to draw the graphics
+        if (suffix == "pal" || suffix == "trn" || wanted(file)) {
+            files.append(file);
+        }
+    }
+    QStringList readErrors;
+    if (!archive->extract(files, readErrors, error)) {
+        fail(error);
+    }
+    for (const QString &readError : readErrors) {
+        warn(readError);
+    }
+    opts.mpqReadErrors = readErrors.count();
+    if (verboseOutput) {
+        info(QString("Extracted %1 file(s) of %2 to %3.").arg(files.count()).arg(opts.inputs[0], QDir::toNativeSeparators(archive->extractFolder())));
+    }
+    opts.mpqInput = opts.inputs[0];
+    opts.inputs[0] = archive->extractFolder();
+    return archive;
+}
+
 // The folder of the extracted MPQ for --<kind> (monsters or objects), which the paths of the game data are relative to:
 // the input if it holds probe, or else its parent, so both the folder of the extracted MPQ and its <kind> folder are
 // accepted
 QString gameFolder(const Options &opts, const QString &kind, const QString &probe)
 {
-    const QString usage = QString("--%1 takes the folder of the extracted DIABDAT.MPQ (or its %1 folder) as input.").arg(kind);
+    const QString usage = QString("--%1 takes DIABDAT.MPQ or the folder of the extracted DIABDAT.MPQ (or its %1 folder) as input.").arg(kind);
     if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isDir()) {
         fail(usage);
     }
@@ -933,7 +986,7 @@ QString gameFolder(const Options &opts, const QString &kind, const QString &prob
         folder = QFileInfo(folder).absolutePath();
     }
     if (resolvePath(folder, probe).isEmpty()) {
-        fail(QString("No %1 graphics found in %2, %3").arg(kind.left(kind.size() - 1), opts.inputs[0], usage));
+        fail(QString("No %1 graphics found in %2, %3").arg(kind.left(kind.size() - 1), inputName(opts), usage));
     }
     return folder;
 }
@@ -981,7 +1034,7 @@ void monstersToTileset(Options &opts)
             }
         }
         if (spritePath.isEmpty()) {
-            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(monster.sprite + "n.cl2", folder, name));
+            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(monster.sprite + "n.cl2", folderName(opts, folder), name));
             missing++;
             continue;
         }
@@ -992,7 +1045,7 @@ void monstersToTileset(Options &opts)
         if (!monster.trn.isEmpty()) {
             const QString trnPath = resolvePath(folder, monster.trn);
             if (trnPath.isEmpty()) {
-                warn(QString("%1 not found in %2, %3 is drawn without it.").arg(monster.trn, folder, name));
+                warn(QString("%1 not found in %2, %3 is drawn without it.").arg(monster.trn, folderName(opts, folder), name));
             } else {
                 trn = std::make_unique<D1Trn>(pal.get(), true);
                 if (!trn->load(trnPath)) {
@@ -1055,7 +1108,7 @@ void objectsToTileset(Options &opts)
 
         const QString spritePath = resolvePath(folder, object.sprite);
         if (spritePath.isEmpty()) {
-            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(object.sprite, folder, object.name));
+            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(object.sprite, folderName(opts, folder), object.name));
             continue;
         }
         D1Gfx gfx;
@@ -1120,7 +1173,7 @@ void allToImages(Options &opts)
     rejectOptions(opts, { "all", "image-format" }, "exporting all graphics");
 
     if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isDir()) {
-        fail("--all takes a folder as input, e.g. the folder of the extracted DIABDAT.MPQ.");
+        fail("--all takes a folder or an MPQ as input, e.g. DIABDAT.MPQ or the folder of the extracted DIABDAT.MPQ.");
     }
     const QString extension = imageExtension(opts);
     const QDir inputDir(QDir::cleanPath(QFileInfo(opts.inputs[0]).absoluteFilePath()));
@@ -1144,7 +1197,7 @@ void allToImages(Options &opts)
         files.append(path);
     }
     if (files.isEmpty()) {
-        fail("No CEL, CL2, CLX or PCX files found in " + opts.inputs[0]);
+        fail("No CEL, CL2, CLX or PCX files found in " + inputName(opts));
     }
     QCollator collator;
     collator.setNumericMode(true);
@@ -1606,9 +1659,9 @@ int run(int argc, char *argv[])
         "  Sprite to sprite:  convert [-g N] <in.cl2> <out.clx>\n"
         "  Sheet to tileset:  convert (-t N | --til in.til) <sheet.png> <out.cel>\n"
         "  Tileset to sheet:  convert [--isometric] [--specials s.cel] <level.cel> <sheet.png>  (with .min/.til/.sol next to it)\n"
-        "  Monster tileset:   convert --monsters <diabdat folder> <monsters.png>\n"
-        "  Object tileset:    convert --objects <diabdat folder> <objects.png>\n"
-        "  All graphics:      convert --all <diabdat folder> <output folder>\n"
+        "  Monster tileset:   convert --monsters <diabdat folder | DIABDAT.MPQ> <monsters.png>\n"
+        "  Object tileset:    convert --objects <diabdat folder | DIABDAT.MPQ> <objects.png>\n"
+        "  All graphics:      convert --all <diabdat folder | MPQ> <output folder>\n"
         "\n"
         "Folders are read in natural order (frame2 before frame10), every image of an animated file is a frame.\n"
         "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
@@ -1621,9 +1674,10 @@ int run(int argc, char *argv[])
         "as in the GUI, # starts a comment). '<subtile> <frame> <dx> <dy>' draws the frame over the subtile at that\n"
         "offset in the dungeon instead, like the arches of the catacombs (+x is down-right, +y is down-left on screen).\n"
         "--monsters and --objects write the monster and object tilesets of the Tiled setup in diasurgical/modding-tools\n"
-        "(a sheet and a .tsx), from the graphics of the extracted DIABDAT.MPQ. The tiles are in the order its DUN extension\n"
-        "expects.\n"
-        "--all writes every CEL, CL2, CLX and PCX file under the input folder as an image, in the same folder structure.\n"
+        "(a sheet and a .tsx), from the graphics of DIABDAT.MPQ or the folder it is extracted to. The tiles are in the order\n"
+        "its DUN extension expects.\n"
+        "--all writes every CEL, CL2, CLX and PCX file under the input folder (or in the input MPQ) as an image, in the same\n"
+        "folder structure.\n"
         "Sprites become sheets (frames of different sizes a folder of frames) and tilesets flat tile sheets, each drawn\n"
         "with the palette the GUI selects for it. The palette and how to convert a file back are printed for every file.\n"
         "The tables about the game (the special frames, the monsters and objects of the Tiled tilesets) come from the\n"
@@ -1647,7 +1701,7 @@ int run(int argc, char *argv[])
     const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game data for the tileset).", "file");
     const QCommandLineOption monstersOption("monsters", "Write the monster tileset for Tiled from the monster graphics of the game.");
     const QCommandLineOption objectsOption("objects", "Write the object tileset for Tiled from the object graphics of the game.");
-    const QCommandLineOption allOption("all", "Write every graphic under the input folder as images to the output folder.");
+    const QCommandLineOption allOption("all", "Write every graphic under the input folder or in the input MPQ as images to the output folder.");
     const QCommandLineOption gameDataOption("game-data", QString("Game data with the tables of the game: diablo, hellfire or a JSON file (default: %1).").arg(GameData::DEFAULT), "name|file");
     const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
     const QList<QCommandLineOption> options = {
@@ -1722,6 +1776,19 @@ int run(int argc, char *argv[])
             fail(gameDataError);
         }
 
+        // an MPQ as input is extracted, the files the conversion needs only
+        std::unique_ptr<MpqArchive> mpq;
+        if (opts.monsters || opts.objects) {
+            const QString folder = opts.monsters ? "monsters/" : "objects/";
+            mpq = extractMpqInput(opts, [&folder](const QString &file) { return file.startsWith(folder, Qt::CaseInsensitive); });
+        } else if (opts.all) {
+            mpq = extractMpqInput(opts, [](const QString &file) {
+                const QString suffix = QFileInfo(file).suffix().toLower();
+                // the graphics, and the files of the tilesets next to their CEL
+                return gfxTypeFromSuffix(suffix) != GfxType::None || suffix == "pcx" || suffix == "min" || suffix == "til" || suffix == "sol" || suffix == "amp";
+            });
+        }
+
         if (opts.monsters) {
             monstersToTileset(opts);
         } else if (opts.objects) {
@@ -1739,6 +1806,9 @@ int run(int argc, char *argv[])
             } else {
                 convertSprite(opts, inputType);
             }
+        }
+        if (opts.mpqReadErrors != 0) {
+            fail(QString("%1 file(s) could not be read from %2.").arg(opts.mpqReadErrors).arg(opts.mpqInput));
         }
     } catch (const CliError &e) {
         print(stderr, QString("Error: ") + e.what());

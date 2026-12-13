@@ -7,6 +7,7 @@
 #include <QStringList>
 
 #include <memory>
+#include <vector>
 
 #include "d1formats/d1gfx.h"
 #include "d1formats/d1min.h"
@@ -15,9 +16,11 @@
 #include "d1formats/d1trn.h"
 #include "dialogs/exportdialog.h"
 #include "dialogs/importdialog.h"
+#include "dialogs/mpqdialog.h"
 #include "dialogs/openasdialog.h"
 #include "dialogs/settingsdialog.h"
 #include "gamedata/gamedata.h"
+#include "mpq/mpqarchive.h"
 #include "palette/d1pal.h"
 #include "palette/d1palhits.h"
 #include "palette/monstertrnvariants.h"
@@ -64,6 +67,8 @@ public:
     void loadGameData();
 
     void openFile(const OpenAsParam &params);
+    void openMpq(const QString &mpqPath);
+    void openMpqFile(const QString &file);
     void openImageFiles(IMAGE_FILE_MODE mode, QStringList filePaths, bool append);
     void openPalFiles(const QStringList &filePaths, PaletteWidget *widget) const;
     void openFontFile(QString filePath, QColor renderColor, int pointSize, uint symbolPrefix);
@@ -99,6 +104,8 @@ protected:
 
 private:
     void updateWindow();
+    // The archive the file at path is extracted from, null if it is not from an MPQ
+    const MpqArchive *mpqOfPath(const QString &path) const;
 
     void addFrames(bool append);
     void addSubtiles(bool append);
@@ -141,6 +148,7 @@ private slots:
 
     void on_actionOpen_triggered();
     void on_actionOpenAs_triggered();
+    void on_actionOpenMpq_triggered();
     void on_actionImport_triggered();
     void on_actionSave_triggered();
     void on_actionSaveAs_triggered();
@@ -198,6 +206,12 @@ private:
     SettingsDialog settingsDialog = SettingsDialog(this);
     ImportDialog importDialog = ImportDialog(this);
     ExportDialog exportDialog = ExportDialog(this);
+    MpqDialog mpqDialog = MpqDialog(this);
+
+    // the MPQs opened in this session, kept open as the files opened from them are in their extract folders
+    std::vector<std::unique_ptr<MpqArchive>> mpqArchives;
+    // the archive shown in the MPQ dialog
+    MpqArchive *currentMpq = nullptr;
 
     QPointer<D1Gfx> gfx;
     QPointer<D1Min> min;

@@ -5,5 +5,11 @@
         <file>D1GraphicsTool.qss</file>
         <file>gamedata/diablo.json</file>
         <file>gamedata/hellfire.json</file>
+        <file>listfiles/diabdat-listfile.txt</file>
+        <file>listfiles/hellfire-listfile.txt</file>
+        <file>listfiles/hfmonk-listfile.txt</file>
+        <file>listfiles/hfmusic-listfile.txt</file>
+        <file>listfiles/hfvoice-listfile.txt</file>
+        <file>listfiles/spawn-listfile.txt</file>
     </qresource>
 </RCC>

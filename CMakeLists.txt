@@ -14,6 +14,24 @@ find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
 include_directories(source/)
 
+# MPQ reading. The MPQs of the game only use PKWARE compression, which is built in, zlib and bzip2 are used when
+# available for repacked MPQs. For offline builds, pass the extracted archive with -DFETCHCONTENT_SOURCE_DIR_MPQFS=<dir>.
+include(FetchContent)
+if(POLICY CMP0135)
+    # timestamps of the extracted files from the time of extraction, so changing the URL rebuilds
+    cmake_policy(SET CMP0135 NEW)
+endif()
+FetchContent_Declare(mpqfs
+    URL https://github.com/diasurgical/mpqfs/archive/ee29f596bd01822ae0edf01bcf3564cb9e6ea781.tar.gz
+    URL_HASH SHA256=427fa3f544e285f80aa2bbc44b1f86b80c4e9de6bbb00603b49e703598fd0eeb
+)
+set(BUILD_TESTING OFF)
+find_package(ZLIB QUIET)
+find_package(BZip2 QUIET)
+set(MPQFS_USE_ZLIB ${ZLIB_FOUND})
+set(MPQFS_USE_BZIP2 ${BZIP2_FOUND})
+FetchContent_MakeAvailable(mpqfs)
+
 set(PROJECT_SOURCES
         source/views/celview.cpp
         source/cli/cli.cpp
@@ -34,12 +52,14 @@ set(PROJECT_SOURCES
         source/palette/d1palhits.cpp
         source/palette/monstertrnvariants.cpp
         source/gamedata/gamedata.cpp
+        source/mpq/mpqarchive.cpp
         source/d1formats/d1sol.cpp
         source/d1formats/d1specials.cpp
         source/d1formats/d1til.cpp
         source/d1formats/d1trn.cpp
         source/dialogs/exportdialog.cpp
         source/dialogs/importdialog.cpp
+        source/dialogs/mpqdialog.cpp
         source/views/view.cpp
         source/views/levelcelview.cpp
         source/widgets/leveltabframewidget.cpp
@@ -80,7 +100,7 @@ else()
     )
 endif()
 
-target_link_libraries(D1GraphicsTool PRIVATE Qt${QT_VERSION_MAJOR}::Widgets)
+target_link_libraries(D1GraphicsTool PRIVATE Qt${QT_VERSION_MAJOR}::Widgets mpqfs::mpqfs)
 
 if(MSVC)
     # Qt 5.15 and older Qt 6 use stdext::make_checked_array_iterator, removed in VS 2026's STL

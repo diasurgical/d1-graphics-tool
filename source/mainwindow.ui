@@ -121,6 +121,7 @@
     </widget>
     <addaction name="actionOpen"/>
     <addaction name="actionOpenAs"/>
+    <addaction name="actionOpenMpq"/>
     <addaction name="menuOpen_Recent"/>
     <addaction name="actionImport"/>
     <addaction name="separator"/>
@@ -249,6 +250,14 @@
    </property>
    <property name="shortcut">
     <string>Ctrl+O</string>
+   </property>
+  </action>
+  <action name="actionOpenMpq">
+   <property name="text">
+    <string>Open MPQ...</string>
+   </property>
+   <property name="toolTip">
+    <string>Browse the graphics of an MPQ archive of the game (read-only)</string>
    </property>
   </action>
   <action name="actionOpenAs">

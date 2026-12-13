@@ -105,6 +105,8 @@ MainWindow::MainWindow()
 
     this->buildRecentFilesMenu();
 
+    QObject::connect(&this->mpqDialog, &MpqDialog::fileActivated, this, &MainWindow::openMpqFile);
+
     this->closeAllElements();
     setAcceptDrops(true);
 }
@@ -367,6 +369,70 @@ void MainWindow::on_actionOpen_triggered()
     // QMessageBox::information( this, "time", QString::number(timer.elapsed()) );
 }
 
+void MainWindow::on_actionOpenMpq_triggered()
+{
+    const QString mpqPath = this->fileDialog(FILE_DIALOG_MODE::OPEN, "Open MPQ", "MPQ Files (*.mpq *.MPQ)");
+    if (!mpqPath.isEmpty()) {
+        this->openMpq(mpqPath);
+    }
+}
+
+void MainWindow::openMpq(const QString &mpqPath)
+{
+    const QFileInfo mpqInfo(mpqPath);
+    auto it = std::find_if(this->mpqArchives.begin(), this->mpqArchives.end(), [&mpqInfo](const std::unique_ptr<MpqArchive> &archive) {
+        return QFileInfo(archive->filePath()) == mpqInfo;
+    });
+    if (it == this->mpqArchives.end()) {
+        auto archive = std::make_unique<MpqArchive>();
+        QString error;
+        QApplication::setOverrideCursor(Qt::WaitCursor);
+        const bool opened = archive->open(mpqPath, error);
+        QApplication::restoreOverrideCursor();
+        if (!opened) {
+            QMessageBox::critical(this, "Error", error);
+            return;
+        }
+        this->mpqArchives.push_back(std::move(archive));
+        it = std::prev(this->mpqArchives.end());
+    }
+    this->addRecentFile(mpqPath);
+    this->currentMpq = it->get();
+
+    this->mpqDialog.setArchive(this->currentMpq);
+    this->mpqDialog.show();
+    this->mpqDialog.raise();
+    this->mpqDialog.activateWindow();
+}
+
+void MainWindow::openMpqFile(const QString &file)
+{
+    if (this->currentMpq == nullptr) {
+        return;
+    }
+    QString error;
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const QString path = this->currentMpq->extractForOpening(file, error);
+    QApplication::restoreOverrideCursor();
+    if (path.isEmpty()) {
+        QMessageBox::critical(this, "Error", error);
+        return;
+    }
+    OpenAsParam params;
+    params.celFilePath = path;
+    this->openFile(params);
+}
+
+const MpqArchive *MainWindow::mpqOfPath(const QString &path) const
+{
+    for (const std::unique_ptr<MpqArchive> &archive : this->mpqArchives) {
+        if (archive->isExtractedPath(path)) {
+            return archive.get();
+        }
+    }
+    return nullptr;
+}
+
 void MainWindow::on_actionImport_triggered()
 {
     this->importDialog.initialize();
@@ -382,7 +448,7 @@ void MainWindow::dragMoveEvent(QDragMoveEvent *event)
 {
     for (const QUrl &url : event->mimeData()->urls()) {
         QString path = url.toLocalFile().toLower();
-        if (path.endsWith(".cel") || path.endsWith(".cl2") || path.endsWith(".clx") || path.endsWith(".pcx")) {
+        if (path.endsWith(".cel") || path.endsWith(".cl2") || path.endsWith(".clx") || path.endsWith(".pcx") || path.endsWith(".mpq")) {
             event->acceptProposedAction();
             return;
         }
@@ -395,6 +461,10 @@ void MainWindow::dropEvent(QDropEvent *event)
 
     OpenAsParam params;
     for (const QUrl &url : event->mimeData()->urls()) {
+        if (MpqArchive::isMpqPath(url.toLocalFile())) {
+            this->openMpq(url.toLocalFile());
+            continue;
+        }
         params.celFilePath = url.toLocalFile();
         this->openFile(params);
     }
@@ -414,7 +484,11 @@ void MainWindow::openFile(const OpenAsParam &params)
         return;
     }
 
-    this->addRecentFile(openFilePath);
+    // the files of an MPQ are extracted to a temporary folder, which is gone in the next session (the MPQ itself is
+    // added when it is opened)
+    if (this->mpqOfPath(openFilePath) == nullptr) {
+        this->addRecentFile(openFilePath);
+    }
 
     if (!this->isOkToQuit()) {
         return;
@@ -966,7 +1040,8 @@ void MainWindow::on_actionOpenAs_triggered()
 
 void MainWindow::on_actionSave_triggered()
 {
-    if (this->gfx->getFilePath().isEmpty()) {
+    // MPQs are read-only, the files opened from them are saved elsewhere
+    if (this->gfx->getFilePath().isEmpty() || this->mpqOfPath(this->gfx->getFilePath()) != nullptr) {
         this->on_actionSaveAs_triggered();
         return;
     }
@@ -1302,6 +1377,10 @@ void MainWindow::buildRecentFilesMenu()
         QFileInfo fileInfo(recentFile);
         QAction *recentFileAction = this->ui->menuOpen_Recent->addAction(fileInfo.fileName());
         connect(recentFileAction, &QAction::triggered, this, [this, filePath = recentFile] {
+            if (MpqArchive::isMpqPath(filePath)) {
+                this->openMpq(filePath);
+                return;
+            }
             OpenAsParam params;
             params.celFilePath = filePath;
             this->openFile(params);
