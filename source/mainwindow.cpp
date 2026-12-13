@@ -1111,7 +1111,7 @@ void MainWindow::saveFile(const QString &gfxPath)
             change = D1Cl2::save(*this->gfx, true, gfxPath);
         } else if (filePath.toLower().endsWith("pcx")) {
             if (!D1Pcx::canSave(*this->gfx)) {
-                QMessageBox::critical(this, "Error", "The frames are stacked vertically in a PCX file, so they must all have the same width.");
+                QMessageBox::critical(this, "Error", "There is nothing to save as a PCX file.");
                 this->ui->statusBar->clearMessage();
                 return;
             }

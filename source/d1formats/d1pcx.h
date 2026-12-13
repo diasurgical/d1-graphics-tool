@@ -22,11 +22,17 @@ public:
 
     // Opens a PCX as a graphic. The palette indices of the file are kept as they are, so the frames show correctly with the
     // palette of the PCX (D1Pal can load it from the file), and pixels with the color key (pure green) are transparent.
-    // A font (fontNN?.pcx next to fontNN.bin) is split into its glyphs, otherwise the image is a single frame.
+    // A font (fontNN?.pcx next to fontNN.bin, or any PCX next to a font .bin of the same name) is split into its glyphs,
+    // cropped to their widths in the .bin, otherwise the image is a single frame.
     // Images without a palette are mapped to the palette of the graphic.
     static bool load(D1Gfx &gfx, const QString &filePath);
-    // Whether the frames can be written as a PCX (stacked vertically, so they need the same width)
+    // Whether the frames can be written as a PCX
     static bool canSave(D1Gfx &gfx);
-    // Writes the frames stacked vertically with the palette of the graphic, transparent pixels get the color key if the palette has one
+    // Writes the frames stacked vertically with the palette of the graphic, narrower frames are padded to the widest one.
+    // Transparent pixels get the color key if the palette has one. Frames of the same height are saved as the glyphs of a
+    // font, with the .bin of their widths next to the PCX (fontNN.bin for fontNN?.pcx, otherwise <name>.bin).
     static bool save(D1Gfx &gfx, const QString &filePath);
+
+private:
+    static bool saveFontMetrics(const D1Gfx &gfx, const QString &filePath);
 };

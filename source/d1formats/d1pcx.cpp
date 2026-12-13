@@ -1,6 +1,7 @@
 #include "d1pcx.h"
 
 #include <algorithm>
+#include <cstdint>
 #include <cstring>
 
 #include <QDir>
@@ -362,33 +363,88 @@ static int colorKeyIndex(const QString &filePath, const QVector<QRgb> &colorTabl
     return -1;
 }
 
-// The glyph height of a font (fontNN?.pcx), read from the fontNN.bin next to it: the space width, the glyph height and
-// the width of each glyph. The glyphs are stacked vertically in the PCX. Returns 0 if the file is not a font.
-static int fontGlyphHeight(const QString &filePath, int imageHeight)
+constexpr int FONT_GLYPH_COUNT = 256;
+constexpr int FONT_BIN_SIZE = 2 + FONT_GLYPH_COUNT;
+
+// The metrics file of a font: fontNN.bin for fontNN?.pcx (shared by the color variants of the font), <name>.bin for
+// other files. An existing file is used whatever the case of its name, a new one follows the case of the PCX name.
+static QString fontBinPath(const QString &filePath)
 {
+    const QFileInfo info(filePath);
     const QRegularExpressionMatch match = matchFontName(filePath);
-    if (!match.hasMatch()) {
-        return 0;
+    const QString baseName = match.hasMatch() ? "font" + match.captured(1) : info.completeBaseName();
+    const QDir dir = info.dir();
+    const QString lower = dir.filePath(baseName.toLower() + ".bin");
+    const QString upper = dir.filePath(baseName.toUpper() + ".BIN");
+    if (QFileInfo::exists(lower)) {
+        return lower;
     }
+    if (QFileInfo::exists(upper)) {
+        return upper;
+    }
+    if (match.hasMatch()) {
+        return info.completeBaseName() == info.completeBaseName().toUpper() ? upper : lower;
+    }
+    return dir.filePath(baseName + (info.suffix() == info.suffix().toUpper() ? ".BIN" : ".bin"));
+}
 
-    const QDir dir = QFileInfo(filePath).dir();
-    QFile binFile(dir.filePath("font" + match.captured(1) + ".bin"));
-    if (!binFile.exists()) {
-        binFile.setFileName(dir.filePath("FONT" + match.captured(1) + ".BIN"));
-    }
+struct FontMetrics {
+    int glyphHeight = 0; // 0 if the file is not a font
+    QList<int> glyphWidths;
+};
+
+// The metrics of a font, read from the .bin next to it (see fontBinPath): the space width, the glyph height and the
+// width of each glyph (the glyph of a character code is at that index). The glyphs are stacked vertically in the PCX.
+// A PCX not named like a font is only taken as one if its .bin has exactly the size of a font's.
+static FontMetrics fontMetrics(const QString &filePath, int imageHeight)
+{
+    FontMetrics metrics;
+    QFile binFile(fontBinPath(filePath));
     if (!binFile.open(QIODevice::ReadOnly)) {
-        return 0;
+        return metrics;
+    }
+    if (!matchFontName(filePath).hasMatch() && binFile.size() != FONT_BIN_SIZE) {
+        return metrics;
     }
 
-    const QByteArray header = binFile.read(2);
-    if (header.size() != 2) {
-        return 0;
+    const QByteArray data = binFile.readAll();
+    if (data.size() < 2) {
+        return metrics;
     }
-    const int glyphHeight = static_cast<quint8>(header[1]);
+    const int glyphHeight = static_cast<quint8>(data[1]);
     if (glyphHeight == 0 || imageHeight % glyphHeight != 0) {
-        return 0;
+        return metrics;
     }
-    return glyphHeight;
+    metrics.glyphHeight = glyphHeight;
+    for (int i = 2; i < data.size(); i++) {
+        metrics.glyphWidths.append(static_cast<quint8>(data[i]));
+    }
+    // The table has no width for the space, the game uses the space width instead
+    if (metrics.glyphWidths.size() > ' ' && metrics.glyphWidths[' '] == 0) {
+        metrics.glyphWidths[' '] = static_cast<quint8>(data[0]);
+    }
+    return metrics;
+}
+
+// The width of a glyph, cropped to its width in the font metrics. Unused glyphs (no width) keep the full image width, so
+// they can be drawn on, and a glyph is never cropped narrower than its drawn pixels so saving it loses nothing.
+static int fontGlyphWidth(const FontMetrics &metrics, int glyphIndex, const QImage &glyph, int transparentIndex)
+{
+    const int imageWidth = glyph.width();
+    if (glyphIndex >= metrics.glyphWidths.size() || metrics.glyphWidths[glyphIndex] == 0) {
+        return imageWidth;
+    }
+    int width = std::min(metrics.glyphWidths[glyphIndex], imageWidth);
+    for (int y = 0; y < glyph.height(); y++) {
+        for (int x = imageWidth - 1; x >= width; x--) {
+            const bool opaque = glyph.format() == QImage::Format_Indexed8 ? glyph.pixelIndex(x, y) != transparentIndex : qAlpha(glyph.pixel(x, y)) != 0;
+            if (opaque) {
+                width = x + 1;
+                break;
+            }
+        }
+    }
+    return width;
 }
 
 bool D1Pcx::load(D1Gfx &gfx, const QString &filePath)
@@ -403,18 +459,21 @@ bool D1Pcx::load(D1Gfx &gfx, const QString &filePath)
         return false;
     }
 
-    int frameHeight = fontGlyphHeight(filePath, image.height());
-    if (frameHeight == 0) {
-        frameHeight = image.height();
-    }
+    const FontMetrics metrics = fontMetrics(filePath, image.height());
+    const int frameHeight = metrics.glyphHeight != 0 ? metrics.glyphHeight : image.height();
+    const int transparentIndex = image.format() == QImage::Format_Indexed8 ? colorKeyIndex(filePath, image.colorTable()) : -1;
+    auto frameWidth = [&](int top) {
+        if (metrics.glyphHeight == 0) {
+            return image.width();
+        }
+        return fontGlyphWidth(metrics, top / frameHeight, image.copy(0, top, image.width(), frameHeight), transparentIndex);
+    };
 
     QList<D1GfxFrame> frames;
     if (image.format() == QImage::Format_Indexed8) {
-        const int transparentIndex = colorKeyIndex(filePath, image.colorTable());
-
         for (int top = 0; top < image.height(); top += frameHeight) {
             D1GfxFrame frame;
-            frame.width = image.width();
+            frame.width = frameWidth(top);
             frame.height = frameHeight;
             for (int y = top; y < top + frameHeight; y++) {
                 const uchar *line = image.constScanLine(y);
@@ -429,7 +488,7 @@ bool D1Pcx::load(D1Gfx &gfx, const QString &filePath)
     } else {
         for (int top = 0; top < image.height(); top += frameHeight) {
             D1GfxFrame frame;
-            if (!D1ImageFrame::load(frame, image.copy(0, top, image.width(), frameHeight), gfx.palette)) {
+            if (!D1ImageFrame::load(frame, image.copy(0, top, frameWidth(top), frameHeight), gfx.palette)) {
                 return false;
             }
             frames.append(frame);
@@ -447,15 +506,59 @@ bool D1Pcx::load(D1Gfx &gfx, const QString &filePath)
 
 bool D1Pcx::canSave(D1Gfx &gfx)
 {
-    if (gfx.frames.isEmpty() || gfx.palette == nullptr) {
-        return false;
+    return !gfx.frames.isEmpty() && gfx.palette != nullptr;
+}
+
+// Writes the .bin of a font for frames saved as one (see fontMetrics): blank glyphs get no width, except the space whose
+// width goes in the header. Nothing is written for a single frame, or frames that can not be the glyphs of a font.
+// A glyph can advance further than the width of the PCX (the W of font42), such a width of the existing .bin is kept
+// while the glyph still fills the PCX, as loading cropped it to that.
+bool D1Pcx::saveFontMetrics(const D1Gfx &gfx, const QString &filePath)
+{
+    const QList<D1GfxFrame> &frames = gfx.frames;
+    if (frames.count() < 2 || frames.count() > FONT_GLYPH_COUNT) {
+        return true;
     }
-    for (const D1GfxFrame &frame : gfx.frames) {
-        if (frame.width != gfx.frames[0].width) {
-            return false;
+    for (const D1GfxFrame &frame : frames) {
+        if (frame.height != frames[0].height || frame.width > UINT8_MAX || frame.height > UINT8_MAX) {
+            return true;
         }
     }
-    return true;
+
+    int imageWidth = 0;
+    for (const D1GfxFrame &frame : frames) {
+        imageWidth = std::max(imageWidth, frame.width);
+    }
+
+    QFile binFile(fontBinPath(filePath));
+    QByteArray oldData;
+    if (binFile.open(QIODevice::ReadOnly)) {
+        oldData = binFile.readAll();
+        binFile.close();
+    }
+    if (oldData.size() != FONT_BIN_SIZE || static_cast<quint8>(oldData[1]) != frames[0].height) {
+        oldData.clear();
+    }
+
+    QByteArray data(FONT_BIN_SIZE, '\0');
+    data[1] = static_cast<char>(frames[0].height);
+    for (int i = 0; i < frames.count(); i++) {
+        const D1GfxFrame &frame = frames[i];
+        bool blank = true;
+        for (const QList<D1GfxPixel> &line : frame.pixels) {
+            for (const D1GfxPixel &pixel : line) {
+                blank = blank && pixel.isTransparent();
+            }
+        }
+        if (i == ' ') {
+            data[0] = static_cast<char>(frame.width);
+        } else if (!blank) {
+            const bool keepOldWidth = !oldData.isEmpty() && frame.width == imageWidth && static_cast<quint8>(oldData[2 + i]) > imageWidth;
+            data[2 + i] = keepOldWidth ? oldData[2 + i] : static_cast<char>(frame.width);
+        }
+    }
+
+    return binFile.open(QIODevice::WriteOnly) && binFile.write(data) == data.size();
 }
 
 bool D1Pcx::save(D1Gfx &gfx, const QString &filePath)
@@ -464,11 +567,13 @@ bool D1Pcx::save(D1Gfx &gfx, const QString &filePath)
         return false;
     }
 
+    int width = 0;
     int height = 0;
     for (const D1GfxFrame &frame : gfx.frames) {
+        width = std::max(width, frame.width);
         height += frame.height;
     }
-    QImage image(gfx.frames[0].width, height, QImage::Format_Indexed8);
+    QImage image(width, height, QImage::Format_Indexed8);
     if (image.isNull()) {
         return false;
     }
@@ -484,8 +589,8 @@ bool D1Pcx::save(D1Gfx &gfx, const QString &filePath)
     for (const D1GfxFrame &frame : gfx.frames) {
         for (int y = 0; y < frame.height; y++) {
             uchar *line = image.scanLine(top + y);
-            for (int x = 0; x < frame.width; x++) {
-                const D1GfxPixel pixel = frame.pixels[y][x];
+            for (int x = 0; x < width; x++) {
+                const D1GfxPixel pixel = x < frame.width ? frame.pixels[y][x] : D1GfxPixel::transparentPixel();
                 line[x] = pixel.isTransparent() ? transparentIndex : pixel.getPaletteIndex();
             }
         }
@@ -493,6 +598,9 @@ bool D1Pcx::save(D1Gfx &gfx, const QString &filePath)
     }
 
     if (!save(filePath, image)) {
+        return false;
+    }
+    if (!saveFontMetrics(gfx, filePath)) {
         return false;
     }
 

@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 - Export to GIF, including animated sprites
 - Support for importing and exporting PCX images
-- Support for opening and saving PCX files, including fonts
+- Support for opening and saving PCX files, including fonts and their glyph widths
 - Command line conversion between sprites (CEL/CL2/CLX) and images
 - Importing sprite sheets
 - Conversion of tile sheets to tilesets, including updating the open tileset
