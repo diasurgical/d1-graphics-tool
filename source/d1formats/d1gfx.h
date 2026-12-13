@@ -85,6 +85,8 @@ public:
     std::optional<int> removeFrame(quint16 frameIndex);
     void regroupFrames(int count);
     void remapFrames(const QMap<unsigned, unsigned> &remap);
+    // Replace the frames and groups with the ones of source, the file and its type are kept
+    void replaceFrames(const D1Gfx &source);
 
     bool isModified() const;
     void setModified(bool isModified);

@@ -22,6 +22,7 @@
 #include <QtWidgets>
 
 #include "config/config.h"
+#include "convert/convert.h"
 #include "d1formats/d1cel.h"
 #include "d1formats/d1celtileset.h"
 #include "d1formats/d1cl2.h"
@@ -433,9 +434,21 @@ const MpqArchive *MainWindow::mpqOfPath(const QString &path) const
     return nullptr;
 }
 
-void MainWindow::on_actionImport_triggered()
+void MainWindow::on_actionImportFont_triggered()
 {
-    this->importDialog.initialize();
+    this->importDialog.initialize(IMPORT_TYPE::Font);
+    this->importDialog.show();
+}
+
+void MainWindow::on_actionImportSpriteSheet_triggered()
+{
+    this->importDialog.initialize(IMPORT_TYPE::SpriteSheet);
+    this->importDialog.show();
+}
+
+void MainWindow::on_actionImportTilesetSheet_triggered()
+{
+    this->importDialog.initialize(IMPORT_TYPE::TilesetSheet);
     this->importDialog.show();
 }
 
@@ -470,7 +483,7 @@ void MainWindow::dropEvent(QDropEvent *event)
     }
 }
 
-void MainWindow::openFile(const OpenAsParam &params)
+bool MainWindow::openFile(const OpenAsParam &params)
 {
     QString openFilePath = params.celFilePath;
 
@@ -481,7 +494,7 @@ void MainWindow::openFile(const OpenAsParam &params)
         && openFileSuffix != "cl2"
         && openFileSuffix != "clx"
         && openFileSuffix != "pcx") {
-        return;
+        return false;
     }
 
     // the files of an MPQ are extracted to a temporary folder, which is gone in the next session (the MPQ itself is
@@ -491,7 +504,7 @@ void MainWindow::openFile(const OpenAsParam &params)
     }
 
     if (!this->isOkToQuit()) {
-        return;
+        return false;
     }
 
     this->closeAllElements();
@@ -539,7 +552,7 @@ void MainWindow::openFile(const OpenAsParam &params)
         this->sol = new D1Sol();
         if (!this->sol->load(solFilePath)) {
             QMessageBox::critical(this, "Error", "Failed loading SOL file: " + minFilePath);
-            return;
+            return false;
         }
 
         // Loading MIN
@@ -547,14 +560,14 @@ void MainWindow::openFile(const OpenAsParam &params)
         std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
         if (!this->min->load(minFilePath, this->gfx, this->sol, celFrameTypes, params)) {
             QMessageBox::critical(this, "Error", "Failed loading MIN file: " + minFilePath);
-            return;
+            return false;
         }
 
         // Loading TIL
         this->til = new D1Til();
         if (!this->til->load(tilFilePath, this->min)) {
             QMessageBox::critical(this, "Error", "Failed loading TIL file: " + tilFilePath);
-            return;
+            return false;
         }
 
         // Loading AMP
@@ -565,33 +578,33 @@ void MainWindow::openFile(const OpenAsParam &params)
         }
         if (!this->amp->load(ampFilePath, this->til->getTileCount(), params)) {
             QMessageBox::critical(this, "Error", "Failed loading AMP file: " + ampFilePath);
-            return;
+            return false;
         }
 
         // Loading CEL
         if (!D1CelTileset::load(*this->gfx, celFrameTypes, openFilePath, params)) {
             QMessageBox::critical(this, "Error", "Failed loading level CEL file: " + openFilePath);
-            return;
+            return false;
         }
     } else if (openFilePath.toLower().endsWith(".cel")) {
         if (!D1Cel::load(*this->gfx, openFilePath, params)) {
             QMessageBox::critical(this, "Error", "Failed loading CEL file: " + openFilePath);
-            return;
+            return false;
         }
     } else if (openFilePath.toLower().endsWith(".cl2")) {
         if (!D1Cl2::load(*this->gfx, openFilePath, false, params)) {
             QMessageBox::critical(this, "Error", "Failed loading CL2 file: " + openFilePath);
-            return;
+            return false;
         }
     } else if (openFilePath.toLower().endsWith(".clx")) {
         if (!D1Cl2::load(*this->gfx, openFilePath, true, params)) {
             QMessageBox::critical(this, "Error", "Failed loading CLX file: " + openFilePath);
-            return;
+            return false;
         }
     } else if (openFileSuffix == "pcx") {
         if (!D1Pcx::load(*this->gfx, openFilePath)) {
             QMessageBox::critical(this, "Error", "Failed loading PCX file: " + openFilePath);
-            return;
+            return false;
         }
     }
 
@@ -805,6 +818,7 @@ void MainWindow::openFile(const OpenAsParam &params)
 
     // Clear loading message from status bar
     this->ui->statusBar->clearMessage();
+    return true;
 }
 
 void MainWindow::openImageFiles(IMAGE_FILE_MODE mode, QStringList filePaths, bool append)
@@ -853,7 +867,9 @@ void MainWindow::openFontFile(QString filePath, QColor renderColor, int pointSiz
 {
     OpenAsParam params;
     params.isTileset = OPEN_TILESET_TYPE::No;
-    this->openFile(params);
+    if (!this->openFile(params)) {
+        return;
+    }
 
     int fontId = QFontDatabase::addApplicationFont(filePath);
     if (fontId == -1) {
@@ -890,6 +906,184 @@ void MainWindow::openFontFile(QString filePath, QColor renderColor, int pointSiz
     this->celView->initialize(this->gfx);
     this->celView->displayFrame();
     QFontDatabase::removeApplicationFont(fontId);
+}
+
+namespace {
+
+// The palette to map the colors of an imported sheet to, the built-in one if path is empty
+bool loadImportPalette(QWidget *parent, const QString &path, D1Pal &pal)
+{
+    if (pal.load(path.isEmpty() ? D1Pal::DEFAULT_PATH : path)) {
+        return true;
+    }
+    QMessageBox::critical(parent, "Error", "Failed to load palette: " + QDir::toNativeSeparators(path));
+    return false;
+}
+
+QImage readSheet(const QString &path)
+{
+    QList<QImage> images = Convert::readImages(path);
+    if (images.count() != 1) {
+        Convert::fail(QDir::toNativeSeparators(path) + " is animated, a sheet must be a still image.");
+    }
+    return images[0];
+}
+
+// Show the warnings of a conversion, if there are any
+void showWarnings(QWidget *parent, const QString &summary, const Convert::CollectingLog &log)
+{
+    if (log.warnings.isEmpty()) {
+        return;
+    }
+    QMessageBox box(QMessageBox::Warning, "Warning", summary, QMessageBox::Ok, parent);
+    box.setInformativeText(QString("%1 warning(s), see the details.").arg(log.warnings.count()));
+    box.setDetailedText(log.warnings.join("\n"));
+    box.exec();
+}
+
+} // namespace
+
+void MainWindow::selectImportPalette(const QString &palettePath)
+{
+    if (!palettePath.isEmpty() && this->m_palWidget->loadPalette(palettePath)) {
+        this->m_palWidget->selectPath(palettePath);
+    }
+}
+
+bool MainWindow::importSpriteSheet(const QString &sheetPath, int frameCount, int groups, int columns, const QString &palettePath)
+{
+    D1Pal pal;
+    if (!loadImportPalette(this, palettePath, pal)) {
+        return false;
+    }
+    // read the sheet before the open file is closed, so it stays open if the sheet does not fit
+    QList<QImage> frames;
+    try {
+        if (frameCount % groups != 0) {
+            Convert::fail(QString("%1 frames can not be split equally in %2 groups.").arg(frameCount).arg(groups));
+        }
+        frames = Convert::splitSheet(readSheet(sheetPath), frameCount, groups, columns);
+    } catch (const Convert::Error &e) {
+        QMessageBox::critical(this, "Error", e.message());
+        return false;
+    }
+
+    OpenAsParam params;
+    params.isTileset = OPEN_TILESET_TYPE::No;
+    if (!this->openFile(params)) {
+        return false;
+    }
+
+    // the colors are mapped to the palette of the sheet
+    D1Pal *viewPal = this->gfx->getPalette();
+    this->gfx->setPalette(&pal);
+    for (const QImage &frame : frames) {
+        this->gfx->insertFrame(this->gfx->getFrameCount(), frame);
+    }
+    this->gfx->setPalette(viewPal);
+    this->gfx->regroupFrames(groups);
+
+    this->selectImportPalette(palettePath);
+    this->celView->initialize(this->gfx);
+    this->celView->displayFrame();
+    this->updateWindow();
+    this->ui->statusBar->showMessage(QString("Imported %1 frame(s) in %2 group(s).").arg(this->gfx->getFrameCount()).arg(this->gfx->getGroupCount()), 10000);
+    return true;
+}
+
+bool MainWindow::importTilesetSheet(const QString &sheetPath, int tiles, int subtileHeight, const QString &palettePath)
+{
+    D1Pal pal;
+    if (!loadImportPalette(this, palettePath, pal)) {
+        return false;
+    }
+    // read the sheet before the open file is closed, so it stays open if the sheet does not fit
+    D1Gfx frames;
+    frames.setPalette(&pal);
+    Convert::CollectingLog log;
+    Convert::SheetTileset sheetTileset;
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    try {
+        sheetTileset = Convert::readTilesetSheet(readSheet(sheetPath), QDir::toNativeSeparators(sheetPath), tiles, nullptr, 0, Convert::SUBTILE_WIDTH, subtileHeight, frames, log);
+        Convert::checkTileHeight(sheetTileset, 0);
+    } catch (const Convert::Error &e) {
+        QApplication::restoreOverrideCursor();
+        QMessageBox::critical(this, "Error", e.message());
+        return false;
+    }
+    QApplication::restoreOverrideCursor();
+
+    OpenAsParam params;
+    params.isTileset = OPEN_TILESET_TYPE::Yes;
+    if (!this->openFile(params)) {
+        return false;
+    }
+
+    this->gfx->replaceFrames(frames);
+    Convert::applyTileset(sheetTileset, *this->min, *this->til, *this->sol, QString(), log);
+    for (int i = 0; i < this->til->getTileCount(); i++) {
+        this->amp->createTile();
+    }
+
+    this->selectImportPalette(palettePath);
+    this->refreshTileset();
+    const QString summary = QString("Imported %1 megatile(s) with %2 tile(s) and %3 frame(s).").arg(this->til->getTileCount()).arg(this->min->getSubtileCount()).arg(this->gfx->getFrameCount());
+    this->ui->statusBar->showMessage(summary, 10000);
+    showWarnings(this, summary, log);
+    return true;
+}
+
+void MainWindow::refreshTileset()
+{
+    this->levelCelView->initialize(this->gfx, this->min, this->til, this->sol, this->amp);
+    this->levelCelView->displayFrame();
+    this->updateWindow();
+}
+
+void MainWindow::on_actionUpdateFromSheet_Tileset_triggered()
+{
+    QString filter = imageNameFilter();
+    QString sheetPath = this->fileDialog(FILE_DIALOG_MODE::OPEN, "Select MegaTile Sheet", filter.toLatin1().data());
+    if (!sheetPath.isEmpty()) {
+        this->updateTilesetFromSheet(sheetPath);
+    }
+}
+
+bool MainWindow::updateTilesetFromSheet(const QString &sheetPath)
+{
+    // the subtile numbering of the tiles is kept
+    QList<QList<quint16>> tiles;
+    for (int i = 0; i < this->til->getTileCount(); i++) {
+        tiles.append(this->til->getSubtileIndices(i));
+    }
+    const int subtileCount = std::max<int>(this->min->getSubtileCount(), this->sol->getSubtileCount());
+
+    // read the sheet before the tileset is changed, so it stays as it is if the sheet does not fit
+    D1Gfx frames;
+    frames.setPalette(this->gfx->getPalette());
+    Convert::CollectingLog log;
+    Convert::SheetTileset sheetTileset;
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    try {
+        sheetTileset = Convert::readTilesetSheet(readSheet(sheetPath), QDir::toNativeSeparators(sheetPath), 0, &tiles, subtileCount, this->min->getSubtileWidth(), 0, frames, log);
+        Convert::checkTileHeight(sheetTileset, this->min->getSubtileHeight());
+    } catch (const Convert::Error &e) {
+        QApplication::restoreOverrideCursor();
+        QMessageBox::critical(this, "Error", e.message());
+        return false;
+    }
+
+    this->gfx->replaceFrames(frames);
+    Convert::applyTileset(sheetTileset, *this->min, *this->til, *this->sol, QDir::toNativeSeparators(this->sol->getFilePath()), log);
+    // the frames, tiles and megatiles of the undo history are gone
+    this->undoStack->clear();
+    this->refreshTileset();
+    QApplication::restoreOverrideCursor();
+
+    const QString summary = QString("Updated %1 megatile(s) from %2: %3 tile(s) and %4 frame(s).").arg(this->til->getTileCount()).arg(QFileInfo(sheetPath).fileName()).arg(this->min->getSubtileCount()).arg(this->gfx->getFrameCount());
+    this->ui->statusBar->showMessage(summary, 10000);
+    showWarnings(this, summary, log);
+    return true;
 }
 
 void MainWindow::updateStatusBar(const QString &status, const QString &styleSheet)
@@ -964,7 +1158,7 @@ void MainWindow::saveFile(const QString &gfxPath)
     this->ui->statusBar->clearMessage();
 }
 
-static QString imageNameFilter()
+QString MainWindow::imageNameFilter()
 {
     // get supported image file types
     QStringList mimeTypeFilters;
@@ -1192,7 +1386,7 @@ void MainWindow::on_actionSettings_triggered()
 
 void MainWindow::on_actionExport_triggered()
 {
-    this->exportDialog.initialize(this->gfx, this->min, this->til, this->sol, this->amp);
+    this->exportDialog.initialize(this->gfx, this->min, this->til, this->sol, this->amp, &this->gameData);
     this->exportDialog.show();
 }
 
@@ -1552,6 +1746,18 @@ void MainWindow::updateUndoMacroWidget(bool &result)
 #else
 #define OS_TYPE tr("unknown")
 #endif
+
+void MainWindow::on_actionExportAll_triggered()
+{
+    this->batchExportDialog.initialize(BatchExportDialog::Mode::AllGraphics, &this->gameData, this->currentMpq != nullptr ? this->currentMpq->filePath() : QString());
+    this->batchExportDialog.show();
+}
+
+void MainWindow::on_actionExportTiledTilesets_triggered()
+{
+    this->batchExportDialog.initialize(BatchExportDialog::Mode::TiledTilesets, &this->gameData, this->currentMpq != nullptr ? this->currentMpq->filePath() : QString());
+    this->batchExportDialog.show();
+}
 
 void MainWindow::on_actionAbout_triggered()
 {

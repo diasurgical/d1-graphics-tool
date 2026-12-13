@@ -10,10 +10,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for importing and exporting PCX images
 - Support for opening and saving PCX files, including fonts
 - Command line conversion between sprites (CEL/CL2/CLX) and images
-- Command line conversion of tile sheets to tilesets
-- Command line export of tilesets for Tiled, including arches and tree tops
-- Command line export of monsters and objects as Tiled tilesets
-- Command line export of all graphics of a game folder or MPQ at once
+- Importing sprite sheets
+- Conversion of tile sheets to tilesets, including updating the open tileset
+- Export of tilesets for Tiled, including arches and tree tops
+- Export of monsters and objects as Tiled tilesets
+- Export of all graphics of a game folder or MPQ at once
 - Opening graphics directly from MPQ archives
 - Default zoom setting
 - Configurable background color
@@ -38,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Reading past the end of truncated CEL/CL2 files
 - Base monster TRNs not displayed as in game
 - Wrong frames assigned to sub-tiles when replacing a tile
+- Imported fonts added to the open sprite when keeping its unsaved changes
 - Sub-tile properties reset when replacing a sub-tile
 - Freeze when entering a very large sub-tile height
 - Command line crash when exporting a tileset that refers to missing frames

@@ -14,6 +14,7 @@
 #include "d1formats/d1sol.h"
 #include "d1formats/d1til.h"
 #include "d1formats/d1trn.h"
+#include "dialogs/batchexportdialog.h"
 #include "dialogs/exportdialog.h"
 #include "dialogs/importdialog.h"
 #include "dialogs/mpqdialog.h"
@@ -66,12 +67,19 @@ public:
     void selectTrnVariant(int index);
     void loadGameData();
 
-    void openFile(const OpenAsParam &params);
+    // Returns false if the file is not opened (e.g. the changes of the open file are to be kept)
+    bool openFile(const OpenAsParam &params);
     void openMpq(const QString &mpqPath);
     void openMpqFile(const QString &file);
     void openImageFiles(IMAGE_FILE_MODE mode, QStringList filePaths, bool append);
     void openPalFiles(const QStringList &filePaths, PaletteWidget *widget) const;
     void openFontFile(QString filePath, QColor renderColor, int pointSize, uint symbolPrefix);
+    // Make a new sprite of a sheet of frames, the colors are mapped to the palette (the built-in one if empty)
+    bool importSpriteSheet(const QString &sheetPath, int frames, int groups, int columns, const QString &palettePath);
+    // Make a new tileset of a sheet of flat megatiles, the colors are mapped to the palette (the built-in one if empty)
+    bool importTilesetSheet(const QString &sheetPath, int tiles, int subtileHeight, const QString &palettePath);
+    // Replace the graphics of the tiles of the open tileset with a sheet of flat megatiles, keeping the subtile numbering
+    bool updateTilesetFromSheet(const QString &sheetPath);
     void saveFile(const QString &gfxPath);
 
     void paletteWidget_callback(PaletteWidget *widget, PWIDGET_CALLBACK_TYPE type);
@@ -98,6 +106,8 @@ public:
     }
 
     static bool hasImageUrl(const QMimeData *mimeData);
+    // File dialog filter of the image formats that can be read
+    static QString imageNameFilter();
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -106,6 +116,11 @@ private:
     void updateWindow();
     // The archive the file at path is extracted from, null if it is not from an MPQ
     const MpqArchive *mpqOfPath(const QString &path) const;
+
+    // Show the palette an imported sheet was mapped to
+    void selectImportPalette(const QString &palettePath);
+    // Show the tileset after its contents are replaced
+    void refreshTileset();
 
     void addFrames(bool append);
     void addSubtiles(bool append);
@@ -149,7 +164,9 @@ private slots:
     void on_actionOpen_triggered();
     void on_actionOpenAs_triggered();
     void on_actionOpenMpq_triggered();
-    void on_actionImport_triggered();
+    void on_actionImportFont_triggered();
+    void on_actionImportSpriteSheet_triggered();
+    void on_actionImportTilesetSheet_triggered();
     void on_actionSave_triggered();
     void on_actionSaveAs_triggered();
     bool isOkToQuit();
@@ -163,6 +180,7 @@ private slots:
     void on_actionInsertFrameGroup_triggered();
     void on_actionAppendFrameGroup_triggered();
 
+    void on_actionUpdateFromSheet_Tileset_triggered();
     void on_actionReportUse_Tileset_triggered();
     void on_actionResetFrameTypes_Tileset_triggered();
     void on_actionCleanupFrames_Tileset_triggered();
@@ -171,6 +189,9 @@ private slots:
     void on_actionDeduplicateSubtiles_Tileset_triggered();
     void on_actionSortFrames_Tileset_triggered();
     void on_actionSortSubtiles_Tileset_triggered();
+
+    void on_actionExportAll_triggered();
+    void on_actionExportTiledTilesets_triggered();
 
     void on_actionAbout_triggered();
     void on_actionAbout_Qt_triggered();
@@ -207,6 +228,7 @@ private:
     ImportDialog importDialog = ImportDialog(this);
     ExportDialog exportDialog = ExportDialog(this);
     MpqDialog mpqDialog = MpqDialog(this);
+    BatchExportDialog batchExportDialog = BatchExportDialog(this);
 
     // the MPQs opened in this session, kept open as the files opened from them are in their extract folders
     std::vector<std::unique_ptr<MpqArchive>> mpqArchives;

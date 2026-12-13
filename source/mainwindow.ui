@@ -119,11 +119,22 @@
       <string>Open Recent</string>
      </property>
     </widget>
+    <widget class="QMenu" name="menuImport">
+     <property name="title">
+      <string>Import</string>
+     </property>
+     <property name="toolTipsVisible">
+      <bool>true</bool>
+     </property>
+     <addaction name="actionImportFont"/>
+     <addaction name="actionImportSpriteSheet"/>
+     <addaction name="actionImportTilesetSheet"/>
+    </widget>
     <addaction name="actionOpen"/>
     <addaction name="actionOpenAs"/>
     <addaction name="actionOpenMpq"/>
     <addaction name="menuOpen_Recent"/>
-    <addaction name="actionImport"/>
+    <addaction name="menuImport"/>
     <addaction name="separator"/>
     <addaction name="actionSave"/>
     <addaction name="actionSaveAs"/>
@@ -141,6 +152,16 @@
     <addaction name="actionAbout"/>
     <addaction name="actionAbout_Qt"/>
    </widget>
+   <widget class="QMenu" name="menuTools">
+    <property name="title">
+     <string>Tools</string>
+    </property>
+    <property name="toolTipsVisible">
+     <bool>true</bool>
+    </property>
+    <addaction name="actionExportAll"/>
+    <addaction name="actionExportTiledTilesets"/>
+   </widget>
    <widget class="QMenu" name="menuTileset">
     <property name="enabled">
      <bool>true</bool>
@@ -151,6 +172,8 @@
     <property name="toolTipsVisible">
      <bool>true</bool>
     </property>
+    <addaction name="actionUpdateFromSheet_Tileset"/>
+    <addaction name="separator"/>
     <addaction name="actionReportUse_Tileset"/>
     <addaction name="separator"/>
     <addaction name="actionResetFrameTypes_Tileset"/>
@@ -211,6 +234,7 @@
    <addaction name="menuSprite"/>
    <addaction name="menuTileset"/>
    <addaction name="menuPalette"/>
+   <addaction name="menuTools"/>
    <addaction name="menuHelp"/>
   </widget>
   <widget class="QStatusBar" name="statusBar">
@@ -268,12 +292,55 @@
     <string>Ctrl+Shift+O</string>
    </property>
   </action>
-  <action name="actionImport">
+  <action name="actionImportFont">
    <property name="text">
-    <string>Import...</string>
+    <string>Font...</string>
+   </property>
+   <property name="toolTip">
+    <string>Make a sprite of the symbols of a font</string>
    </property>
    <property name="shortcut">
     <string>Ctrl+I</string>
+   </property>
+  </action>
+  <action name="actionImportSpriteSheet">
+   <property name="text">
+    <string>Sprite Sheet...</string>
+   </property>
+   <property name="toolTip">
+    <string>Make a sprite of a sheet of frames, one row per group</string>
+   </property>
+  </action>
+  <action name="actionImportTilesetSheet">
+   <property name="text">
+    <string>Tileset Sheet...</string>
+   </property>
+   <property name="toolTip">
+    <string>Make a tileset of a sheet of flat megatiles (like the Flat MegaTile export)</string>
+   </property>
+  </action>
+  <action name="actionExportAll">
+   <property name="text">
+    <string>Export All Graphics...</string>
+   </property>
+   <property name="toolTip">
+    <string>Export every graphic of a game folder or MPQ as images</string>
+   </property>
+  </action>
+  <action name="actionExportTiledTilesets">
+   <property name="text">
+    <string>Export Tiled Tilesets...</string>
+   </property>
+   <property name="toolTip">
+    <string>Export the monsters and objects of the game as tilesets for the Tiled setup of diasurgical/modding-tools</string>
+   </property>
+  </action>
+  <action name="actionUpdateFromSheet_Tileset">
+   <property name="text">
+    <string>Update from Sheet...</string>
+   </property>
+   <property name="toolTip">
+    <string>Replace the graphics of the megatiles with a sheet of flat megatiles (like the Flat MegaTile export), keeping the tile numbers and properties</string>
    </property>
   </action>
   <action name="actionSave">

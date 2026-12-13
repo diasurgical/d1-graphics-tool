@@ -390,6 +390,90 @@
         </property>
        </widget>
       </item>
+      <item row="4" column="0">
+       <widget class="QCheckBox" name="specialsCheckBox">
+        <property name="toolTip">
+         <string>Draw the special frames of the level over the megatiles like in game (arches, tree tops)</string>
+        </property>
+        <property name="text">
+         <string>Special frames:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1" colspan="2">
+       <widget class="QWidget" name="specialsFieldsWidget" native="true">
+        <layout class="QHBoxLayout" name="specialsLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLineEdit" name="specialsEdit">
+           <property name="toolTip">
+            <string>The special CEL of the level (e.g. l1s.cel)</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="specialsBrowseButton">
+           <property name="text">
+            <string>Browse</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="specialsMapLabel">
+        <property name="text">
+         <string>Special map:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1" colspan="2">
+       <widget class="QWidget" name="specialsMapFieldsWidget" native="true">
+        <layout class="QHBoxLayout" name="specialsMapLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLineEdit" name="specialsMapEdit">
+           <property name="toolTip">
+            <string>Text file listing which tiles get which special frames, one '&lt;tile&gt; &lt;frame&gt;' entry per line (numbered from 1). Not needed for the levels of the game.</string>
+           </property>
+           <property name="placeholderText">
+            <string>From the game data</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="specialsMapBrowseButton">
+           <property name="text">
+            <string>Browse</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
      </layout>
     </widget>
    </item>

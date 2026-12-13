@@ -296,6 +296,13 @@ void D1Gfx::remapFrames(const QMap<unsigned, unsigned> &remap)
     this->modified = true;
 }
 
+void D1Gfx::replaceFrames(const D1Gfx &source)
+{
+    this->frames = source.frames;
+    this->groupFrameIndices = source.groupFrameIndices;
+    this->modified = true;
+}
+
 bool D1Gfx::isModified() const
 {
     return this->modified;

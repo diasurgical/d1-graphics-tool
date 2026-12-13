@@ -23,7 +23,8 @@ Go to the [releases page](https://github.com/diasurgical/d1-graphics-tool/releas
 - PAL/TRN support.
 - Palette hits and color translation hits display.
 - Importing from and exporting to (multiple) image files (PNG, PCX, GIF, BMP, JPG, etc...).
-- Command line conversion between sprites/tilesets and images.
+- Conversion between sprites/tilesets and image sheets (File > Import, Tileset > Update from Sheet), also on the command line.
+- Exporting every graphic of the game, or the monster and object tilesets for Tiled, at once (Tools menu or command line).
 - Browsing and opening the graphics of the game's MPQ archives (DIABDAT.MPQ, hellfire.mpq, spawn.mpq, ...), read-only.
 
 ## Building
@@ -90,6 +91,8 @@ The game draws some frames of a separate CEL (`l1s.cel`, `l2s.cel`, `l5s.cel`, `
 ```sh
 D1GraphicsTool convert -p mylevel.pal mylevel.cel tiles.png --isometric --specials mylevels.cel --specials-map mylevel_specials.txt
 ```
+
+In the GUI, the "Special frames" option of the 2.5D MegaTile export does the same, and takes the map under "Special map".
 
 The map has one entry per line, `<subtile> <frame>`, numbered from 1 as in the GUI. A `#` starts a comment. Add `<dx> <dy>` to draw the frame over the subtile at that offset instead. +x is down-right on screen and +y is down-left. The game uses offsets for the arches over the catacomb passages. The cathedral's map would start like this:
 

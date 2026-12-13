@@ -1,5 +1,6 @@
 #include "exportdialog.h"
 
+#include <QDir>
 #include <QFileDialog>
 #include <QImageWriter>
 #include <QMessageBox>
@@ -8,6 +9,7 @@
 #include <algorithm>
 #include <stdexcept>
 
+#include "convert/convert.h"
 #include "d1formats/d1gif.h"
 #include "d1formats/d1pcx.h"
 #include "ui_exportdialog.h"
@@ -24,13 +26,14 @@ ExportDialog::~ExportDialog()
     delete ui;
 }
 
-void ExportDialog::initialize(D1Gfx *g, D1Min *m, D1Til *t, D1Sol *s, D1Amp *a)
+void ExportDialog::initialize(D1Gfx *g, D1Min *m, D1Til *t, D1Sol *s, D1Amp *a, const GameData *gd)
 {
     this->gfx = g;
     this->min = m;
     this->til = t;
     this->sol = s;
     this->amp = a;
+    this->gameData = gd;
 
     // initialize the format combobox
     QList<QByteArray> formats = QImageWriter::supportedImageFormats();
@@ -61,7 +64,18 @@ void ExportDialog::initialize(D1Gfx *g, D1Min *m, D1Til *t, D1Sol *s, D1Amp *a)
         this->ui->contentTypeComboBox->setCurrentIndex(0);
     }
 
-    this->updateAnimationOptions();
+    // the special frames of another tileset do not apply, offer the ones next to this tileset instead
+    if (isTileset && this->gfx->getFilePath() != this->specialsTilesetPath) {
+        this->specialsTilesetPath = this->gfx->getFilePath();
+        QString specialsPath;
+        if (!this->specialsTilesetPath.isEmpty()) {
+            specialsPath = Convert::defaultSpecialsPath(this->specialsTilesetPath);
+        }
+        this->ui->specialsEdit->setText(QFileInfo::exists(specialsPath) ? specialsPath : QString());
+        this->ui->specialsMapEdit->clear();
+    }
+
+    this->updateOptions();
 }
 
 QString ExportDialog::getFileFormatExtension()
@@ -74,7 +88,7 @@ bool ExportDialog::isGifFormat()
     return this->ui->formatComboBox->currentText() == "GIF";
 }
 
-void ExportDialog::updateAnimationOptions()
+void ExportDialog::updateOptions()
 {
     // animations are only possible for frames exported as GIF
     bool canAnimate = this->isGifFormat() && this->ui->contentTypeComboBox->currentIndex() == 0;
@@ -87,21 +101,51 @@ void ExportDialog::updateAnimationOptions()
     }
 
     this->ui->frameDelaySpinBox->setEnabled(placementBox->currentIndex() == EXPORT_PLACEMENT_ANIMATED);
+
+    // the special frames are drawn over the tiles as they look in game
+    const bool canDrawSpecials = this->ui->contentTypeComboBox->currentIndex() == EXPORT_TYPE_TILES_25D;
+    this->ui->specialsCheckBox->setEnabled(canDrawSpecials);
+    const bool drawSpecials = canDrawSpecials && this->ui->specialsCheckBox->isChecked();
+    this->ui->specialsFieldsWidget->setEnabled(drawSpecials);
+    this->ui->specialsMapLabel->setEnabled(drawSpecials);
+    this->ui->specialsMapFieldsWidget->setEnabled(drawSpecials);
+}
+
+void ExportDialog::on_specialsCheckBox_toggled(bool checked)
+{
+    (void)checked;
+    this->updateOptions();
+}
+
+void ExportDialog::on_specialsBrowseButton_clicked()
+{
+    QString path = QFileDialog::getOpenFileName(this, "Select Special CEL", this->ui->specialsEdit->text(), "CEL Files (*.cel *.CEL)");
+    if (!path.isEmpty()) {
+        this->ui->specialsEdit->setText(path);
+    }
+}
+
+void ExportDialog::on_specialsMapBrowseButton_clicked()
+{
+    QString path = QFileDialog::getOpenFileName(this, "Select Special Frame Map", this->ui->specialsMapEdit->text(), "Text Files (*.txt);;All Files (*)");
+    if (!path.isEmpty()) {
+        this->ui->specialsMapEdit->setText(path);
+    }
 }
 
 void ExportDialog::on_formatComboBox_currentIndexChanged(int)
 {
-    this->updateAnimationOptions();
+    this->updateOptions();
 }
 
 void ExportDialog::on_contentTypeComboBox_currentIndexChanged(int)
 {
-    this->updateAnimationOptions();
+    this->updateOptions();
 }
 
 void ExportDialog::on_contentPlacementComboBox_currentIndexChanged(int)
 {
-    this->updateAnimationOptions();
+    this->updateOptions();
 }
 
 bool ExportDialog::isPcxFormat()
@@ -185,6 +229,20 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
 
     QString outputFilePathBase = ui->outputFolderEdit->text() + "/" + fileName.replace(".", "_25d_");
 
+    // the special frames the game draws over the tiles
+    Convert::SpecialFrames specialFrames;
+    const bool drawSpecials = this->ui->specialsCheckBox->isChecked();
+    const QString specialsPath = this->ui->specialsEdit->text().trimmed();
+    if (drawSpecials) {
+        if (specialsPath.isEmpty()) {
+            Convert::fail("Select the special CEL of the level to draw its special frames.");
+        }
+        if (!specialFrames.load(specialsPath, this->ui->specialsMapEdit->text().trimmed(), this->gfx->getFilePath(), *this->gameData, this->gfx->getPalette())) {
+            const QString tilesetName = this->gfx->getFilePath().isEmpty() ? QString("the new tileset") : QFileInfo(this->gfx->getFilePath()).fileName();
+            Convert::fail(QString("The game data (%1) does not tell which tiles of %2 get which special frames, select a special map.").arg(this->gameData->name, tilesetName));
+        }
+    }
+
     int count = this->til->getTileCount();
     int tileFrom = this->ui->contentRangeFromEdit->text().toUInt();
     if (tileFrom != 0) {
@@ -200,11 +258,23 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
     if (amount == 0) {
         return true;
     }
+
+    QList<TileOverlays> tileOverlays;
+    for (int i = 0; i < count; i++) {
+        tileOverlays.append(drawSpecials && i >= tileFrom && i <= tileTo ? specialFrames.tileOverlays(*this->til, i) : TileOverlays());
+    }
+    if (specialFrames.missingFrames != 0) {
+        this->warnings.append(QString("%1 has only %2 frame(s), %3 special frame(s) are left out.").arg(QDir::toNativeSeparators(specialsPath)).arg(specialFrames.frameCount()).arg(specialFrames.missingFrames));
+    }
+    auto tileImage = [&](int tileIndex) {
+        return this->til->getTileImage(tileIndex, tileOverlays[tileIndex]);
+    };
+
     // single tile
     if (amount == 1 && tileFrom == 0) {
         // one file for the only tile (not indexed)
         QString outputFilePath = outputFilePathBase + this->getFileFormatExtension();
-        this->saveImage(this->til->getTileImage(0), outputFilePath);
+        this->saveImage(tileImage(0), outputFilePath);
         return true;
     }
 
@@ -221,7 +291,7 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
             QString outputFilePath = outputFilePathBase
                 + QString("%1").arg(i, 4, 10, QChar('0')) + this->getFileFormatExtension();
 
-            this->saveImage(this->til->getTileImage(i), outputFilePath);
+            this->saveImage(tileImage(i), outputFilePath);
         }
         return true;
     }
@@ -263,7 +333,7 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
             }
             progress.setValue(100 * (i - tileFrom) / amount);
 
-            const QImage image = this->til->getTileImage(i);
+            const QImage image = tileImage(i);
 
             painter.drawImage(dx, dy, image);
 
@@ -281,7 +351,7 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
             }
             progress.setValue(100 * (i - tileFrom) / amount);
 
-            const QImage image = this->til->getTileImage(i);
+            const QImage image = tileImage(i);
             if (placement == 2) { // tiles on one column
                 painter.drawImage(0, cursor, image);
                 cursor += image.height();
@@ -644,7 +714,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
                 int groupImageWidth = 0;
                 int groupImageHeight = 0;
                 for (unsigned int j = this->gfx->getGroupFrameIndices(i).first;
-                     j <= this->gfx->getGroupFrameIndices(i).second; j++) {
+                    j <= this->gfx->getGroupFrameIndices(i).second; j++) {
                     if (j < (unsigned)frameFrom || j > (unsigned)frameTo) {
                         continue;
                     }
@@ -701,7 +771,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
                 int cursorX = 0;
                 int groupImageHeight = 0;
                 for (unsigned int j = this->gfx->getGroupFrameIndices(i).first;
-                     j <= this->gfx->getGroupFrameIndices(i).second; j++) {
+                    j <= this->gfx->getGroupFrameIndices(i).second; j++) {
                     if (j < (unsigned)frameFrom || j > (unsigned)frameTo) {
                         continue;
                     }
@@ -756,6 +826,7 @@ void ExportDialog::on_exportButton_clicked()
     }
 
     bool result;
+    this->warnings.clear();
     try {
         // Displaying the progress dialog box
         QProgressDialog progress("Exporting...", "Cancel", 0, 100, this);
@@ -776,15 +847,21 @@ void ExportDialog::on_exportButton_clicked()
         case 2:
             result = this->exportLevelTiles(progress);
             break;
-        default: // case 3:
+        default: // case EXPORT_TYPE_TILES_25D:
             result = this->exportLevelTiles25D(progress);
             break;
         }
+    } catch (const Convert::Error &e) {
+        QMessageBox::critical(this, "Error", e.message());
+        return;
     } catch (...) {
         QMessageBox::critical(this, "Error", "Export Failed.");
         return;
     }
-    if (result) {
+    if (result && !this->warnings.isEmpty()) {
+        QMessageBox::warning(this, "Warning", "Export successful, but:\n\n" + this->warnings.join("\n"));
+        this->close();
+    } else if (result) {
         QMessageBox::information(this, "Information", "Export successful.");
         this->close();
     } else {

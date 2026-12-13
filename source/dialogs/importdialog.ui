@@ -327,6 +327,176 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="sheetGroupBox">
+     <property name="title">
+      <string>Sheet Settings</string>
+     </property>
+     <layout class="QGridLayout" name="sheetGridLayout">
+      <item row="0" column="0">
+       <widget class="QLabel" name="framesLabel">
+        <property name="text">
+         <string>Frames:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QSpinBox" name="framesSpinBox">
+        <property name="toolTip">
+         <string>Number of frames in the sheet</string>
+        </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>65535</number>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="2">
+       <spacer name="sheetHorizontalSpacer">
+        <property name="orientation">
+         <enum>Qt::Horizontal</enum>
+        </property>
+        <property name="sizeHint" stdset="0">
+         <size>
+          <width>0</width>
+          <height>0</height>
+         </size>
+        </property>
+       </spacer>
+      </item>
+      <item row="1" column="0">
+       <widget class="QLabel" name="groupsLabel">
+        <property name="text">
+         <string>Groups:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="1" column="1">
+       <widget class="QSpinBox" name="groupsSpinBox">
+        <property name="toolTip">
+         <string>Number of groups (directions), the frames are split equally between them</string>
+        </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>65535</number>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="0">
+       <widget class="QLabel" name="columnsLabel">
+        <property name="text">
+         <string>Columns:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="2" column="1">
+       <widget class="QSpinBox" name="columnsSpinBox">
+        <property name="toolTip">
+         <string>Frames per row of the sheet (Auto: one row per group)</string>
+        </property>
+        <property name="specialValueText">
+         <string>Auto</string>
+        </property>
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>65535</number>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="0">
+       <widget class="QLabel" name="tilesLabel">
+        <property name="text">
+         <string>MegaTiles:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="3" column="1">
+       <widget class="QSpinBox" name="tilesSpinBox">
+        <property name="toolTip">
+         <string>Number of megatiles in the sheet</string>
+        </property>
+        <property name="minimum">
+         <number>1</number>
+        </property>
+        <property name="maximum">
+         <number>65535</number>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="0">
+       <widget class="QLabel" name="subtileHeightLabel">
+        <property name="text">
+         <string>Tile height:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="4" column="1">
+       <widget class="QSpinBox" name="subtileHeightSpinBox">
+        <property name="toolTip">
+         <string>Height of the tiles in 32px frames (Auto: from the height of the sheet)</string>
+        </property>
+        <property name="specialValueText">
+         <string>Auto</string>
+        </property>
+        <property name="minimum">
+         <number>0</number>
+        </property>
+        <property name="maximum">
+         <number>10</number>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="0">
+       <widget class="QLabel" name="paletteLabel">
+        <property name="text">
+         <string>Palette:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="5" column="1" colspan="2">
+       <widget class="QWidget" name="paletteFieldsWidget" native="true">
+        <layout class="QHBoxLayout" name="paletteLayout">
+         <property name="leftMargin">
+          <number>0</number>
+         </property>
+         <property name="topMargin">
+          <number>0</number>
+         </property>
+         <property name="rightMargin">
+          <number>0</number>
+         </property>
+         <property name="bottomMargin">
+          <number>0</number>
+         </property>
+         <item>
+          <widget class="QLineEdit" name="paletteEdit">
+           <property name="toolTip">
+            <string>The palette the colors of the sheet are mapped to</string>
+           </property>
+           <property name="placeholderText">
+            <string>The built-in palette</string>
+           </property>
+          </widget>
+         </item>
+         <item>
+          <widget class="QPushButton" name="paletteBrowseButton">
+           <property name="text">
+            <string>Browse</string>
+           </property>
+          </widget>
+         </item>
+        </layout>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QWidget" name="exportButtonsWidget" native="true">
      <layout class="QHBoxLayout" name="horizontalLayout_5">
       <property name="spacing">

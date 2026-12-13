@@ -35,6 +35,7 @@ FetchContent_MakeAvailable(mpqfs)
 set(PROJECT_SOURCES
         source/views/celview.cpp
         source/cli/cli.cpp
+        source/convert/convert.cpp
         source/config/config.cpp
         source/d1formats/d1amp.cpp
         source/d1formats/d1cel.cpp
@@ -57,6 +58,7 @@ set(PROJECT_SOURCES
         source/d1formats/d1specials.cpp
         source/d1formats/d1til.cpp
         source/d1formats/d1trn.cpp
+        source/dialogs/batchexportdialog.cpp
         source/dialogs/exportdialog.cpp
         source/dialogs/importdialog.cpp
         source/dialogs/mpqdialog.cpp
