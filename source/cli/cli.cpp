@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 #include <map>
 #include <memory>
 #include <optional>
@@ -36,6 +37,7 @@
 #include "d1formats/d1gif.h"
 #include "d1formats/d1image.h"
 #include "d1formats/d1min.h"
+#include "d1formats/d1pcx.h"
 #include "d1formats/d1sol.h"
 #include "d1formats/d1til.h"
 #include "palette/d1pal.h"
@@ -215,7 +217,8 @@ QList<QImage> readImages(const QString &path)
         if (image.isNull()) {
             break;
         }
-        images.append(image.convertToFormat(QImage::Format_ARGB32));
+        // indexed images stay indexed, so frames keep the palette indices if the colors match the palette (e.g. a PCX)
+        images.append(image.format() == QImage::Format_Indexed8 ? image : image.convertToFormat(QImage::Format_ARGB32));
     }
     if (images.isEmpty()) {
         fail("Failed to read image " + path + ": " + reader.errorString());
@@ -223,11 +226,15 @@ QList<QImage> readImages(const QString &path)
     return images;
 }
 
-void saveImage(const QImage &image, const QString &path)
+// The palette is used to keep the palette indices in a PCX
+void saveImage(const QImage &image, const QString &path, D1Pal *pal)
 {
     bool success;
-    if (QFileInfo(path).suffix().toLower() == "gif") {
+    const QString suffix = QFileInfo(path).suffix().toLower();
+    if (suffix == "gif") {
         success = D1Gif::save(path, { image });
+    } else if (suffix == "pcx") {
+        success = D1Pcx::save(path, image, pal);
     } else {
         success = image.save(path);
     }
@@ -305,12 +312,13 @@ QList<QImage> splitSheet(const QImage &sheet, const Options &opts)
 }
 
 // Image of a frame, a null image for empty frames
-QImage frameImage(D1Gfx &gfx, int frameIndex)
+// Indexed images keep the palette indices of the frame (used for PCX)
+QImage frameImage(D1Gfx &gfx, int frameIndex, bool indexed = false)
 {
     if (gfx.getFrameWidth(frameIndex) == 0 || gfx.getFrameHeight(frameIndex) == 0) {
         return QImage();
     }
-    return gfx.getFrameImage(frameIndex);
+    return indexed ? gfx.getFrameIndexedImage(frameIndex) : gfx.getFrameImage(frameIndex);
 }
 
 // Number of frames per group, 0 if the groups have different sizes
@@ -455,14 +463,14 @@ void spriteToFolder(Options &opts, D1Gfx &gfx, const QString &inputPath)
     const QString baseName = QFileInfo(inputPath).fileName().replace(".", "_");
     QSet<QString> written;
     for (int i = 0; i < gfx.getFrameCount(); i++) {
-        QImage image = frameImage(gfx, i);
+        QImage image = frameImage(gfx, i, extension == "pcx");
         if (image.isNull()) {
             warn(QString("Frame %1 is empty, it is written as a 1x1 transparent image.").arg(i + 1));
             image = QImage(1, 1, QImage::Format_ARGB32);
             image.fill(Qt::transparent);
         }
         const QString fileName = QString("%1_frame%2.%3").arg(baseName).arg(i, 4, 10, QChar('0')).arg(extension);
-        saveImage(image, dir.filePath(fileName));
+        saveImage(image, dir.filePath(fileName), gfx.getPalette());
         written.insert(fileName);
     }
 
@@ -547,18 +555,39 @@ void spriteToSheet(Options &opts, D1Gfx &gfx)
     }
 
     // one row per group
-    QImage sheet(width * framesPerGroup, height * gfx.getGroupCount(), QImage::Format_ARGB32);
-    sheet.fill(Qt::transparent);
-    QPainter painter(&sheet);
+    // a PCX keeps the palette indices of the frames, QPainter can not draw indexed images so they are copied directly
+    const bool indexed = QFileInfo(opts.output).suffix().toLower() == "pcx";
+    QImage sheet(width * framesPerGroup, height * gfx.getGroupCount(), indexed ? QImage::Format_Indexed8 : QImage::Format_ARGB32);
+    if (indexed) {
+        sheet.fill(0);
+    } else {
+        sheet.fill(Qt::transparent);
+    }
+    QPainter painter;
+    if (!indexed) {
+        painter.begin(&sheet);
+    }
     for (int i = 0; i < gfx.getFrameCount(); i++) {
-        const QImage image = frameImage(gfx, i);
-        if (!image.isNull()) {
-            painter.drawImage((i % framesPerGroup) * width, (i / framesPerGroup) * height, image);
+        const QImage image = frameImage(gfx, i, indexed);
+        if (image.isNull()) {
+            continue;
+        }
+        const int x = (i % framesPerGroup) * width;
+        const int y = (i / framesPerGroup) * height;
+        if (!indexed) {
+            painter.drawImage(x, y, image);
+            continue;
+        }
+        sheet.setColorTable(image.colorTable());
+        for (int row = 0; row < height; row++) {
+            memcpy(sheet.scanLine(y + row) + x, image.constScanLine(row), width);
         }
     }
-    painter.end();
+    if (!indexed) {
+        painter.end();
+    }
 
-    saveImage(sheet, opts.output);
+    saveImage(sheet, opts.output, gfx.getPalette());
     info(QString("Wrote %1: %2 frame(s) of %3x%4 in %5 group(s).").arg(opts.output).arg(gfx.getFrameCount()).arg(width).arg(height).arg(gfx.getGroupCount()));
     QString back = QString("--frames %1").arg(gfx.getFrameCount());
     if (gfx.getGroupCount() > 1) {
@@ -662,7 +691,7 @@ void tilesetToSheet(Options &opts)
     }
     painter.end();
 
-    saveImage(sheet, outputPath);
+    saveImage(sheet, outputPath, pal.get());
     info(QString("Wrote %1: %2 tile(s), subtiles are %3 frames high.").arg(outputPath).arg(tileCount).arg(min.getSubtileHeight()));
     info(QString("Convert it back with --til %1 to keep the subtile numbering, or with --tiles %2 to renumber the subtiles.").arg(QDir::toNativeSeparators(tilPath)).arg(tileCount));
 }
@@ -699,7 +728,7 @@ void sheetToTileset(Options &opts)
     if (sheets.count() != 1) {
         fail(sheetPath + " is animated, a tileset sheet must be a still image.");
     }
-    const QImage sheet = sheets[0];
+    const QImage sheet = sheets[0].convertToFormat(QImage::Format_ARGB32);
 
     // the tiles of the sheet
     const bool keepNumbering = !opts.tilPath.isEmpty();

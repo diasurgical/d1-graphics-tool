@@ -7,6 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Export to GIF, including animated GIFs of sprite frames
+- PCX support for importing and exporting images, keeping the palette indices when the colors match the palette
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2/CLX) and images, and from a sheet of tiles to a deduplicated tileset
 
 ### Fixed

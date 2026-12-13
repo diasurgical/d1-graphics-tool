@@ -28,6 +28,8 @@ set(PROJECT_SOURCES
         source/d1formats/d1gif.cpp
         source/d1formats/d1image.cpp
         source/d1formats/d1min.cpp
+        source/d1formats/d1pcx.cpp
+        source/d1formats/d1pcxplugin.cpp
         source/palette/d1pal.cpp
         source/palette/d1palhits.cpp
         source/d1formats/d1sol.cpp

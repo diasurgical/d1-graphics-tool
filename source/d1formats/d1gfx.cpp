@@ -1,6 +1,7 @@
 #include "d1gfx.h"
 
 #include <QPainter>
+#include <QVector>
 
 #include "d1image.h"
 
@@ -117,6 +118,33 @@ QImage D1Gfx::getFrameImage(quint16 frameIndex)
                 color = this->palette->getColor(d1pix.getPaletteIndex());
 
             image.setPixel(x, y, color.rgba());
+        }
+    }
+
+    return image;
+}
+
+QImage D1Gfx::getFrameIndexedImage(quint16 frameIndex)
+{
+    if (this->palette == nullptr || frameIndex >= this->frames.count()
+        || this->frames[frameIndex].getWidth() == 0 || this->frames[frameIndex].getHeight() == 0) {
+        return this->getFrameImage(frameIndex);
+    }
+
+    const D1GfxFrame &frame = this->frames[frameIndex];
+    QImage image = QImage(frame.getWidth(), frame.getHeight(), QImage::Format_Indexed8);
+
+    QVector<QRgb> colorTable;
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        colorTable.append(this->palette->getColor(i).rgb());
+    }
+    image.setColorTable(colorTable);
+
+    for (int y = 0; y < frame.getHeight(); y++) {
+        uchar *line = image.scanLine(y);
+        for (int x = 0; x < frame.getWidth(); x++) {
+            const D1GfxPixel d1pix = frame.getPixel(x, y);
+            line[x] = d1pix.isTransparent() ? 0 : d1pix.getPaletteIndex();
         }
     }
 

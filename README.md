@@ -21,7 +21,7 @@ Go to the [releases page](https://github.com/diasurgical/d1-graphics-tool/releas
 - Mono and multi-group CL2 support with animation.
 - PAL/TRN support.
 - Palette hits and color translation hits display.
-- Exporting to (multiple) image files (PNG, BMP, JPG, etc...).
+- Importing from and exporting to (multiple) image files (PNG, PCX, GIF, BMP, JPG, etc...).
 - Command line conversion between sprites/tilesets and images.
 
 ## Command line

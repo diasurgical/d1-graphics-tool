@@ -42,6 +42,8 @@ private slots:
 private:
     QString getFileFormatExtension();
     bool isGifFormat();
+    bool isPcxFormat();
+    QImage getFrameImage(int frameIndex);
     void updateAnimationOptions();
     bool saveImage(const QImage &image, const QString &filePath);
     bool exportFramesAnimation(int frameFrom, int frameTo, const QString &filePath, QProgressDialog &progress, int progressFrom, int progressAmount);

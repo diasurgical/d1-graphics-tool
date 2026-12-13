@@ -12,4 +12,6 @@
 class D1ImageFrame {
 public:
     static bool load(D1GfxFrame &frame, const QImage &image, D1Pal *pal);
+    // Map the colors of an image to the palette, transparent pixels get index 0
+    static QImage toIndexed(const QImage &image, D1Pal *pal);
 };

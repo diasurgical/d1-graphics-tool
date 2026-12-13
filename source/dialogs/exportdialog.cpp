@@ -9,6 +9,7 @@
 #include <stdexcept>
 
 #include "d1formats/d1gif.h"
+#include "d1formats/d1pcx.h"
 #include "ui_exportdialog.h"
 
 ExportDialog::ExportDialog(QWidget *parent)
@@ -103,10 +104,28 @@ void ExportDialog::on_contentPlacementComboBox_currentIndexChanged(int)
     this->updateAnimationOptions();
 }
 
+bool ExportDialog::isPcxFormat()
+{
+    return this->ui->formatComboBox->currentText() == "PCX";
+}
+
+QImage ExportDialog::getFrameImage(int frameIndex)
+{
+    // a PCX can keep the palette indices of the frame
+    if (this->isPcxFormat()) {
+        return this->gfx->getFrameIndexedImage(frameIndex);
+    }
+    return this->gfx->getFrameImage(frameIndex);
+}
+
 bool ExportDialog::saveImage(const QImage &image, const QString &filePath)
 {
     if (this->isGifFormat()) {
         return D1Gif::save(filePath, { image });
+    }
+    if (this->isPcxFormat()) {
+        // map the colors to the palette of the graphics
+        return D1Pcx::save(filePath, image, this->gfx->getPalette());
     }
     return image.save(filePath);
 }
@@ -549,7 +568,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
     if (amount == 1 && frameFrom == 0) {
         // one file for the only frame (not indexed)
         QString outputFilePath = outputFilePathBase + this->getFileFormatExtension();
-        this->saveImage(this->gfx->getFrameImage(0), outputFilePath);
+        this->saveImage(this->getFrameImage(0), outputFilePath);
         return true;
     }
     int placement = this->ui->contentPlacementComboBox->currentIndex();
@@ -585,7 +604,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
             QString outputFilePath = outputFilePathBase + "_frame"
                 + QString("%1").arg(i, 4, 10, QChar('0')) + this->getFileFormatExtension();
 
-            this->saveImage(this->gfx->getFrameImage(i), outputFilePath);
+            this->saveImage(this->getFrameImage(i), outputFilePath);
         }
         return true;
     }

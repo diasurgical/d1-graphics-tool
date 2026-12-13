@@ -74,6 +74,8 @@ public:
     ~D1Gfx() = default;
 
     QImage getFrameImage(quint16 frameIndex);
+    // Frame as an indexed image with the colors of the palette, transparent pixels get index 0
+    QImage getFrameIndexedImage(quint16 frameIndex);
     D1GfxFrame *insertFrame(int frameIdx, const QImage &image);
     void insertFrameInGroup(int frameIdx, int groupIdx, const QImage &image);
     D1GfxFrame *replaceFrame(int frameIndex, const QImage &image);
