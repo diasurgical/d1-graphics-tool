@@ -56,6 +56,14 @@ void Config::loadConfiguration()
         theConfig.insert("GraphicsBackgroundColor", "#A0A0A4");
         configurationModified = true;
     }
+    if (!theConfig.contains("GraphicsDefaultZoom")) {
+        theConfig.insert("GraphicsDefaultZoom", 2);
+        configurationModified = true;
+    }
+    if (!theConfig.contains("GraphicsAutoFitZoom")) {
+        theConfig.insert("GraphicsAutoFitZoom", true);
+        configurationModified = true;
+    }
 
     if (configurationModified) {
         Config::storeConfiguration();

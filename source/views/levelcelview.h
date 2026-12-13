@@ -8,6 +8,7 @@
 #include <QGraphicsSceneMouseEvent>
 #include <QImage>
 #include <QPoint>
+#include <QResizeEvent>
 #include <QTimer>
 #include <QWidget>
 
@@ -152,6 +153,9 @@ private slots:
 
     void on_minFrameHeightEdit_returnPressed();
 
+    void setZoom(int zoom);
+    void resizeEvent(QResizeEvent *event) override;
+
     void on_zoomOutButton_clicked();
     void on_zoomInButton_clicked();
     void on_zoomEdit_returnPressed();
@@ -195,7 +199,8 @@ private:
     int currentFrameIndex = 0;
     int currentSubtileIndex = 0;
     int currentTileIndex = 0;
-    quint8 currentZoomFactor = 1;
+    int currentZoomFactor = 1;
+    bool autoFitZoomPending = false;
     quint16 currentPlayDelay = 50;
 
     QTimer playTimer;

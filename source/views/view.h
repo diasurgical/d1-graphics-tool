@@ -10,6 +10,12 @@ class View : public QGraphicsView {
 public:
     View(QWidget *parent = nullptr);
 
+    static constexpr int MIN_ZOOM = 1;
+    static constexpr int MAX_ZOOM = 10;
+
+    void setZoom(int zoom);
+    int fittingZoom(int maxZoom) const;
+
 private slots:
     void mouseReleaseEvent(QMouseEvent *event);
     void mousePressEvent(QMouseEvent *event);

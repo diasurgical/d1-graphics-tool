@@ -7,6 +7,29 @@ View::View(QWidget *parent)
     this->setMouseTracking(true);
 }
 
+void View::setZoom(int zoom)
+{
+    this->resetTransform();
+    this->scale(zoom, zoom);
+}
+
+/**
+ * @brief Finds the largest zoom factor, up to maxZoom, at which the whole scene fits the view
+ *
+ * Never goes below MIN_ZOOM, so a scene that doesn't fit even unzoomed is shown at MIN_ZOOM.
+ */
+int View::fittingZoom(int maxZoom) const
+{
+    const QSize available = this->maximumViewportSize();
+    const QRectF sceneRect = this->sceneRect();
+
+    int zoom = maxZoom;
+    while (zoom > MIN_ZOOM && (sceneRect.width() * zoom > available.width() || sceneRect.height() * zoom > available.height())) {
+        zoom--;
+    }
+    return zoom;
+}
+
 void View::mousePressEvent(QMouseEvent *event)
 {
     switch (event->button()) {

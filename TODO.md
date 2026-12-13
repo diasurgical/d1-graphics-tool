@@ -1,12 +1,5 @@
 ## TODO
 
-### Add
-- Add settings
-    - Background color? (grey, green, magenta, cyan?)
-    - Default zoom level (depending on CEL/CL2 type?)
-        - By default: x2
-        - Automatic dezoom when opening a bigger image?
-
 ### Change
 - Offer known TRN variants when opening a CL2 (low priority, additive only; manual TRN loading stays as-is).
     - Purpose: quickly check an edited base sprite (e.g. `bat.cl2`) against every recolor that shares its palette indices.

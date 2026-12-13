@@ -7,6 +7,7 @@
 #include <QGraphicsSceneDragDropEvent>
 #include <QGraphicsSceneMouseEvent>
 #include <QPoint>
+#include <QResizeEvent>
 #include <QStringList>
 #include <QTimer>
 #include <QWidget>
@@ -92,6 +93,9 @@ private slots:
     void on_nextGroupButton_clicked();
     void on_lastGroupButton_clicked();
 
+    void setZoom(int zoom);
+    void resizeEvent(QResizeEvent *event) override;
+
     void on_zoomOutButton_clicked();
     void on_zoomInButton_clicked();
     void on_zoomEdit_returnPressed();
@@ -119,7 +123,8 @@ private:
     D1Gfx *gfx;
     int currentGroupIndex = 0;
     int currentFrameIndex = 0;
-    quint8 currentZoomFactor = 1;
+    int currentZoomFactor = 1;
+    bool autoFitZoomPending = false;
     quint16 currentPlayDelay = 50;
 
     QTimer playTimer;

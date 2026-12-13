@@ -100,7 +100,8 @@ CelView::CelView(std::shared_ptr<UndoStack> us, QWidget *parent)
 {
     this->ui->setupUi(this);
     this->ui->celGraphicsView->setScene(this->celScene);
-    this->ui->zoomEdit->setText(QString::number(this->currentZoomFactor));
+    this->setZoom(Config::value("GraphicsDefaultZoom").toInt(2));
+    this->autoFitZoomPending = Config::value("GraphicsAutoFitZoom").toBool(true);
     this->ui->playDelayEdit->setText(QString::number(this->currentPlayDelay));
     this->ui->stopButton->setEnabled(false);
     this->playTimer.connect(&this->playTimer, SIGNAL(timeout()), this, SLOT(playGroup()));
@@ -591,36 +592,44 @@ void CelView::on_lastGroupButton_clicked()
     this->displayFrame();
 }
 
+void CelView::setZoom(int zoom)
+{
+    this->currentZoomFactor = std::clamp(zoom, View::MIN_ZOOM, View::MAX_ZOOM);
+    ui->celGraphicsView->setZoom(this->currentZoomFactor);
+    ui->zoomEdit->setText(QString::number(this->currentZoomFactor));
+}
+
+void CelView::resizeEvent(QResizeEvent *event)
+{
+    QWidget::resizeEvent(event);
+
+    // Zoom out once the view has its real size if the opened graphics don't fit at the default zoom
+    if (this->autoFitZoomPending) {
+        this->autoFitZoomPending = false;
+        // The inner layout only gets its final geometry after this event, so measure once it is processed
+        QTimer::singleShot(0, this, [this]() {
+            this->setZoom(ui->celGraphicsView->fittingZoom(this->currentZoomFactor));
+        });
+    }
+}
+
 void CelView::on_zoomOutButton_clicked()
 {
-    if (this->currentZoomFactor - 1 >= 1)
-        this->currentZoomFactor -= 1;
-    ui->celGraphicsView->resetTransform();
-    ui->celGraphicsView->scale(this->currentZoomFactor, this->currentZoomFactor);
-    ui->celGraphicsView->show();
-    ui->zoomEdit->setText(QString::number(this->currentZoomFactor));
+    this->autoFitZoomPending = false;
+    this->setZoom(this->currentZoomFactor - 1);
 }
 
 void CelView::on_zoomInButton_clicked()
 {
-    if (this->currentZoomFactor + 1 <= 10)
-        this->currentZoomFactor += 1;
-    ui->celGraphicsView->resetTransform();
-    ui->celGraphicsView->scale(this->currentZoomFactor, this->currentZoomFactor);
-    ui->celGraphicsView->show();
-    ui->zoomEdit->setText(QString::number(this->currentZoomFactor));
+    this->autoFitZoomPending = false;
+    this->setZoom(this->currentZoomFactor + 1);
 }
 
 void CelView::on_zoomEdit_returnPressed()
 {
-    quint8 zoom = this->ui->zoomEdit->text().toUShort();
-
-    if (zoom >= 1 && zoom <= 10)
-        this->currentZoomFactor = zoom;
-    ui->celGraphicsView->resetTransform();
-    ui->celGraphicsView->scale(this->currentZoomFactor, this->currentZoomFactor);
-    ui->celGraphicsView->show();
-    ui->zoomEdit->setText(QString::number(this->currentZoomFactor));
+    this->autoFitZoomPending = false;
+    int zoom = this->ui->zoomEdit->text().toInt();
+    this->setZoom(zoom != 0 ? zoom : this->currentZoomFactor);
 }
 
 void CelView::on_playDelayEdit_textChanged(const QString &text)

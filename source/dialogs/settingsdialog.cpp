@@ -28,6 +28,9 @@ void SettingsDialog::initialize()
 
     QColor graphicsBackgroundColor = QColor(Config::value("GraphicsBackgroundColor").toString());
     this->ui->graphicsBackgroundColorLineEdit->setText(graphicsBackgroundColor.name());
+
+    this->ui->graphicsDefaultZoomSpinBox->setValue(Config::value("GraphicsDefaultZoom").toInt(2));
+    this->ui->graphicsAutoFitZoomCheckBox->setChecked(Config::value("GraphicsAutoFitZoom").toBool(true));
 }
 
 void SettingsDialog::on_defaultPaletteColorPushButton_clicked()
@@ -70,6 +73,12 @@ void SettingsDialog::on_settingsOkButton_clicked()
     // GraphicsBackgroundColor
     QColor graphicsBackgroundColor = QColor(ui->graphicsBackgroundColorLineEdit->text());
     Config::insert("GraphicsBackgroundColor", graphicsBackgroundColor.name());
+
+    // GraphicsDefaultZoom
+    Config::insert("GraphicsDefaultZoom", this->ui->graphicsDefaultZoomSpinBox->value());
+
+    // GraphicsAutoFitZoom
+    Config::insert("GraphicsAutoFitZoom", this->ui->graphicsAutoFitZoomCheckBox->isChecked());
 
     Config::storeConfiguration();
 
