@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstring>
+#include <functional>
 #include <map>
 #include <memory>
 #include <optional>
@@ -13,6 +14,7 @@
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDir>
+#include <QDirIterator>
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
@@ -127,6 +129,7 @@ struct Options {
     QString specialsMapPath;
     bool monsters = false;
     bool objects = false;
+    bool all = false;
     GameData gameData;
     // long names of the options given on the command line
     QStringList givenOptions;
@@ -460,17 +463,23 @@ void spriteToSprite(Options &opts, D1Gfx &gfx, GfxType type)
     info(QString("Wrote %1: %2 frame(s) in %3 group(s).").arg(opts.output).arg(gfx.getFrameCount()).arg(gfx.getGroupCount()));
 }
 
-void spriteToFolder(Options &opts, D1Gfx &gfx, const QString &inputPath)
+// The extension of --image-format (default: png)
+QString imageExtension(const Options &opts)
 {
-    rejectOptions(opts, { "image-format" }, "converting a sprite to a folder of images");
-
     const QString extension = opts.imageFormat.isEmpty() ? QString("png") : opts.imageFormat.toLower();
     if (!isWritableImageSuffix(extension)) {
         fail("Unsupported --image-format: " + opts.imageFormat);
     }
-    QDir dir(opts.output);
+    return extension;
+}
+
+// Write every frame of the sprite as an image to the folder, empty frames as 1x1 transparent images
+// Returns the names of the files written and the (0-based) indices of the empty frames
+QSet<QString> writeFrames(D1Gfx &gfx, const QString &folder, const QString &inputPath, const QString &extension, QList<int> *emptyFrames)
+{
+    QDir dir(folder);
     if (!dir.mkpath(".")) {
-        fail("Failed to create folder " + opts.output);
+        fail("Failed to create folder " + folder);
     }
 
     // same naming as the export of the GUI
@@ -479,7 +488,7 @@ void spriteToFolder(Options &opts, D1Gfx &gfx, const QString &inputPath)
     for (int i = 0; i < gfx.getFrameCount(); i++) {
         QImage image = frameImage(gfx, i, extension == "pcx");
         if (image.isNull()) {
-            warn(QString("Frame %1 is empty, it is written as a 1x1 transparent image.").arg(i + 1));
+            emptyFrames->append(i);
             image = QImage(1, 1, QImage::Format_ARGB32);
             image.fill(Qt::transparent);
         }
@@ -487,7 +496,21 @@ void spriteToFolder(Options &opts, D1Gfx &gfx, const QString &inputPath)
         saveImage(image, dir.filePath(fileName), gfx.getPalette());
         written.insert(fileName);
     }
+    return written;
+}
 
+void spriteToFolder(Options &opts, D1Gfx &gfx, const QString &inputPath)
+{
+    rejectOptions(opts, { "image-format" }, "converting a sprite to a folder of images");
+
+    const QString extension = imageExtension(opts);
+    QList<int> emptyFrames;
+    const QSet<QString> written = writeFrames(gfx, opts.output, inputPath, extension, &emptyFrames);
+    for (int i : emptyFrames) {
+        warn(QString("Frame %1 is empty, it is written as a 1x1 transparent image.").arg(i + 1));
+    }
+
+    QDir dir(opts.output);
     int otherImages = 0;
     const QFileInfoList entries = dir.entryInfoList(QDir::Files);
     for (const QFileInfo &entry : entries) {
@@ -541,15 +564,14 @@ void spriteToAnimation(Options &opts, D1Gfx &gfx)
     }
 }
 
-void spriteToSheet(Options &opts, D1Gfx &gfx)
+// Why the sprite can not be written as a sheet, empty if it can
+// fitsFolder tells whether the frames could be written to a folder instead
+QString sheetProblem(D1Gfx &gfx, bool *fitsFolder)
 {
-    rejectOptions(opts, {}, "converting a sprite to a sheet");
-
-    const int framesPerGroup = equalGroupSize(gfx);
-    if (framesPerGroup == 0) {
-        fail("The groups of the sprite have different frame counts, which a sheet can not represent. Convert it to a folder instead.");
+    *fitsFolder = true;
+    if (equalGroupSize(gfx) == 0) {
+        return "The groups of the sprite have different frame counts, which a sheet can not represent.";
     }
-
     int width = 0;
     int height = 0;
     for (int i = 0; i < gfx.getFrameCount(); i++) {
@@ -559,18 +581,33 @@ void spriteToSheet(Options &opts, D1Gfx &gfx)
             continue; // empty frames become transparent cells
         }
         if (width != 0 && (frameWidth != width || frameHeight != height)) {
-            fail("The frames of the sprite differ in size, which a sheet can not represent. Convert it to a folder instead.");
+            return "The frames of the sprite differ in size, which a sheet can not represent.";
         }
         width = frameWidth;
         height = frameHeight;
     }
     if (width == 0) {
-        fail("The sprite has no visible frames.");
+        *fitsFolder = false;
+        return "The sprite has no visible frames.";
+    }
+    return QString();
+}
+
+// The frames of the sprite in a sheet with one row per group, sheetProblem() must have returned no problem
+// An indexed sheet keeps the palette indices of the frames (for a PCX)
+QImage spriteSheet(D1Gfx &gfx, bool indexed)
+{
+    const int framesPerGroup = equalGroupSize(gfx);
+    int width = 0;
+    int height = 0;
+    for (int i = 0; i < gfx.getFrameCount() && width == 0; i++) {
+        if (gfx.getFrameWidth(i) != 0 && gfx.getFrameHeight(i) != 0) {
+            width = gfx.getFrameWidth(i);
+            height = gfx.getFrameHeight(i);
+        }
     }
 
-    // one row per group
-    // a PCX keeps the palette indices of the frames, QPainter can not draw indexed images so they are copied directly
-    const bool indexed = QFileInfo(opts.output).suffix().toLower() == "pcx";
+    // QPainter can not draw indexed images so they are copied directly
     QImage sheet(width * framesPerGroup, height * gfx.getGroupCount(), indexed ? QImage::Format_Indexed8 : QImage::Format_ARGB32);
     if (indexed) {
         sheet.fill(0);
@@ -600,7 +637,23 @@ void spriteToSheet(Options &opts, D1Gfx &gfx)
     if (!indexed) {
         painter.end();
     }
+    return sheet;
+}
 
+void spriteToSheet(Options &opts, D1Gfx &gfx)
+{
+    rejectOptions(opts, { }, "converting a sprite to a sheet");
+
+    bool fitsFolder;
+    const QString problem = sheetProblem(gfx, &fitsFolder);
+    if (!problem.isEmpty()) {
+        fail(fitsFolder ? problem + " Convert it to a folder instead." : problem);
+    }
+
+    // a PCX keeps the palette indices of the frames
+    const QImage sheet = spriteSheet(gfx, QFileInfo(opts.output).suffix().toLower() == "pcx");
+    const int width = sheet.width() / equalGroupSize(gfx);
+    const int height = sheet.height() / gfx.getGroupCount();
     saveImage(sheet, opts.output, gfx.getPalette());
     info(QString("Wrote %1: %2 frame(s) of %3x%4 in %5 group(s).").arg(opts.output).arg(gfx.getFrameCount()).arg(width).arg(height).arg(gfx.getGroupCount()));
     QString back = QString("--frames %1").arg(gfx.getFrameCount());
@@ -639,6 +692,78 @@ void convertSprite(Options &opts, GfxType inputType)
     }
 }
 
+// A level CEL with the .min/.til/.sol files next to it
+struct Tileset {
+    D1Gfx gfx;
+    D1Sol sol;
+    D1Min min;
+    D1Til til;
+
+    void load(const QString &celPath, D1Pal *pal)
+    {
+        gfx.setPalette(pal);
+        OpenAsParam params;
+        params.celFilePath = celPath;
+        const QString solPath = siblingPath(celPath, "sol");
+        const QString minPath = siblingPath(celPath, "min");
+        const QString tilPath = siblingPath(celPath, "til");
+        if (!sol.load(solPath)) {
+            fail("Failed to load " + solPath);
+        }
+        std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
+        if (!min.load(minPath, &gfx, &sol, celFrameTypes, params)) {
+            fail("Failed to load " + minPath);
+        }
+        if (!til.load(tilPath, &min)) {
+            fail("Failed to load " + tilPath);
+        }
+        if (!D1CelTileset::load(gfx, celFrameTypes, celPath, params)) {
+            fail("Failed to load " + celPath);
+        }
+
+        int missingFrames = 0;
+        for (int i = 0; i < min.getSubtileCount(); i++) {
+            for (quint16 frameRef : min.getCelFrameIndices(i)) {
+                if (frameRef > gfx.getFrameCount()) {
+                    missingFrames++;
+                }
+            }
+        }
+        if (missingFrames != 0) {
+            warn(QString("%1 refers to %2 frame(s) that %3 does not have, they are left empty.").arg(QDir::toNativeSeparators(minPath)).arg(missingFrames).arg(QDir::toNativeSeparators(celPath)));
+        }
+    }
+};
+
+bool isTilesetCel(const QString &path)
+{
+    return gfxTypeFromSuffix(QFileInfo(path).suffix()) == GfxType::Cel
+        && QFileInfo::exists(siblingPath(path, "min"))
+        && QFileInfo::exists(siblingPath(path, "til"))
+        && QFileInfo::exists(siblingPath(path, "sol"));
+}
+
+// The tiles of the tileset in a sheet, flat (four subtiles side by side) or as they look in game (isometric)
+// The same layouts as the grouped exports of flat and 2.5D tiles in the GUI
+QImage tilesetSheet(Tileset &tileset, bool isometric, int columns, const std::function<TileOverlays(int)> &tileOverlays)
+{
+    const int tileCount = tileset.til.getTileCount();
+    const int subtileWidth = tileset.min.getSubtileWidth() * MICRO_WIDTH;
+    const int subtileHeight = tileset.min.getSubtileHeight() * MICRO_HEIGHT;
+    const int tileWidth = isometric ? subtileWidth * TILE_WIDTH : subtileWidth * TILE_SIZE;
+    const int tileHeight = isometric ? subtileHeight + subtileWidth / 2 : subtileHeight;
+    const int rows = (tileCount + columns - 1) / columns;
+    QImage sheet(tileWidth * columns, tileHeight * rows, QImage::Format_ARGB32);
+    sheet.fill(Qt::transparent);
+    QPainter painter(&sheet);
+    for (int i = 0; i < tileCount; i++) {
+        const TileOverlays overlays = tileOverlays(i);
+        painter.drawImage((i % columns) * tileWidth, (i / columns) * tileHeight, isometric ? tileset.til.getTileImage(i, overlays) : tileset.til.getFlatTileImage(i, overlays));
+    }
+    painter.end();
+    return sheet;
+}
+
 void tilesetToSheet(Options &opts)
 {
     rejectOptions(opts, { "columns", "isometric", "specials", "specials-map" }, "converting a tileset to an image");
@@ -660,30 +785,11 @@ void tilesetToSheet(Options &opts)
     }
 
     std::unique_ptr<D1Pal> pal = loadPalette(opts);
-    D1Gfx gfx;
-    gfx.setPalette(pal.get());
-
-    OpenAsParam params;
-    params.celFilePath = celPath;
-    const QString solPath = siblingPath(celPath, "sol");
-    const QString minPath = siblingPath(celPath, "min");
+    Tileset tileset;
+    tileset.load(celPath, pal.get());
+    D1Min &min = tileset.min;
+    D1Til &til = tileset.til;
     const QString tilPath = siblingPath(celPath, "til");
-    D1Sol sol;
-    if (!sol.load(solPath)) {
-        fail("Failed to load " + solPath);
-    }
-    D1Min min;
-    std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
-    if (!min.load(minPath, &gfx, &sol, celFrameTypes, params)) {
-        fail("Failed to load " + minPath);
-    }
-    D1Til til;
-    if (!til.load(tilPath, &min)) {
-        fail("Failed to load " + tilPath);
-    }
-    if (!D1CelTileset::load(gfx, celFrameTypes, celPath, params)) {
-        fail("Failed to load " + celPath);
-    }
 
     const int tileCount = til.getTileCount();
     if (tileCount == 0) {
@@ -738,21 +844,10 @@ void tilesetToSheet(Options &opts)
         return overlays;
     };
 
-    // the same layouts as the grouped exports of flat and 2.5D tiles in the GUI
-    const int subtileWidth = min.getSubtileWidth() * MICRO_WIDTH;
-    const int subtileHeight = min.getSubtileHeight() * MICRO_HEIGHT;
-    const int tileWidth = opts.isometric ? subtileWidth * TILE_WIDTH : subtileWidth * TILE_SIZE;
-    const int tileHeight = opts.isometric ? subtileHeight + subtileWidth / 2 : subtileHeight;
     const int columns = opts.columns != 0 ? opts.columns : (opts.isometric ? ISOMETRIC_SHEET_TILES_PER_LINE : SHEET_TILES_PER_LINE);
-    const int rows = (tileCount + columns - 1) / columns;
-    QImage sheet(tileWidth * columns, tileHeight * rows, QImage::Format_ARGB32);
-    sheet.fill(Qt::transparent);
-    QPainter painter(&sheet);
-    for (int i = 0; i < tileCount; i++) {
-        const TileOverlays overlays = tileOverlays(i);
-        painter.drawImage((i % columns) * tileWidth, (i / columns) * tileHeight, opts.isometric ? til.getTileImage(i, overlays) : til.getFlatTileImage(i, overlays));
-    }
-    painter.end();
+    const QImage sheet = tilesetSheet(tileset, opts.isometric, columns, tileOverlays);
+    const int tileWidth = sheet.width() / columns;
+    const int tileHeight = sheet.height() / ((tileCount + columns - 1) / columns);
 
     if (missingSpecials != 0) {
         warn(QString("%1 has only %2 frame(s), %3 special frame(s) are left out.").arg(opts.specialsPath).arg(specialGfx.getFrameCount()).arg(missingSpecials));
@@ -981,6 +1076,166 @@ void objectsToTileset(Options &opts)
     const QString tsxPath = siblingPath(opts.output, "tsx");
     writeTiledTileset(tsxPath, TiledTilesets::OBJECTS_NAME, opts.output, sheet.size(), OBJECT_CELL_SIZE, columns, names);
     info(QString("Wrote %1: %2 object(s) in %3x%3 tiles, and the Tiled tileset %4.").arg(opts.output).arg(drawn).arg(OBJECT_CELL_SIZE).arg(tsxPath));
+}
+
+// The palette a file is shown with in the GUI: the one of the PCX itself, or else the first one the game data lists
+// for the file, or else the first one in its folder, or else the built-in one. Loaded palettes are kept in the cache,
+// failed ones as null.
+D1Pal *paletteFor(const QString &path, const GameData &gameData, std::map<QString, std::unique_ptr<D1Pal>> &cache)
+{
+    QStringList candidates;
+    if (QFileInfo(path).suffix().toLower() == "pcx") {
+        candidates.append(path);
+    }
+    candidates += gameData.assetsFor(path).palettes;
+    QStringList folderPalettes;
+    const QFileInfoList entries = QFileInfo(path).dir().entryInfoList(QDir::Files, QDir::Name | QDir::IgnoreCase);
+    for (const QFileInfo &entry : entries) {
+        if (entry.suffix().toLower() == "pal") {
+            candidates.append(entry.filePath());
+        }
+    }
+    candidates.append(D1Pal::DEFAULT_PATH);
+
+    for (const QString &candidate : candidates) {
+        const QString key = candidate.startsWith(':') ? candidate : QFileInfo(candidate).absoluteFilePath();
+        auto it = cache.find(key);
+        if (it == cache.end()) {
+            auto pal = std::make_unique<D1Pal>();
+            if (!pal->load(candidate)) {
+                pal.reset();
+            }
+            it = cache.emplace(key, std::move(pal)).first;
+        }
+        if (it->second != nullptr) {
+            return it->second.get();
+        }
+    }
+    fail("Failed to load the built-in palette.");
+}
+
+// Every graphic of a folder (e.g. the extracted DIABDAT.MPQ) as images, in the same folder structure
+void allToImages(Options &opts)
+{
+    rejectOptions(opts, { "all", "image-format" }, "exporting all graphics");
+
+    if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isDir()) {
+        fail("--all takes a folder as input, e.g. the folder of the extracted DIABDAT.MPQ.");
+    }
+    const QString extension = imageExtension(opts);
+    const QDir inputDir(QDir::cleanPath(QFileInfo(opts.inputs[0]).absoluteFilePath()));
+    const QString outputRoot = QDir::cleanPath(QFileInfo(opts.output).absoluteFilePath());
+    if (QFileInfo(outputRoot).exists() && !QFileInfo(outputRoot).isDir()) {
+        fail("The output of --all must be a folder, " + opts.output + " is a file.");
+    }
+    if (outputRoot == inputDir.path()) {
+        fail("The output folder must be different from the input folder.");
+    }
+
+    // the graphics of the input, not the ones of an earlier export into a folder inside it
+    QStringList files;
+    QDirIterator it(inputDir.path(), QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString path = it.next();
+        const QString suffix = QFileInfo(path).suffix().toLower();
+        if (path.startsWith(outputRoot + "/") || (gfxTypeFromSuffix(suffix) == GfxType::None && suffix != "pcx")) {
+            continue;
+        }
+        files.append(path);
+    }
+    if (files.isEmpty()) {
+        fail("No CEL, CL2, CLX or PCX files found in " + opts.inputs[0]);
+    }
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+    std::sort(files.begin(), files.end(), [&collator](const QString &a, const QString &b) { return collator.compare(a, b) < 0; });
+
+    std::unique_ptr<D1Pal> givenPal;
+    if (!opts.palettePath.isEmpty()) {
+        givenPal = loadPalette(opts);
+    }
+    std::map<QString, std::unique_ptr<D1Pal>> palettes;
+    auto paletteName = [&](D1Pal *pal) {
+        const QString path = pal->getFilePath();
+        return path.startsWith(':') ? QString("the built-in palette") : QDir::toNativeSeparators(inputDir.relativeFilePath(path));
+    };
+
+    int sheets = 0;
+    int folders = 0;
+    int failed = 0;
+    for (const QString &path : files) {
+        const QString relativePath = inputDir.relativeFilePath(path);
+        // the extension of the graphic is kept, as files can differ only in it (e.g. a .cel and a .cl2)
+        const QString outputBase = outputRoot + "/" + relativePath;
+        try {
+            D1Pal *pal = givenPal != nullptr ? givenPal.get() : paletteFor(path, opts.gameData, palettes);
+            const QString outputPath = outputBase + "." + extension;
+
+            if (isTilesetCel(path)) {
+                Tileset tileset;
+                tileset.load(path, pal);
+                if (tileset.til.getTileCount() == 0) {
+                    fail("The tileset has no tiles.");
+                }
+                const QImage sheet = tilesetSheet(tileset, false, SHEET_TILES_PER_LINE, [](int) { return TileOverlays(); });
+                ensureWritable(outputPath);
+                saveImage(sheet, outputPath, pal);
+                info(QString("%1: %2 tile(s) with %3, convert back with --til %4.").arg(QDir::toNativeSeparators(relativePath)).arg(tileset.til.getTileCount()).arg(paletteName(pal), QDir::toNativeSeparators(inputDir.relativeFilePath(siblingPath(path, "til")))));
+                sheets++;
+                continue;
+            }
+
+            D1Gfx gfx;
+            gfx.setPalette(pal);
+            const GfxType type = gfxTypeFromSuffix(QFileInfo(path).suffix());
+            if (type == GfxType::None) {
+                if (!D1Pcx::load(gfx, path)) {
+                    fail("Failed to load " + path);
+                }
+            } else {
+                loadSprite(gfx, path, type);
+            }
+
+            bool fitsFolder;
+            const QString problem = sheetProblem(gfx, &fitsFolder);
+            QString back = QString("--frames %1").arg(gfx.getFrameCount());
+            if (gfx.getGroupCount() > 1) {
+                back += QString(" --groups %1").arg(gfx.getGroupCount());
+            }
+            if (problem.isEmpty()) {
+                const QImage sheet = spriteSheet(gfx, extension == "pcx");
+                ensureWritable(outputPath);
+                saveImage(sheet, outputPath, pal);
+                info(QString("%1: %2 frame(s) in %3 group(s) with %4, convert back with %5.").arg(QDir::toNativeSeparators(relativePath)).arg(gfx.getFrameCount()).arg(gfx.getGroupCount()).arg(paletteName(pal), back));
+                sheets++;
+            } else if (fitsFolder) {
+                QList<int> emptyFrames;
+                writeFrames(gfx, outputBase, path, extension, &emptyFrames);
+                // the folder converts back to equally sized groups only
+                QString hint;
+                if (gfx.getGroupCount() > 1 && equalGroupSize(gfx) != 0) {
+                    hint = QString(" Convert it back with --groups %1.").arg(gfx.getGroupCount());
+                }
+                info(QString("%1: %2 frame(s) in %3 group(s) with %4, written to a folder. %5%6")
+                         .arg(QDir::toNativeSeparators(relativePath))
+                         .arg(gfx.getFrameCount())
+                         .arg(gfx.getGroupCount())
+                         .arg(paletteName(pal), problem, hint));
+                folders++;
+            } else {
+                fail(problem);
+            }
+        } catch (const CliError &e) {
+            warn(QString("%1: %2").arg(QDir::toNativeSeparators(relativePath), e.what()));
+            failed++;
+        }
+    }
+
+    info(QString("Wrote %1 sheet(s) and %2 folder(s) of frames to %3.").arg(sheets).arg(folders).arg(opts.output));
+    if (failed != 0) {
+        fail(QString("%1 of %2 file(s) could not be exported.").arg(failed).arg(files.count()));
+    }
 }
 
 QByteArray subtileKey(const QList<quint16> &frameIndices)
@@ -1353,6 +1608,7 @@ int run(int argc, char *argv[])
         "  Tileset to sheet:  convert [--isometric] [--specials s.cel] <level.cel> <sheet.png>  (with .min/.til/.sol next to it)\n"
         "  Monster tileset:   convert --monsters <diabdat folder> <monsters.png>\n"
         "  Object tileset:    convert --objects <diabdat folder> <objects.png>\n"
+        "  All graphics:      convert --all <diabdat folder> <output folder>\n"
         "\n"
         "Folders are read in natural order (frame2 before frame10), every image of an animated file is a frame.\n"
         "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
@@ -1367,6 +1623,9 @@ int run(int argc, char *argv[])
         "--monsters and --objects write the monster and object tilesets of the Tiled setup in diasurgical/modding-tools\n"
         "(a sheet and a .tsx), from the graphics of the extracted DIABDAT.MPQ. The tiles are in the order its DUN extension\n"
         "expects.\n"
+        "--all writes every CEL, CL2, CLX and PCX file under the input folder as an image, in the same folder structure.\n"
+        "Sprites become sheets (frames of different sizes a folder of frames) and tilesets flat tile sheets, each drawn\n"
+        "with the palette the GUI selects for it. The palette and how to convert a file back are printed for every file.\n"
         "The tables about the game (the special frames, the monsters and objects of the Tiled tilesets) come from the\n"
         "game data: the built-in one of retail Diablo or Hellfire, or a JSON file of a mod, see --game-data.");
     const QCommandLineOption helpOption = parser.addHelpOption();
@@ -1376,7 +1635,7 @@ int run(int argc, char *argv[])
     const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric, 12 with --monsters, 13 with --objects).", "n");
     const QCommandLineOption formatOption("format", "Sprite format to write: cel, cl2 or clx (default: from the output extension).", "type");
     const QCommandLineOption noCelHeaderOption("no-cel-header", "Write CEL frames without frame headers.");
-    const QCommandLineOption imageFormatOption("image-format", "Image format when writing frames to a folder (default: png).", "ext");
+    const QCommandLineOption imageFormatOption("image-format", "Image format when writing frames to a folder or with --all (default: png).", "ext");
     const QCommandLineOption frameDelayOption("frame-delay", QString("Frame delay of an animated GIF in milliseconds (default: %1).").arg(DEFAULT_FRAME_DELAY), "ms");
     const QCommandLineOption tilesOption({ "t", "tiles" }, "Number of tiles in the input sheet, builds a tileset with new subtile numbering.", "n");
     const QCommandLineOption tilOption("til", "TIL file of the tiles in the input sheet, keeps its subtile numbering.", "file");
@@ -1388,12 +1647,13 @@ int run(int argc, char *argv[])
     const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game data for the tileset).", "file");
     const QCommandLineOption monstersOption("monsters", "Write the monster tileset for Tiled from the monster graphics of the game.");
     const QCommandLineOption objectsOption("objects", "Write the object tileset for Tiled from the object graphics of the game.");
+    const QCommandLineOption allOption("all", "Write every graphic under the input folder as images to the output folder.");
     const QCommandLineOption gameDataOption("game-data", QString("Game data with the tables of the game: diablo, hellfire or a JSON file (default: %1).").arg(GameData::DEFAULT), "name|file");
     const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
     const QList<QCommandLineOption> options = {
         paletteOption, groupsOption, framesOption, columnsOption, formatOption, noCelHeaderOption, imageFormatOption,
         frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, isometricOption, specialsOption,
-        specialsMapOption, monstersOption, objectsOption, gameDataOption, verboseOption
+        specialsMapOption, monstersOption, objectsOption, allOption, gameDataOption, verboseOption
     };
     parser.addOptions(options);
     parser.addPositionalArgument("input", "Image files, folders of images, a sprite or a tileset.", "<input>...");
@@ -1456,6 +1716,7 @@ int run(int argc, char *argv[])
         opts.specialsMapPath = parser.value(specialsMapOption);
         opts.monsters = parser.isSet(monstersOption);
         opts.objects = parser.isSet(objectsOption);
+        opts.all = parser.isSet(allOption);
         QString gameDataError;
         if (!opts.gameData.load(parser.value(gameDataOption), gameDataError)) {
             fail(gameDataError);
@@ -1465,16 +1726,15 @@ int run(int argc, char *argv[])
             monstersToTileset(opts);
         } else if (opts.objects) {
             objectsToTileset(opts);
+        } else if (opts.all) {
+            allToImages(opts);
         } else if (opts.tiles != 0 || !opts.tilPath.isEmpty()) {
             sheetToTileset(opts);
         } else {
             const GfxType inputType = opts.inputs.count() == 1 ? gfxTypeFromSuffix(QFileInfo(opts.inputs[0]).suffix()) : GfxType::None;
             if (inputType == GfxType::None) {
                 imagesToSprite(opts);
-            } else if (inputType == GfxType::Cel
-                && QFileInfo::exists(siblingPath(opts.inputs[0], "min"))
-                && QFileInfo::exists(siblingPath(opts.inputs[0], "til"))
-                && QFileInfo::exists(siblingPath(opts.inputs[0], "sol"))) {
+            } else if (isTilesetCel(opts.inputs[0])) {
                 tilesetToSheet(opts);
             } else {
                 convertSprite(opts, inputType);

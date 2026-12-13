@@ -74,6 +74,8 @@ D1GraphicsTool convert -p l1.pal l1.cel l1_til.png --isometric --specials l1s.ce
 D1GraphicsTool convert -p l1.pal --monsters diabdat/ monsters.png
 # the object tileset of modding-tools' Tiled setup (objects.png and objects.tsx), from the extracted DIABDAT.MPQ
 D1GraphicsTool convert -p l1.pal --objects diabdat/ objects.png
+# every graphic of the extracted DIABDAT.MPQ as images, each with the palette the game uses for it
+D1GraphicsTool convert --all diabdat/ images/
 ```
 
 ### Special frames

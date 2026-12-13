@@ -1,5 +1,6 @@
 #include "d1gfx.h"
 
+#include <QGuiApplication>
 #include <QPainter>
 #include <QVector>
 
@@ -9,6 +10,11 @@ namespace {
 
 QImage EmptyFramePlaceholder(QString text)
 {
+    // fonts need a GUI application, the command line draws nothing instead
+    if (qobject_cast<QGuiApplication *>(QCoreApplication::instance()) == nullptr) {
+        return QImage();
+    }
+
     QFont font("", 16);
     QFontMetrics metrics = QFontMetrics(font);
     QSize size = metrics.size(0, text);

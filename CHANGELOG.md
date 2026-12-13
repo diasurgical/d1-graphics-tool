@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Command line conversion of tile sheets to tilesets
 - Command line export of tilesets for Tiled, including arches and tree tops
 - Command line export of monsters and objects as Tiled tilesets
+- Command line export of all graphics of a game folder at once
 - Default zoom setting
 - Configurable background color
 - Monster variant selector for CL2/CLX, with automatic TRN loading
@@ -38,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrong frames assigned to sub-tiles when replacing a tile
 - Sub-tile properties reset when replacing a sub-tile
 - Freeze when entering a very large sub-tile height
+- Command line crash when exporting a tileset that refers to missing frames
 - Saving or closing a palette/translation affecting another file with the same name
 - Misspelled "Save Translation As..." menu item
 - Windows: Menus opening on the wrong monitor
