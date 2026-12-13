@@ -81,11 +81,14 @@ jobs:
             qt_version: '6.8.3'
             qt_arch: 'win64_msvc2022_64'
             cmake_arch: x64
+            deploy_flags: ''
           # Qt 6 has no 32-bit Windows builds, so x86 stays on Qt 5.
           - arch: x86
             qt_version: '5.15.2'
             qt_arch: 'win32_msvc2019'
             cmake_arch: Win32
+            # Qt 6's windeployqt no longer has this option.
+            deploy_flags: '--no-virtualkeyboard'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -110,7 +113,7 @@ jobs:
           mkdir dist
           copy build\Release\D1GraphicsTool.exe dist
           cd dist
-          windeployqt D1GraphicsTool.exe --release --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --no-virtualkeyboard --no-translations --no-quick-import
+          windeployqt D1GraphicsTool.exe --release --no-compiler-runtime --no-opengl-sw --no-system-d3d-compiler --no-translations --no-quick-import ${{ matrix.deploy_flags }}
 
       - name: Package
         shell: pwsh

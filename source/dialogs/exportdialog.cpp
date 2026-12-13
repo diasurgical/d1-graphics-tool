@@ -714,7 +714,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
                 int groupImageWidth = 0;
                 int groupImageHeight = 0;
                 for (unsigned int j = this->gfx->getGroupFrameIndices(i).first;
-                    j <= this->gfx->getGroupFrameIndices(i).second; j++) {
+                     j <= this->gfx->getGroupFrameIndices(i).second; j++) {
                     if (j < (unsigned)frameFrom || j > (unsigned)frameTo) {
                         continue;
                     }
@@ -771,7 +771,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
                 int cursorX = 0;
                 int groupImageHeight = 0;
                 for (unsigned int j = this->gfx->getGroupFrameIndices(i).first;
-                    j <= this->gfx->getGroupFrameIndices(i).second; j++) {
+                     j <= this->gfx->getGroupFrameIndices(i).second; j++) {
                     if (j < (unsigned)frameFrom || j > (unsigned)frameTo) {
                         continue;
                     }

@@ -12,6 +12,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 find_package(QT NAMES Qt6 Qt5 REQUIRED COMPONENTS Widgets)
 find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Widgets)
 
+# Older Qt releases link the AGL framework, which is gone from the macOS 26 SDK (Xcode 26), so drop it. Nothing uses it.
+if(APPLE AND TARGET WrapOpenGL::WrapOpenGL)
+    get_target_property(WRAP_OPENGL_LIBS WrapOpenGL::WrapOpenGL INTERFACE_LINK_LIBRARIES)
+    if(WRAP_OPENGL_LIBS)
+        list(FILTER WRAP_OPENGL_LIBS EXCLUDE REGEX "(^|[/ ])AGL(\\.framework)?$")
+        set_target_properties(WrapOpenGL::WrapOpenGL PROPERTIES INTERFACE_LINK_LIBRARIES "${WRAP_OPENGL_LIBS}")
+    endif()
+endif()
+
 include_directories(source/)
 
 # MPQ reading. The MPQs of the game only use PKWARE compression, which is built in, zlib and bzip2 are used when
@@ -131,7 +140,7 @@ endif()
 
 set(CPACK_PACKAGE_VENDOR "diasurgical")
 set(CPACK_PACKAGE_CONTACT "Anders Jenbo <anders@jenbo.dk>")
-set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/diasurgical/d1-graphics-tool")
+set(CPACK_PACKAGE_HOMEPAGE_URL "https://github.com/diasurgical/d1-modding-kit")
 set(CPACK_PACKAGE_DESCRIPTION "Diablo 1 Graphics Tool can open CEL/CL2 graphics files and display them with chosen color palette (PAL) and color translation (TRN) files.")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "Work with Diablo 1 graphics files")
 set(CPACK_PACKAGE_VERSION_MAJOR ${PROJECT_VERSION_MAJOR})

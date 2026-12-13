@@ -1,6 +1,6 @@
 # Installation
 
-Download the latest build from the [releases page](https://github.com/diasurgical/d1-graphics-tool/releases).
+Download the latest build from the [releases page](https://github.com/diasurgical/d1-modding-kit/releases).
 
 | Platform | Download | Notes |
 |----------|----------|-------|

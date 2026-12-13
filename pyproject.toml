@@ -1,5 +1,5 @@
 [project]
-name = "d1-graphics-tool-docs"
+name = "d1-modding-kit-docs"
 description = "Sets up the tools for building the D1 Graphics Tool documentation"
 requires-python = ">=3.10"
 version = "0.1.0"

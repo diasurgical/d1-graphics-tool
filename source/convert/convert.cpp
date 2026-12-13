@@ -165,10 +165,10 @@ QList<QImage> splitSheet(const QImage &sheet, int frames, int groups, int column
     const int rows = (frames + columns - 1) / columns;
     if (sheet.width() % columns != 0 || sheet.height() % rows != 0) {
         fail(QString("The %1x%2 sheet can not be split into %3 column(s) and %4 row(s) of equally sized frames.")
-                .arg(sheet.width())
-                .arg(sheet.height())
-                .arg(columns)
-                .arg(rows));
+                 .arg(sheet.width())
+                 .arg(sheet.height())
+                 .arg(columns)
+                 .arg(rows));
     }
     const int frameWidth = sheet.width() / columns;
     const int frameHeight = sheet.height() / rows;
@@ -446,24 +446,24 @@ SheetTileset readTilesetSheet(const QImage &sheetImage, const QString &sheetName
         tileHeight = subtileHeightFrames * MICRO_HEIGHT;
         if (sheet.height() != rows * tileHeight) {
             fail(QString("%1 tile(s) of %2x%3px in %4 column(s) need a %5x%6px sheet, %7 is %8x%9px.")
-                    .arg(tileCount)
-                    .arg(tileWidth)
-                    .arg(tileHeight)
-                    .arg(columns)
-                    .arg(columns * tileWidth)
-                    .arg(rows * tileHeight)
-                    .arg(sheetName)
-                    .arg(sheet.width())
-                    .arg(sheet.height()));
+                     .arg(tileCount)
+                     .arg(tileWidth)
+                     .arg(tileHeight)
+                     .arg(columns)
+                     .arg(columns * tileWidth)
+                     .arg(rows * tileHeight)
+                     .arg(sheetName)
+                     .arg(sheet.width())
+                     .arg(sheet.height()));
         }
     } else {
         if (sheet.height() % rows != 0 || (sheet.height() / rows) % MICRO_HEIGHT != 0) {
             fail(QString("The %1px high sheet can not be split into %2 row(s) of tiles that are a multiple of %3px high (%4 tile(s) in %5 column(s)).")
-                    .arg(sheet.height())
-                    .arg(rows)
-                    .arg(MICRO_HEIGHT)
-                    .arg(tileCount)
-                    .arg(columns));
+                     .arg(sheet.height())
+                     .arg(rows)
+                     .arg(MICRO_HEIGHT)
+                     .arg(tileCount)
+                     .arg(columns));
         }
         tileHeight = sheet.height() / rows;
     }
@@ -561,10 +561,10 @@ SheetTileset readTilesetSheet(const QImage &sheetImage, const QString &sheetName
                         result.splitSubtiles.insert(index, originalIndex);
                     }
                     log.warn(QString("Subtile %1 of tile %2 differs from the other uses of subtile %3, using subtile %4 instead.")
-                            .arg(s + 1)
-                            .arg(t + 1)
-                            .arg(originalIndex + 1)
-                            .arg(index + 1));
+                                 .arg(s + 1)
+                                 .arg(t + 1)
+                                 .arg(originalIndex + 1)
+                                 .arg(index + 1));
                 }
             } else {
                 auto it = subtileLookup.constFind(key);

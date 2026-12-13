@@ -7,8 +7,8 @@ and the PAL, TRN, BIN, TIL, MIN, SOL and AMP files that go with them.
 
 You may want to jump to:
 
-- Documentation for the [latest released version](https://diasurgical.github.io/d1-graphics-tool/latest/).
-- Documentation for the [unreleased version](https://diasurgical.github.io/d1-graphics-tool/prerelease/)
+- Documentation for the [latest released version](https://diasurgical.github.io/d1-modding-kit/latest/).
+- Documentation for the [unreleased version](https://diasurgical.github.io/d1-modding-kit/prerelease/)
   (corresponds to the `master` branch).
 
 ## Features

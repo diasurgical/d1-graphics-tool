@@ -204,7 +204,12 @@ void PaletteScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 
 bool PaletteScene::event(QEvent *event)
 {
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
     if (event->type() == QEvent::GraphicsSceneLeave) {
+#else
+    // Qt 5 forwards the viewport's Leave event to the scene as is
+    if (event->type() == QEvent::Leave) {
+#endif
         ((PaletteWidget *)this->view)->hoverColor(-1);
     }
 
@@ -712,8 +717,8 @@ void PaletteWidget::newOrSaveAsFile(const PWIDGET_CALLBACK_TYPE action)
         return;
     }
 
-    if (this->m_palettes_map.contains(name))
-        delete this->m_palettes_map[name].second;
+    if (this->m_palettes_map.contains(path))
+        delete this->m_palettes_map[path].second;
     addPath(path, name, newPal);
     selectPath(path);
 }

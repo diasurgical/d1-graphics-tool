@@ -1,8 +1,8 @@
 [project]
 site_name = "D1 Graphics Tool"
-site_url = "https://diasurgical.github.io/d1-graphics-tool/"
-repo_url = "https://github.com/diasurgical/d1-graphics-tool"
-repo_name = "diasurgical/d1-graphics-tool"
+site_url = "https://diasurgical.github.io/d1-modding-kit/"
+repo_url = "https://github.com/diasurgical/d1-modding-kit"
+repo_name = "diasurgical/d1-modding-kit"
 edit_uri = "edit/master/docs/"
 
 nav = [

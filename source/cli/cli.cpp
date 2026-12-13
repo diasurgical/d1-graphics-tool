@@ -373,7 +373,7 @@ void spriteToAnimation(Options &opts, D1Gfx &gfx)
 
 void spriteToSheet(Options &opts, D1Gfx &gfx)
 {
-    rejectOptions(opts, { }, "converting a sprite to a sheet");
+    rejectOptions(opts, {}, "converting a sprite to a sheet");
 
     bool fitsFolder;
     const QString problem = sheetProblem(gfx, &fitsFolder);
@@ -614,10 +614,10 @@ void allToImages(Options &opts)
             hint = QString(" Convert it back with --groups %1.").arg(file.groups);
         }
         info(QString("%1: %2 frame(s) in %3 group(s) with %4, written to a folder. %5%6")
-                .arg(relativePath)
-                .arg(file.count)
-                .arg(file.groups)
-                .arg(paletteName(file.palette), file.problem, hint));
+                 .arg(relativePath)
+                 .arg(file.count)
+                 .arg(file.groups)
+                 .arg(paletteName(file.palette), file.problem, hint));
     });
 
     info(QString("Wrote %1 sheet(s) and %2 folder(s) of frames to %3.").arg(result.sheets).arg(result.folders).arg(opts.output));
@@ -711,11 +711,11 @@ void sheetToTileset(Options &opts)
     }
 
     info(QString("Wrote %1 with .min/.til/.sol/.amp: %2 tile(s), %3 subtile(s), %4 frame(s) (%5 before deduplication).")
-            .arg(opts.output)
-            .arg(tileCount)
-            .arg(sheetTileset.subtiles.count())
-            .arg(gfx.getFrameCount())
-            .arg(sheetTileset.microCount));
+             .arg(opts.output)
+             .arg(tileCount)
+             .arg(sheetTileset.subtiles.count())
+             .arg(gfx.getFrameCount())
+             .arg(sheetTileset.microCount));
     if (!solPath.isEmpty()) {
         info("Subtile properties from " + solPath);
     }
