@@ -65,6 +65,7 @@ public:
     void replaceCurrentFrame(int frameIdx, const QImage &image);
     void removeCurrentFrame(int frameIdx);
     void regroupFrames(int numGroups);
+    void sendAddGroupCmd(const QStringList &imagefilePaths, bool append);
     void updateGroupIndex();
 
     void displayFrame();
@@ -79,6 +80,8 @@ private:
     void update();
     void removeFrames(int index);
     void insertFrames(int index, const QImage &image);
+    void insertGroup(int groupIndex, int frameIndex, const QList<QImage> &images);
+    void removeGroup(int groupIndex);
     void setGroupIndex();
 
 private slots:

@@ -151,19 +151,40 @@ QImage D1Gfx::getFrameIndexedImage(quint16 frameIndex)
     return image;
 }
 
-void D1Gfx::insertGroup(int groupIdx, int frameIdx, const QImage &image)
+void D1Gfx::insertGroup(int groupIdx, int frameIdx, const QList<QImage> &images)
 {
-    D1GfxFrame frame;
-    D1ImageFrame::load(frame, image, this->palette);
-    this->frames.insert(frameIdx, frame);
-    this->groupFrameIndices.insert(groupIdx, QPair<int, int>(frameIdx, frameIdx));
-
-    // We have to increment first frame index in the group that follows the one that we have deleted,
-    // but only if the current group isn't the last one
-    for (int i = groupIdx + 1; i < this->groupFrameIndices.count(); i++) {
-        this->groupFrameIndices[i].first++;
-        this->groupFrameIndices[i].second++;
+    const int numFrames = images.count();
+    for (int i = 0; i < numFrames; i++) {
+        D1GfxFrame frame;
+        D1ImageFrame::load(frame, images[i], this->palette);
+        this->frames.insert(frameIdx + i, frame);
     }
+    this->groupFrameIndices.insert(groupIdx, qMakePair(frameIdx, frameIdx + numFrames - 1));
+
+    // shift the frame indices of the groups that follow the new one
+    for (int i = groupIdx + 1; i < this->groupFrameIndices.count(); i++) {
+        this->groupFrameIndices[i].first += numFrames;
+        this->groupFrameIndices[i].second += numFrames;
+    }
+
+    this->modified = true;
+}
+
+void D1Gfx::removeGroup(int groupIdx)
+{
+    const QPair<quint16, quint16> range = this->groupFrameIndices.takeAt(groupIdx);
+    const int numFrames = range.second - range.first + 1;
+    for (int i = 0; i < numFrames; i++) {
+        this->frames.removeAt(range.first);
+    }
+
+    // shift the frame indices of the groups that followed the removed one
+    for (int i = groupIdx; i < this->groupFrameIndices.count(); i++) {
+        this->groupFrameIndices[i].first -= numFrames;
+        this->groupFrameIndices[i].second -= numFrames;
+    }
+
+    this->modified = true;
 }
 
 D1GfxFrame *D1Gfx::insertFrame(int frameIdx, const QImage &image)

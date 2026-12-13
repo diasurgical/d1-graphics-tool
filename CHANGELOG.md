@@ -20,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Support for custom game data for mods (`--game-data`)
 - Display color index and selection length when hovering palettes and translations
 - Selection preview when picking translation colors
+- Adding new frame groups to sprites
 - AppImage for Linux and MSI installer for Windows
 - macOS builds
 

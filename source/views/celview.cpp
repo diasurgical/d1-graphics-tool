@@ -189,7 +189,7 @@ void CelView::insertImageFile(int frameIdx, const QImage img)
     // insert a frame in a group where it was before
     if (!removedGroupIdxs.empty()) {
         int removedGroupIdx = removedGroupIdxs.top();
-        this->gfx->insertGroup(removedGroupIdx, frameIdx, img);
+        this->gfx->insertGroup(removedGroupIdx, frameIdx, { img });
         removedGroupIdxs.pop();
     } else {
         int groupIdx = this->removedFrameGroupIdxs.top();
@@ -350,6 +350,64 @@ void CelView::regroupFrames(int numGroups)
 {
     this->gfx->regroupFrames(numGroups);
     this->on_firstFrameButton_clicked();
+}
+
+void CelView::sendAddGroupCmd(const QStringList &imagefilePaths, bool append)
+{
+    QList<QImage> images;
+    for (const QString &imagefilePath : imagefilePaths) {
+        QImageReader reader = QImageReader(imagefilePath);
+        const int imageCount = std::max(1, reader.imageCount());
+        for (int i = 0; i < imageCount; i++) {
+            QImage image;
+            if (!reader.read(&image)) {
+                QMessageBox::critical(this, "Error", "Failed to read image file: " + imagefilePath);
+                return;
+            }
+            images.append(image);
+        }
+    }
+    if (images.isEmpty()) {
+        return;
+    }
+
+    int groupIndex = this->gfx->getGroupCount();
+    int frameIndex = this->gfx->getFrameCount();
+    if (!append && groupIndex != 0) {
+        groupIndex = this->currentGroupIndex;
+        frameIndex = this->gfx->getGroupFrameIndices(groupIndex).first;
+    }
+
+    auto command = std::make_unique<AddGroupCommand>(groupIndex, frameIndex, std::move(images));
+    QObject::connect(command.get(), &AddGroupCommand::added, this, &CelView::insertGroup);
+    QObject::connect(command.get(), &AddGroupCommand::undoAdded, this, &CelView::removeGroup);
+
+    this->undoStack->push(std::move(command));
+}
+
+void CelView::insertGroup(int groupIndex, int frameIndex, const QList<QImage> &images)
+{
+    this->gfx->insertGroup(groupIndex, frameIndex, images);
+
+    // jump to the first frame of the new group
+    this->currentGroupIndex = groupIndex;
+    this->currentFrameIndex = frameIndex;
+
+    // update the view
+    this->initialize(this->gfx);
+    this->displayFrame();
+}
+
+void CelView::removeGroup(int groupIndex)
+{
+    this->gfx->removeGroup(groupIndex);
+
+    this->currentGroupIndex = std::min(groupIndex, std::max(0, this->gfx->getGroupCount() - 1));
+    this->currentFrameIndex = this->gfx->getGroupFrameIndices(this->currentGroupIndex).first;
+
+    // update the view
+    this->initialize(this->gfx);
+    this->displayFrame();
 }
 
 void CelView::displayFrame()

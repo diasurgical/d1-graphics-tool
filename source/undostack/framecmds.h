@@ -62,3 +62,23 @@ private:
     QImage m_image;
     int m_index = 0;
 };
+
+class AddGroupCommand : public QObject, public Command {
+    Q_OBJECT
+
+public:
+    explicit AddGroupCommand(int groupIndex, int frameIndex, QList<QImage> images);
+    ~AddGroupCommand() = default;
+
+    void undo() override;
+    void redo() override;
+
+signals:
+    void undoAdded(int groupIndex);
+    void added(int groupIndex, int frameIndex, const QList<QImage> &images);
+
+private:
+    QList<QImage> m_images;
+    int m_groupIndex = 0;
+    int m_frameIndex = 0;
+};

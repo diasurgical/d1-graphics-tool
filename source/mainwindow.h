@@ -78,6 +78,7 @@ public:
     QString getLastFilePath();
     QString fileDialog(FILE_DIALOG_MODE mode, const char *title, const char *filter);
     QStringList filesDialog(const char *title, const char *filter);
+    void addFrameGroup(bool append);
     PaletteWidget *trnWidget()
     {
         return m_trnWidget;
@@ -151,6 +152,8 @@ private slots:
     void on_actionQuit_triggered();
 
     void on_actionRegroupFrames_triggered();
+    void on_actionInsertFrameGroup_triggered();
+    void on_actionAppendFrameGroup_triggered();
 
     void on_actionReportUse_Tileset_triggered();
     void on_actionResetFrameTypes_Tileset_triggered();

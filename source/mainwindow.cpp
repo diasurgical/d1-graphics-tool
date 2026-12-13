@@ -339,6 +339,16 @@ void MainWindow::on_actionRegroupFrames_triggered()
     this->celView->regroupFrames(numGroups);
 }
 
+void MainWindow::on_actionInsertFrameGroup_triggered()
+{
+    this->addFrameGroup(false);
+}
+
+void MainWindow::on_actionAppendFrameGroup_triggered()
+{
+    this->addFrameGroup(true);
+}
+
 void MainWindow::on_actionOpen_triggered()
 {
     QString openFilePath = this->fileDialog(FILE_DIALOG_MODE::OPEN, "Open Graphics", "CEL/CL2/CLX/PCX Files (*.cel *.CEL *.cl2 *.CL2 *.clx *.CLX *.pcx *.PCX)");
@@ -912,6 +922,24 @@ void MainWindow::addFrames(bool append)
     QStringList files = this->filesDialog("Select Image Files", filter.toLatin1().data());
 
     this->openImageFiles(IMAGE_FILE_MODE::FRAME, files, append);
+}
+
+void MainWindow::addFrameGroup(bool append)
+{
+    QString filter = imageNameFilter();
+    QStringList files = this->filesDialog("Select Image Files", filter.toLatin1().data());
+    if (files.isEmpty() || this->celView == nullptr) {
+        return;
+    }
+
+    this->ui->statusBar->showMessage("Reading...");
+    this->ui->statusBar->repaint();
+
+    this->celView->sendAddGroupCmd(files, append);
+    this->updateWindow();
+
+    // Clear loading message from status bar
+    this->ui->statusBar->clearMessage();
 }
 
 void MainWindow::addSubtiles(bool append)

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <QImage>
+#include <QList>
 #include <QMap>
 #include <QtEndian>
 
@@ -93,7 +94,8 @@ public:
     QString getFilePath();
     D1Pal *getPalette();
     void setPalette(D1Pal *pal);
-    void insertGroup(int groupIdx, int frameIdx, const QImage &image);
+    void insertGroup(int groupIdx, int frameIdx, const QList<QImage> &images);
+    void removeGroup(int groupIdx);
     int getGroupCount();
     QPair<quint16, quint16> getGroupFrameIndices(int groupIndex);
     int getFrameCount();

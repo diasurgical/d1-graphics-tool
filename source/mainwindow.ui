@@ -197,8 +197,13 @@
     <property name="title">
      <string>Sprite</string>
     </property>
+    <property name="toolTipsVisible">
+     <bool>true</bool>
+    </property>
     <addaction name="actionCelHeader"/>
     <addaction name="actionRegroupFrames"/>
+    <addaction name="actionInsertFrameGroup"/>
+    <addaction name="actionAppendFrameGroup"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuEdit"/>
@@ -480,6 +485,22 @@
   <action name="actionRegroupFrames">
    <property name="text">
     <string>Regroup Frames</string>
+   </property>
+  </action>
+  <action name="actionInsertFrameGroup">
+   <property name="text">
+    <string>Insert Frame Group</string>
+   </property>
+   <property name="toolTip">
+    <string>Add a new group of frames before the current group</string>
+   </property>
+  </action>
+  <action name="actionAppendFrameGroup">
+   <property name="text">
+    <string>Append Frame Group</string>
+   </property>
+   <property name="toolTip">
+    <string>Add a new group of frames at the end</string>
    </property>
   </action>
  </widget>
