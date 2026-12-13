@@ -57,7 +57,15 @@ QString findTsv(const QString &dataFolder, const QString &fileName)
     return QString();
 }
 
-/** Resolve relativePath under baseDir, matching each path component case-insensitively. */
+QString normalizeAssetPath(const QString &path)
+{
+    QString result = path.trimmed();
+    result.replace('\\', '/');
+    return result;
+}
+
+} // namespace
+
 QString resolvePath(const QString &baseDir, const QString &relativePath)
 {
     QString path = baseDir;
@@ -78,15 +86,6 @@ QString resolvePath(const QString &baseDir, const QString &relativePath)
     }
     return path;
 }
-
-QString normalizeAssetPath(const QString &path)
-{
-    QString result = path.trimmed();
-    result.replace('\\', '/');
-    return result;
-}
-
-} // namespace
 
 QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QString &dataFolder)
 {

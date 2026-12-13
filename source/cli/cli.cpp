@@ -21,6 +21,7 @@
 #include <QImageWriter>
 #include <QPainter>
 #include <QSet>
+#include <QXmlStreamWriter>
 
 #ifdef Q_OS_WIN
 #ifndef NOMINMAX
@@ -41,7 +42,10 @@
 #include "d1formats/d1sol.h"
 #include "d1formats/d1specials.h"
 #include "d1formats/d1til.h"
+#include "d1formats/d1trn.h"
 #include "palette/d1pal.h"
+#include "palette/monstertrnvariants.h"
+#include "tiledtilesets.h"
 #include "widgets/leveltabframewidget.h"
 
 namespace Cli {
@@ -120,6 +124,7 @@ struct Options {
     bool isometric = false;
     QString specialsPath;
     QString specialsMapPath;
+    bool monsters = false;
     // long names of the options given on the command line
     QStringList givenOptions;
 };
@@ -762,6 +767,139 @@ void tilesetToSheet(Options &opts)
     }
 }
 
+// Write a Tiled tileset (.tsx) for a sheet of equally sized tiles, the tiles are named after tileNames
+void writeTiledTileset(const QString &path, const QString &name, const QString &imagePath, const QSize &imageSize, int tileSize, int columns, const QStringList &tileNames)
+{
+    ensureWritable(path);
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate | QIODevice::Text)) {
+        fail("Failed to open " + path + " for writing: " + file.errorString());
+    }
+
+    QXmlStreamWriter xml(&file);
+    xml.setAutoFormatting(true);
+    xml.setAutoFormattingIndent(1);
+    xml.writeStartDocument();
+    xml.writeStartElement("tileset");
+    xml.writeAttribute("version", "1.2");
+    xml.writeAttribute("name", name);
+    xml.writeAttribute("tilewidth", QString::number(tileSize));
+    xml.writeAttribute("tileheight", QString::number(tileSize));
+    xml.writeAttribute("tilecount", QString::number(tileNames.count()));
+    xml.writeAttribute("columns", QString::number(columns));
+    xml.writeStartElement("image");
+    xml.writeAttribute("source", QDir(QFileInfo(path).absolutePath()).relativeFilePath(QFileInfo(imagePath).absoluteFilePath()));
+    xml.writeAttribute("width", QString::number(imageSize.width()));
+    xml.writeAttribute("height", QString::number(imageSize.height()));
+    xml.writeEndElement();
+    for (int i = 0; i < tileNames.count(); i++) {
+        xml.writeStartElement("tile");
+        xml.writeAttribute("id", QString::number(i));
+        xml.writeStartElement("properties");
+        xml.writeStartElement("property");
+        xml.writeAttribute("name", "name");
+        xml.writeAttribute("value", tileNames[i]);
+        xml.writeEndElement();
+        xml.writeEndElement();
+        xml.writeEndElement();
+    }
+    xml.writeEndElement();
+    xml.writeEndDocument();
+
+    if (xml.hasError() || !file.flush()) {
+        fail("Failed to write " + path);
+    }
+}
+
+// The monster tileset of the Tiled setup in diasurgical/modding-tools, from the monster graphics of the game
+void monstersToTileset(Options &opts)
+{
+    rejectOptions(opts, { "monsters", "columns" }, "writing the monster tileset");
+
+    if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isDir()) {
+        fail("--monsters takes the folder of the extracted DIABDAT.MPQ (or its monsters folder) as input.");
+    }
+    const QString suffix = QFileInfo(opts.output).suffix().toLower();
+    if (suffix == "gif" || !isWritableImageSuffix(suffix)) {
+        fail("The output of --monsters must be an image, e.g. monsters.png.");
+    }
+    const QString probe = QString(TiledTilesets::monsters()[0].sprite) + "n.cl2";
+    QString folder = opts.inputs[0];
+    if (resolvePath(folder, probe).isEmpty()) {
+        folder = resolvePath(opts.inputs[0], "monsters");
+    }
+    if (folder.isEmpty() || resolvePath(folder, probe).isEmpty()) {
+        fail("No monster graphics found in " + opts.inputs[0] + ", --monsters takes the folder of the extracted DIABDAT.MPQ (or its monsters folder) as input.");
+    }
+
+    std::unique_ptr<D1Pal> pal = loadPalette(opts);
+
+    using TiledTilesets::MONSTER_CELL_SIZE;
+    const QList<TiledTilesets::Monster> &monsters = TiledTilesets::monsters();
+    const int columns = opts.columns != 0 ? opts.columns : TiledTilesets::MONSTER_COLUMNS;
+    const int rows = (monsters.count() + columns - 1) / columns;
+    QImage sheet(MONSTER_CELL_SIZE * columns, MONSTER_CELL_SIZE * rows, QImage::Format_ARGB32);
+    sheet.fill(Qt::transparent);
+    QPainter painter(&sheet);
+
+    QStringList names;
+    int missing = 0;
+    for (int i = 0; i < monsters.count(); i++) {
+        const TiledTilesets::Monster &monster = monsters[i];
+        names.append(monster.name);
+
+        // the first frame of the monster standing, facing the viewer (the golem has no standing animation)
+        QString spritePath;
+        for (const char *letter : { "n", "w", "a" }) {
+            spritePath = resolvePath(folder, QString(monster.sprite) + letter + ".cl2");
+            if (!spritePath.isEmpty()) {
+                break;
+            }
+        }
+        if (spritePath.isEmpty()) {
+            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(QString(monster.sprite) + "n.cl2", folder, monster.name));
+            missing++;
+            continue;
+        }
+        D1Gfx gfx;
+        loadSprite(gfx, spritePath, GfxType::Cl2);
+
+        std::unique_ptr<D1Trn> trn;
+        if (monster.trn != nullptr) {
+            const QString trnPath = resolvePath(folder, QString(monster.trn) + ".trn");
+            if (trnPath.isEmpty()) {
+                warn(QString("%1 not found in %2, %3 is drawn without it.").arg(QString(monster.trn) + ".trn", folder, monster.name));
+            } else {
+                trn = std::make_unique<D1Trn>(pal.get(), true);
+                if (!trn->load(trnPath)) {
+                    fail("Failed to load " + trnPath);
+                }
+            }
+        }
+        gfx.setPalette(trn != nullptr ? trn->getResultingPalette() : pal.get());
+
+        const QImage frame = gfx.getGroupCount() != 0 ? frameImage(gfx, gfx.getGroupFrameIndices(0).first) : QImage();
+        if (frame.isNull()) {
+            warn(QString("The first frame of %1 is empty, the tile of %2 is left empty.").arg(spritePath, monster.name));
+            missing++;
+            continue;
+        }
+        // at the bottom center of the cell, which is where Tiled anchors tile objects on isometric maps
+        const QRect cell((i % columns) * MONSTER_CELL_SIZE, (i / columns) * MONSTER_CELL_SIZE, MONSTER_CELL_SIZE, MONSTER_CELL_SIZE);
+        if (frame.width() > MONSTER_CELL_SIZE || frame.height() > MONSTER_CELL_SIZE) {
+            warn(QString("The %1x%2 frame of %3 is cropped to the %4x%4 tile.").arg(frame.width()).arg(frame.height()).arg(monster.name).arg(MONSTER_CELL_SIZE));
+        }
+        painter.setClipRect(cell);
+        painter.drawImage(cell.x() + (MONSTER_CELL_SIZE - frame.width()) / 2, cell.bottom() + 1 - frame.height(), frame);
+    }
+    painter.end();
+
+    saveImage(sheet, opts.output, pal.get());
+    const QString tsxPath = siblingPath(opts.output, "tsx");
+    writeTiledTileset(tsxPath, TiledTilesets::MONSTERS_NAME, opts.output, sheet.size(), MONSTER_CELL_SIZE, columns, names);
+    info(QString("Wrote %1: %2 monster(s) in %3x%3 tiles, and the Tiled tileset %4.").arg(opts.output).arg(monsters.count() - missing).arg(MONSTER_CELL_SIZE).arg(tsxPath));
+}
+
 QByteArray subtileKey(const QList<quint16> &frameIndices)
 {
     QByteArray key;
@@ -1130,6 +1268,7 @@ int run(int argc, char *argv[])
         "  Sprite to sprite:  convert [-g N] <in.cl2> <out.clx>\n"
         "  Sheet to tileset:  convert (-t N | --til in.til) <sheet.png> <out.cel>\n"
         "  Tileset to sheet:  convert [--isometric] [--specials s.cel] <level.cel> <sheet.png>  (with .min/.til/.sol next to it)\n"
+        "  Monster tileset:   convert --monsters <diabdat folder> <monsters.png>\n"
         "\n"
         "Folders are read in natural order (frame2 before frame10), every image of an animated file is a frame.\n"
         "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
@@ -1140,12 +1279,14 @@ int run(int argc, char *argv[])
         "Which subtiles get which special frames is known for the tilesets of the game (by their name: town, l1, l2, l5),\n"
         "for other tilesets --specials-map takes a text file with one '<subtile> <frame>' entry per line (numbered from 1,\n"
         "as in the GUI, # starts a comment). '<subtile> <frame> <dx> <dy>' draws the frame over the subtile at that\n"
-        "offset in the dungeon instead, like the arches of the catacombs (+x is down-right, +y is down-left on screen).");
+        "offset in the dungeon instead, like the arches of the catacombs (+x is down-right, +y is down-left on screen).\n"
+        "--monsters writes the monster tileset of the Tiled setup in diasurgical/modding-tools (a sheet and a .tsx), from\n"
+        "the monster graphics of the extracted DIABDAT.MPQ. The tiles are in the order its DUN extension expects.");
     const QCommandLineOption helpOption = parser.addHelpOption();
     const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette).", "file");
     const QCommandLineOption groupsOption({ "g", "groups" }, "Split the frames equally into <n> groups (directions).", "n");
     const QCommandLineOption framesOption({ "f", "frames" }, "Number of frames in the input sheet.", "n");
-    const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric).", "n");
+    const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric, 12 with --monsters).", "n");
     const QCommandLineOption formatOption("format", "Sprite format to write: cel, cl2 or clx (default: from the output extension).", "type");
     const QCommandLineOption noCelHeaderOption("no-cel-header", "Write CEL frames without frame headers.");
     const QCommandLineOption imageFormatOption("image-format", "Image format when writing frames to a folder (default: png).", "ext");
@@ -1158,11 +1299,12 @@ int run(int argc, char *argv[])
     const QCommandLineOption isometricOption("isometric", "Write the tiles of a tileset as they look in game (2.5D), such a sheet can not be converted back.");
     const QCommandLineOption specialsOption("specials", "Special CEL of the tileset (e.g. l1s.cel), its frames are drawn over the tiles like in game.", "file");
     const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game for the town, l1, l2 and l5 tilesets).", "file");
+    const QCommandLineOption monstersOption("monsters", "Write the monster tileset for Tiled from the monster graphics of the game.");
     const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
     const QList<QCommandLineOption> options = {
         paletteOption, groupsOption, framesOption, columnsOption, formatOption, noCelHeaderOption, imageFormatOption,
         frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, isometricOption, specialsOption,
-        specialsMapOption, verboseOption
+        specialsMapOption, monstersOption, verboseOption
     };
     parser.addOptions(options);
     parser.addPositionalArgument("input", "Image files, folders of images, a sprite or a tileset.", "<input>...");
@@ -1223,8 +1365,11 @@ int run(int argc, char *argv[])
         opts.isometric = parser.isSet(isometricOption);
         opts.specialsPath = parser.value(specialsOption);
         opts.specialsMapPath = parser.value(specialsMapOption);
+        opts.monsters = parser.isSet(monstersOption);
 
-        if (opts.tiles != 0 || !opts.tilPath.isEmpty()) {
+        if (opts.monsters) {
+            monstersToTileset(opts);
+        } else if (opts.tiles != 0 || !opts.tilPath.isEmpty()) {
             sheetToTileset(opts);
         } else {
             const GfxType inputType = opts.inputs.count() == 1 ? gfxTypeFromSuffix(QFileInfo(opts.inputs[0]).suffix()) : GfxType::None;

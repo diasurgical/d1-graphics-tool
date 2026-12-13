@@ -10,6 +10,12 @@ struct MonsterTrnVariant {
 };
 
 /**
+ * Resolve relativePath (with / separators) under baseDir, matching each path component case-insensitively, as the
+ * files extracted from the MPQs can be in either case. Returns an empty string if it does not exist.
+ */
+QString resolvePath(const QString &baseDir, const QString &relativePath);
+
+/**
  * Look up the TRN variants that DevilutionX applies to the given monster graphics file.
  *
  * Reads monstdat.tsv (assetsSuffix -> trnFile) and unique_monstdat.tsv (type -> trn) from dataFolder.

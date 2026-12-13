@@ -17,6 +17,7 @@ include_directories(source/)
 set(PROJECT_SOURCES
         source/views/celview.cpp
         source/cli/cli.cpp
+        source/cli/tiledtilesets.cpp
         source/config/config.cpp
         source/d1formats/d1amp.cpp
         source/d1formats/d1cel.cpp
