@@ -1063,7 +1063,9 @@ from. It doesn't include any of the game's art, so the tilesets are exported fro
 <p><img alt="The Export Tiled Tilesets dialog after exporting the tilesets into the kit" src="../../assets/images/tiled/export-tilesets.png" /></p>
 <p>The export writes the images of the level tilesets (<code>town_til.png</code>, <code>l1_til.png</code> to <code>l6_til.png</code>) and the
 monster and object tilesets (<code>monsters.png</code>/<code>.tsx</code> and <code>objects.png</code>/<code>.tsx</code>). The tiles are drawn as they look in
-the game, including the arches of the cathedral and catacombs and the tree tops in town.</p>
+the game, including the arches of the cathedral and catacombs and the tree tops in town. It also copies the DUN
+files of the game to the <code>levels</code> folder of the kit, ready to open in Tiled. DUN files that are already there are
+kept.</p>
 <p>The same is available on the <a href="../../reference/command-line/">command line</a>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--tiled<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>hellfire.mpq<span class="w"> </span>path/to/kit
 </code></pre></div>

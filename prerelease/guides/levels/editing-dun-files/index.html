@@ -1014,8 +1014,10 @@ automapping rules that fill in the details of a level for you, such as wall shad
 <p><img alt="A Diablo level opened in Tiled" src="../../../assets/images/tiled/tiled.png" /></p>
 <p>Set up Tiled and export the tilesets first, see <a href="../../../getting-started/mod-setup/#setting-up-the-tiled-kit">Setting Up for Modding</a>.</p>
 <h2 id="opening-a-dun-file">Opening a DUN file<a class="headerlink" href="#opening-a-dun-file" title="Permanent link">&para;</a></h2>
-<p>The DUN files are in <code>levels</code> in DIABDAT.MPQ and in <code>nlevels</code> in hellfire.mpq. Extract the ones you want to edit with
-an MPQ tool, such as <a href="http://www.zezula.net/en/mpq/download.html">Ladik's MPQ Editor</a>.</p>
+<p>You don't need an MPQ tool to get the DUN files. When you export the tilesets with Tools &gt; Export Tiled Tilesets, keep
+"DUN files" checked and the tool copies the DUN files of the game into the <code>levels</code> folder of the kit, in the same
+folders as in DIABDAT.MPQ (e.g. <code>levels/l1data/sklkng.dun</code>). DUN files that are already in the kit are kept, so
+exporting again doesn't undo your edits.</p>
 <p>Before opening a DUN file, open the monster and object tilesets and the tileset of the level in Tiled (File &gt; Open
 File or Project):</p>
 <table>
