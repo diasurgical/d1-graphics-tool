@@ -102,6 +102,9 @@ class PaletteScene : public QGraphicsScene {
 public:
     PaletteScene(QWidget *view);
 
+protected:
+    bool event(QEvent *event) override;
+
 private slots:
     void mousePressEvent(QGraphicsSceneMouseEvent *event);
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event);
@@ -162,6 +165,7 @@ public:
     void startColorSelection(int colorIndex);
     void changeColorSelection(int colorIndex);
     void finishColorSelection();
+    void hoverColor(int colorIndex); // -1 when the mouse leaves the palette
     [[nodiscard]] D1Pal *pal() const
     {
         return m_pal;
@@ -190,6 +194,7 @@ public:
     void temporarilyDisplayAllColors();
     void displayInfo(QString);
     void clearInfo();
+    void refreshInformationLabel();
     void displayBorder();
     void clearBorder();
 
@@ -263,6 +268,8 @@ private:
     QColor selectionBorderColor = Qt::red;
     quint8 selectedFirstColorIndex = 0;
     quint8 selectedLastColorIndex = 0;
+    int hoveredColorIndex = -1;
+    QString infoMessage;
 
     bool pickingTranslationColor = false;
     bool temporarilyDisplayingAllColors = false;

@@ -1,6 +1,7 @@
 #include "palettewidget.h"
 
 #include <algorithm>
+#include <cstdlib>
 
 #include <QColorDialog>
 #include <QDebug>
@@ -187,17 +188,27 @@ void PaletteScene::mousePressEvent(QGraphicsSceneMouseEvent *event)
 
 void PaletteScene::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
 {
-    if (!(event->buttons() & Qt::LeftButton)) {
-        return;
+    QPointF pos = event->scenePos();
+    bool inside = pos.x() >= 0 && pos.x() < PALETTE_WIDTH && pos.y() >= 0 && pos.y() < PALETTE_WIDTH;
+
+    if (event->buttons() & Qt::LeftButton) {
+        // Check if selected color has changed
+        int colorIndex = getColorIndexFromCoordinates(pos);
+
+        // if (colorIndex >= 0)
+        ((PaletteWidget *)this->view)->changeColorSelection(colorIndex);
     }
 
-    QPointF pos = event->scenePos();
+    ((PaletteWidget *)this->view)->hoverColor(inside ? getColorIndexFromCoordinates(pos) : -1);
+}
 
-    // Check if selected color has changed
-    int colorIndex = getColorIndexFromCoordinates(pos);
+bool PaletteScene::event(QEvent *event)
+{
+    if (event->type() == QEvent::GraphicsSceneLeave) {
+        ((PaletteWidget *)this->view)->hoverColor(-1);
+    }
 
-    // if (colorIndex >= 0)
-    ((PaletteWidget *)this->view)->changeColorSelection(colorIndex);
+    return QGraphicsScene::event(event);
 }
 
 void PaletteScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
@@ -523,6 +534,8 @@ void PaletteWidget::startColorSelection(int colorIndex)
 {
     this->selectedFirstColorIndex = colorIndex;
     this->selectedLastColorIndex = colorIndex;
+
+    this->refreshInformationLabel();
 }
 
 void PaletteWidget::changeColorSelection(int colorIndex)
@@ -530,6 +543,7 @@ void PaletteWidget::changeColorSelection(int colorIndex)
     this->selectedLastColorIndex = colorIndex;
 
     this->refreshIndexLineEdit();
+    this->refreshInformationLabel();
 
     this->displayColors();
     this->displaySelection();
@@ -891,12 +905,40 @@ void PaletteWidget::temporarilyDisplayAllColors()
 
 void PaletteWidget::displayInfo(QString info)
 {
-    this->ui->informationLabel->setText(info);
+    this->infoMessage = info;
+    this->refreshInformationLabel();
 }
 
 void PaletteWidget::clearInfo()
 {
-    this->ui->informationLabel->clear();
+    this->infoMessage.clear();
+    this->refreshInformationLabel();
+}
+
+void PaletteWidget::hoverColor(int colorIndex)
+{
+    if (this->hoveredColorIndex == colorIndex)
+        return;
+
+    this->hoveredColorIndex = colorIndex;
+    this->refreshInformationLabel();
+}
+
+void PaletteWidget::refreshInformationLabel()
+{
+    // Messages (e.g. the prompt to pick a translation) take precedence over the hover information
+    if (!this->infoMessage.isEmpty()) {
+        this->ui->informationLabel->setText(this->infoMessage);
+        return;
+    }
+
+    if (this->hoveredColorIndex < 0) {
+        this->ui->informationLabel->clear();
+        return;
+    }
+
+    int selectionLength = std::abs(this->selectedLastColorIndex - this->selectedFirstColorIndex) + 1;
+    this->ui->informationLabel->setText(QString("Index: %1, Selection length: %2").arg(this->hoveredColorIndex).arg(selectionLength));
 }
 
 void PaletteWidget::displayBorder()
@@ -983,6 +1025,7 @@ void PaletteWidget::refresh()
     this->refreshIndexLineEdit();
     if (m_paletteType != PaletteType::Palette)
         this->refreshTranslationIndexLineEdit();
+    this->refreshInformationLabel();
 
     emit refreshed();
 }

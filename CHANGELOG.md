@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening a file of the game selects the palette the game uses for it, and loads the other palettes and translations it can be shown with, for retail Diablo and Hellfire
 - The monster variants are offered without setting up DevilutionX's monster data
 - Game data setting and `--game-data` option, so mods can supply their own palettes, monsters, special frames and Tiled tiles in a JSON file
+- Hovering a palette or translation shows the index of the color under the mouse and the length of the current selection
 
 ### Changed
 - Smaller CLX files, as pixel runs can now span multiple lines
