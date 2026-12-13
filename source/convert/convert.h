@@ -240,6 +240,8 @@ struct TiledKitParts {
     bool levels = true;
     bool monsters = true;
     bool objects = true;
+    // the DUN files of the game, copied to the levels folder of the setup (nlevels for the ones of HELLFIRE.MPQ)
+    bool dunFiles = true;
 };
 
 // Whether writeTiledKit needs the file of DIABDAT.MPQ (hellfire false) or HELLFIRE.MPQ, to extract only those
@@ -247,7 +249,8 @@ bool isTiledKitFile(const QString &path, bool hellfire, const TiledKitParts &par
 
 /**
  * Write the tilesets of the Tiled setup in tiled/ from the graphics of the game, to output: the folder of the setup
- * (they go to its tilesets folder) or the tilesets folder itself. folder is the extracted DIABDAT.MPQ, hellfireFolder
+ * (they go to its tilesets folder) or the tilesets folder itself. The DUN files go to the levels and nlevels folders
+ * of the setup, the ones that are already there are kept. folder is the extracted DIABDAT.MPQ, hellfireFolder
  * the extracted HELLFIRE.MPQ, empty to leave out the levels of Hellfire. The names name the folders in messages.
  */
 void writeTiledKit(const QString &folder, const QString &folderName, const QString &hellfireFolder, const QString &hellfireName, const QString &output, const TiledKitParts &parts, const GameData &gameData, Log &log);

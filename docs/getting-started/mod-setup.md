@@ -36,7 +36,9 @@ from. It doesn't include any of the game's art, so the tilesets are exported fro
 
     The export writes the images of the level tilesets (`town_til.png`, `l1_til.png` to `l6_til.png`) and the
     monster and object tilesets (`monsters.png`/`.tsx` and `objects.png`/`.tsx`). The tiles are drawn as they look in
-    the game, including the arches of the cathedral and catacombs and the tree tops in town.
+    the game, including the arches of the cathedral and catacombs and the tree tops in town. It also copies the DUN
+    files of the game to the `levels` folder of the kit, ready to open in Tiled. DUN files that are already there are
+    kept.
 
     The same is available on the [command line](../reference/command-line.md):
 

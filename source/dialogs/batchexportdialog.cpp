@@ -110,11 +110,15 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
     this->objectsCheckBox = new QCheckBox("Objects");
     this->objectsCheckBox->setChecked(true);
     this->objectsCheckBox->setToolTip("objects.png and objects.tsx");
+    this->dunFilesCheckBox = new QCheckBox("DUN files");
+    this->dunFilesCheckBox->setChecked(true);
+    this->dunFilesCheckBox->setToolTip("The DUN files of the game, copied to the levels folder of the kit. Files that are already there are kept.");
     settingsLayout->addWidget(this->formatLabel);
     settingsLayout->addWidget(this->formatComboBox);
     settingsLayout->addWidget(this->levelsCheckBox);
     settingsLayout->addWidget(this->monstersCheckBox);
     settingsLayout->addWidget(this->objectsCheckBox);
+    settingsLayout->addWidget(this->dunFilesCheckBox);
     settingsLayout->addStretch();
     layout->addWidget(this->settingsGroupBox);
 
@@ -162,9 +166,10 @@ void BatchExportDialog::initialize(Mode m, const GameData *gd, const QString &de
     this->levelsCheckBox->setVisible(!allGraphics);
     this->monstersCheckBox->setVisible(!allGraphics);
     this->objectsCheckBox->setVisible(!allGraphics);
+    this->dunFilesCheckBox->setVisible(!allGraphics);
     this->statusLabel->setText(allGraphics
             ? "Writes every CEL, CL2, CLX and PCX file as an image in the same folder structure, each drawn with the palette it is shown with when opened."
-            : "Writes the tilesets of the Tiled level editing kit from the graphics of the game. Select the folder of the kit (or its tilesets folder) as the output.");
+            : "Writes the tilesets of the Tiled level editing kit from the graphics of the game, and copies the DUN files of the game into it. Select the folder of the kit (or its tilesets folder) as the output.");
     this->statusLabel->setWordWrap(true);
     this->progressBar->reset();
     this->logEdit->clear();
@@ -276,6 +281,7 @@ void BatchExportDialog::run()
     parts.levels = this->levelsCheckBox->isChecked();
     parts.monsters = this->monstersCheckBox->isChecked();
     parts.objects = this->objectsCheckBox->isChecked();
+    parts.dunFiles = this->dunFilesCheckBox->isChecked();
 
     this->logEdit->clear();
     this->progressBar->reset();
@@ -292,8 +298,8 @@ void BatchExportDialog::run()
         if (QFileInfo(output).exists() && !QFileInfo(output).isDir()) {
             Convert::fail(QDir::toNativeSeparators(output) + " is a file, select a folder as the output.");
         }
-        if (tiled && !parts.levels && !parts.monsters && !parts.objects) {
-            Convert::fail("Select the tilesets to export.");
+        if (tiled && !parts.levels && !parts.monsters && !parts.objects && !parts.dunFiles) {
+            Convert::fail("Select what to export.");
         }
         if (!hellfire.isEmpty() && !QFileInfo::exists(hellfire)) {
             Convert::fail(QDir::toNativeSeparators(hellfire) + " does not exist, select HELLFIRE.MPQ or the folder it is extracted to.");
@@ -327,7 +333,7 @@ void BatchExportDialog::run()
             mpq, readErrors);
         const QString hellfireName = QDir::toNativeSeparators(hellfire);
         QString hellfireFolder;
-        if (tiled && parts.levels && !hellfire.isEmpty()) {
+        if (tiled && (parts.levels || parts.dunFiles) && !hellfire.isEmpty()) {
             hellfireFolder = extract(
                 hellfire, [&parts](const QString &file) { return Convert::isTiledKitFile(file, true, parts); }, hellfireMpq, hellfireReadErrors);
         }

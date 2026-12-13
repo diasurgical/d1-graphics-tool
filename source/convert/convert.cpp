@@ -874,12 +874,73 @@ int writeLevelTileset(const QString &celPath, const QString &specialsPath, int c
     return tileCount;
 }
 
+namespace {
+
+// The folder of the Tiled setup that output (see writeTiledKit) belongs to
+QString tiledKitFolder(const QString &output)
+{
+    const QString parent = QFileInfo(QDir::cleanPath(QFileInfo(output).absoluteFilePath())).absolutePath();
+    if (!QFileInfo::exists(output + "/diablo.tiled-project") && QFileInfo::exists(parent + "/diablo.tiled-project")) {
+        return parent;
+    }
+    return output;
+}
+
+// Copy the DUN files under the folder subfolder of root (an extracted MPQ) to the same path under kitFolder. Files
+// that are already there are kept, as they may have been edited. Returns the number of DUN files found.
+int copyDunFiles(const QString &root, const QString &subfolder, const QString &rootName, const QString &kitFolder, Log &log)
+{
+    const QString source = resolvePath(root, subfolder);
+    if (source.isEmpty()) {
+        return 0;
+    }
+    QStringList files;
+    QDirIterator it(source, QDir::Files, QDirIterator::Subdirectories);
+    while (it.hasNext()) {
+        const QString path = it.next();
+        if (QFileInfo(path).suffix().compare("dun", Qt::CaseInsensitive) == 0) {
+            files.append(path);
+        }
+    }
+    files.sort(Qt::CaseInsensitive);
+    if (files.isEmpty()) {
+        return 0;
+    }
+
+    const QDir sourceDir(source);
+    int copied = 0;
+    int kept = 0;
+    for (const QString &path : files) {
+        // the game looks the files up case-insensitively, so use the lower case names of the listfile
+        const QString target = kitFolder + "/" + subfolder + "/" + sourceDir.relativeFilePath(path).toLower();
+        if (QFileInfo::exists(target)) {
+            kept++;
+            continue;
+        }
+        if (!QDir().mkpath(QFileInfo(target).absolutePath()) || !QFile::copy(path, target)) {
+            fail("Failed to write " + QDir::toNativeSeparators(target));
+        }
+        // the copy is to be edited, also when the source is read-only (e.g. a CD)
+        QFile::setPermissions(target, QFile::permissions(target) | QFileDevice::WriteOwner);
+        copied++;
+    }
+    const QString folder = QDir::toNativeSeparators(kitFolder + "/" + subfolder);
+    log.info(QString("Copied %1 DUN file(s) of %2 to %3.").arg(copied).arg(rootName, folder));
+    if (kept != 0) {
+        log.info(QString("Kept %1 DUN file(s) that were already in %2.").arg(kept).arg(folder));
+    }
+    return files.count();
+}
+
+} // namespace
+
 bool isTiledKitFile(const QString &path, bool hellfire, const TiledKitParts &parts)
 {
+    const bool dunFile = parts.dunFiles && QFileInfo(path).suffix().compare("dun", Qt::CaseInsensitive) == 0;
     if (hellfire) {
-        return parts.levels && path.startsWith("nlevels/", Qt::CaseInsensitive);
+        return (parts.levels || dunFile) && path.startsWith("nlevels/", Qt::CaseInsensitive);
     }
-    return (parts.levels && path.startsWith("levels/", Qt::CaseInsensitive))
+    return ((parts.levels || dunFile) && path.startsWith("levels/", Qt::CaseInsensitive))
         || (parts.monsters && path.startsWith("monsters/", Qt::CaseInsensitive))
         || (parts.objects && path.startsWith("objects/", Qt::CaseInsensitive));
 }
@@ -949,6 +1010,25 @@ void writeTiledKit(const QString &folder, const QString &folderName, const QStri
             if (!fromHellfire && level.hellfireCel != nullptr) {
                 log.warn(QString("%1 is made for the level of Hellfire, select HELLFIRE.MPQ to get all of its tiles.").arg(level.image));
             }
+        }
+    }
+
+    if (parts.dunFiles) {
+        const QString diabloRoot = findGameFolder(folder, "levels");
+        const QString hellfireRoot = hellfireFolder.isEmpty() ? QString() : findGameFolder(hellfireFolder, "nlevels");
+        if (diabloRoot.isEmpty()) {
+            fail(QString("No levels found in %1. %2").arg(folderName, usage));
+        }
+        if (!hellfireFolder.isEmpty() && hellfireRoot.isEmpty()) {
+            fail(QString("No levels found in %1. Select HELLFIRE.MPQ or the folder it is extracted to.").arg(hellfireName));
+        }
+        const QString kitFolder = tiledKitFolder(output);
+        if (copyDunFiles(diabloRoot, "levels", folderName, kitFolder, log) == 0) {
+            log.warn(QString("No DUN files found in %1.").arg(folderName));
+        }
+        // the retail HELLFIRE.MPQ has none, but a mod may
+        if (!hellfireRoot.isEmpty()) {
+            copyDunFiles(hellfireRoot, "nlevels", hellfireName, kitFolder, log);
         }
     }
 

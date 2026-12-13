@@ -10,8 +10,10 @@ Set up Tiled and export the tilesets first, see [Setting Up for Modding](../../g
 
 ## Opening a DUN file
 
-The DUN files are in `levels` in DIABDAT.MPQ and in `nlevels` in hellfire.mpq. Extract the ones you want to edit with
-an MPQ tool, such as [Ladik's MPQ Editor](http://www.zezula.net/en/mpq/download.html).
+You don't need an MPQ tool to get the DUN files. When you export the tilesets with Tools > Export Tiled Tilesets, keep
+"DUN files" checked and the tool copies the DUN files of the game into the `levels` folder of the kit, in the same
+folders as in DIABDAT.MPQ (e.g. `levels/l1data/sklkng.dun`). DUN files that are already in the kit are kept, so
+exporting again doesn't undo your edits.
 
 Before opening a DUN file, open the monster and object tilesets and the tileset of the level in Tiled (File > Open
 File or Project):

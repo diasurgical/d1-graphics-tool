@@ -317,6 +317,8 @@ nlevels\l5data\l5.til
 nlevels\l5data\l5s.cel
 nlevels\l5data\l5.cel
 nlevels\l5data\l5.amp
+nlevels\l5data\uberroom.dun
+nlevels\l5data\cornerstone.dun
 nlevels\cutl5.pal
 nlevels\cutl5.cel
 nlevels\cutl6.pal

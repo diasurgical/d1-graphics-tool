@@ -70,6 +70,7 @@ private:
     QCheckBox *levelsCheckBox;
     QCheckBox *monstersCheckBox;
     QCheckBox *objectsCheckBox;
+    QCheckBox *dunFilesCheckBox;
     QLabel *statusLabel;
     QProgressBar *progressBar;
     QPlainTextEdit *logEdit;

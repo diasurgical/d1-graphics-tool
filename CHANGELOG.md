@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conversion of tile sheets to tilesets, including updating the open tileset
 - Export of tilesets for Tiled, including arches and tree tops
 - Tiled level editing kit, previously diasurgical/modding-tools
-- Export of every tileset of the Tiled kit at once, including monsters and objects
+- Export of every tileset of the Tiled kit at once, including monsters and objects, along with the game's DUN files
 - Export of all graphics of a game folder or MPQ at once
 - Opening graphics directly from MPQ archives
 - Default zoom setting
