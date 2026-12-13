@@ -125,6 +125,7 @@ struct Options {
     QString specialsPath;
     QString specialsMapPath;
     bool monsters = false;
+    bool objects = false;
     // long names of the options given on the command line
     QStringList givenOptions;
 };
@@ -767,7 +768,7 @@ void tilesetToSheet(Options &opts)
     }
 }
 
-// Write a Tiled tileset (.tsx) for a sheet of equally sized tiles, the tiles are named after tileNames
+// Write a Tiled tileset (.tsx) for a sheet of equally sized tiles, the tiles are named after tileNames (unnamed if empty)
 void writeTiledTileset(const QString &path, const QString &name, const QString &imagePath, const QSize &imageSize, int tileSize, int columns, const QStringList &tileNames)
 {
     ensureWritable(path);
@@ -793,6 +794,9 @@ void writeTiledTileset(const QString &path, const QString &name, const QString &
     xml.writeAttribute("height", QString::number(imageSize.height()));
     xml.writeEndElement();
     for (int i = 0; i < tileNames.count(); i++) {
+        if (tileNames[i].isEmpty()) {
+            continue;
+        }
         xml.writeStartElement("tile");
         xml.writeAttribute("id", QString::number(i));
         xml.writeStartElement("properties");
@@ -811,26 +815,44 @@ void writeTiledTileset(const QString &path, const QString &name, const QString &
     }
 }
 
+// The folder with the graphics of --<kind> (monsters or objects): the input if it holds probe, or else its <kind> subfolder,
+// so both the folder of the extracted DIABDAT.MPQ and the graphics folder itself are accepted
+QString gameGraphicsFolder(const Options &opts, const QString &kind, const QString &probe)
+{
+    const QString usage = QString("--%1 takes the folder of the extracted DIABDAT.MPQ (or its %1 folder) as input.").arg(kind);
+    if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isDir()) {
+        fail(usage);
+    }
+    const QString suffix = QFileInfo(opts.output).suffix().toLower();
+    if (suffix == "gif" || !isWritableImageSuffix(suffix)) {
+        fail(QString("The output of --%1 must be an image, e.g. %1.png.").arg(kind));
+    }
+    QString folder = opts.inputs[0];
+    if (resolvePath(folder, probe).isEmpty()) {
+        folder = resolvePath(opts.inputs[0], kind);
+    }
+    if (folder.isEmpty() || resolvePath(folder, probe).isEmpty()) {
+        fail(QString("No %1 graphics found in %2, %3").arg(kind.left(kind.size() - 1), opts.inputs[0], usage));
+    }
+    return folder;
+}
+
+// Draw a sprite frame at the bottom center of a cell of a Tiled tileset, which is where Tiled anchors tile objects on
+// isometric maps, the game draws the sprites of monsters and objects centered on their tile the same way
+void drawInCell(QPainter &painter, const QRect &cell, const QImage &frame, const QString &name)
+{
+    if (frame.width() > cell.width() || frame.height() > cell.height()) {
+        warn(QString("The %1x%2 frame of %3 is cropped to the %4x%5 tile.").arg(frame.width()).arg(frame.height()).arg(name).arg(cell.width()).arg(cell.height()));
+    }
+    painter.setClipRect(cell);
+    painter.drawImage(cell.x() + (cell.width() - frame.width()) / 2, cell.bottom() + 1 - frame.height(), frame);
+}
+
 // The monster tileset of the Tiled setup in diasurgical/modding-tools, from the monster graphics of the game
 void monstersToTileset(Options &opts)
 {
     rejectOptions(opts, { "monsters", "columns" }, "writing the monster tileset");
-
-    if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isDir()) {
-        fail("--monsters takes the folder of the extracted DIABDAT.MPQ (or its monsters folder) as input.");
-    }
-    const QString suffix = QFileInfo(opts.output).suffix().toLower();
-    if (suffix == "gif" || !isWritableImageSuffix(suffix)) {
-        fail("The output of --monsters must be an image, e.g. monsters.png.");
-    }
-    const QString probe = QString(TiledTilesets::monsters()[0].sprite) + "n.cl2";
-    QString folder = opts.inputs[0];
-    if (resolvePath(folder, probe).isEmpty()) {
-        folder = resolvePath(opts.inputs[0], "monsters");
-    }
-    if (folder.isEmpty() || resolvePath(folder, probe).isEmpty()) {
-        fail("No monster graphics found in " + opts.inputs[0] + ", --monsters takes the folder of the extracted DIABDAT.MPQ (or its monsters folder) as input.");
-    }
+    const QString folder = gameGraphicsFolder(opts, "monsters", QString(TiledTilesets::monsters()[0].sprite) + "n.cl2");
 
     std::unique_ptr<D1Pal> pal = loadPalette(opts);
 
@@ -884,13 +906,7 @@ void monstersToTileset(Options &opts)
             missing++;
             continue;
         }
-        // at the bottom center of the cell, which is where Tiled anchors tile objects on isometric maps
-        const QRect cell((i % columns) * MONSTER_CELL_SIZE, (i / columns) * MONSTER_CELL_SIZE, MONSTER_CELL_SIZE, MONSTER_CELL_SIZE);
-        if (frame.width() > MONSTER_CELL_SIZE || frame.height() > MONSTER_CELL_SIZE) {
-            warn(QString("The %1x%2 frame of %3 is cropped to the %4x%4 tile.").arg(frame.width()).arg(frame.height()).arg(monster.name).arg(MONSTER_CELL_SIZE));
-        }
-        painter.setClipRect(cell);
-        painter.drawImage(cell.x() + (MONSTER_CELL_SIZE - frame.width()) / 2, cell.bottom() + 1 - frame.height(), frame);
+        drawInCell(painter, QRect((i % columns) * MONSTER_CELL_SIZE, (i / columns) * MONSTER_CELL_SIZE, MONSTER_CELL_SIZE, MONSTER_CELL_SIZE), frame, monster.name);
     }
     painter.end();
 
@@ -898,6 +914,64 @@ void monstersToTileset(Options &opts)
     const QString tsxPath = siblingPath(opts.output, "tsx");
     writeTiledTileset(tsxPath, TiledTilesets::MONSTERS_NAME, opts.output, sheet.size(), MONSTER_CELL_SIZE, columns, names);
     info(QString("Wrote %1: %2 monster(s) in %3x%3 tiles, and the Tiled tileset %4.").arg(opts.output).arg(monsters.count() - missing).arg(MONSTER_CELL_SIZE).arg(tsxPath));
+}
+
+// The object tileset of the Tiled setup in diasurgical/modding-tools, from the object graphics of the game
+void objectsToTileset(Options &opts)
+{
+    rejectOptions(opts, { "objects", "columns" }, "writing the object tileset");
+    const QString folder = gameGraphicsFolder(opts, "objects", QString(TiledTilesets::objects()[0].sprite) + ".cel");
+
+    std::unique_ptr<D1Pal> pal = loadPalette(opts);
+
+    using TiledTilesets::OBJECT_CELL_SIZE;
+    const QList<TiledTilesets::Object> &objects = TiledTilesets::objects();
+    const int columns = opts.columns != 0 ? opts.columns : TiledTilesets::OBJECT_COLUMNS;
+    const int rows = (objects.count() + columns - 1) / columns;
+    QImage sheet(OBJECT_CELL_SIZE * columns, OBJECT_CELL_SIZE * rows, QImage::Format_ARGB32);
+    sheet.fill(Qt::transparent);
+    QPainter painter(&sheet);
+
+    QStringList names;
+    int drawn = 0;
+    for (int i = 0; i < objects.count(); i++) {
+        const TiledTilesets::Object &object = objects[i];
+        names.append(object.name);
+        const QRect cell = QRect((i % columns) * OBJECT_CELL_SIZE, (i / columns) * OBJECT_CELL_SIZE, OBJECT_CELL_SIZE, OBJECT_CELL_SIZE);
+        if (object.sprite == nullptr) {
+            if (object.name[0] != '\0') {
+                // a marker for the objects without graphics (the light), so they can be seen and picked in Tiled
+                painter.setClipRect(cell);
+                painter.setPen(Qt::black);
+                painter.setBrush(QColor(255, 220, 64));
+                painter.drawEllipse(QPoint(cell.center().x(), cell.bottom() - 16), 8, 8);
+            }
+            continue;
+        }
+
+        const QString spritePath = resolvePath(folder, QString(object.sprite) + ".cel");
+        if (spritePath.isEmpty()) {
+            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(QString(object.sprite) + ".cel", folder, object.name));
+            continue;
+        }
+        D1Gfx gfx;
+        loadSprite(gfx, spritePath, GfxType::Cel);
+        gfx.setPalette(pal.get());
+
+        const QImage frame = object.frame <= gfx.getFrameCount() ? frameImage(gfx, object.frame - 1) : QImage();
+        if (frame.isNull()) {
+            warn(QString("Frame %1 of %2 is missing or empty, the tile of %3 is left empty.").arg(object.frame).arg(spritePath, object.name));
+            continue;
+        }
+        drawInCell(painter, cell, frame, object.name);
+        drawn++;
+    }
+    painter.end();
+
+    saveImage(sheet, opts.output, pal.get());
+    const QString tsxPath = siblingPath(opts.output, "tsx");
+    writeTiledTileset(tsxPath, TiledTilesets::OBJECTS_NAME, opts.output, sheet.size(), OBJECT_CELL_SIZE, columns, names);
+    info(QString("Wrote %1: %2 object(s) in %3x%3 tiles, and the Tiled tileset %4.").arg(opts.output).arg(drawn).arg(OBJECT_CELL_SIZE).arg(tsxPath));
 }
 
 QByteArray subtileKey(const QList<quint16> &frameIndices)
@@ -1269,6 +1343,7 @@ int run(int argc, char *argv[])
         "  Sheet to tileset:  convert (-t N | --til in.til) <sheet.png> <out.cel>\n"
         "  Tileset to sheet:  convert [--isometric] [--specials s.cel] <level.cel> <sheet.png>  (with .min/.til/.sol next to it)\n"
         "  Monster tileset:   convert --monsters <diabdat folder> <monsters.png>\n"
+        "  Object tileset:    convert --objects <diabdat folder> <objects.png>\n"
         "\n"
         "Folders are read in natural order (frame2 before frame10), every image of an animated file is a frame.\n"
         "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
@@ -1280,13 +1355,14 @@ int run(int argc, char *argv[])
         "for other tilesets --specials-map takes a text file with one '<subtile> <frame>' entry per line (numbered from 1,\n"
         "as in the GUI, # starts a comment). '<subtile> <frame> <dx> <dy>' draws the frame over the subtile at that\n"
         "offset in the dungeon instead, like the arches of the catacombs (+x is down-right, +y is down-left on screen).\n"
-        "--monsters writes the monster tileset of the Tiled setup in diasurgical/modding-tools (a sheet and a .tsx), from\n"
-        "the monster graphics of the extracted DIABDAT.MPQ. The tiles are in the order its DUN extension expects.");
+        "--monsters and --objects write the monster and object tilesets of the Tiled setup in diasurgical/modding-tools\n"
+        "(a sheet and a .tsx), from the graphics of the extracted DIABDAT.MPQ. The tiles are in the order its DUN extension\n"
+        "expects.");
     const QCommandLineOption helpOption = parser.addHelpOption();
     const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette).", "file");
     const QCommandLineOption groupsOption({ "g", "groups" }, "Split the frames equally into <n> groups (directions).", "n");
     const QCommandLineOption framesOption({ "f", "frames" }, "Number of frames in the input sheet.", "n");
-    const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric, 12 with --monsters).", "n");
+    const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric, 12 with --monsters, 13 with --objects).", "n");
     const QCommandLineOption formatOption("format", "Sprite format to write: cel, cl2 or clx (default: from the output extension).", "type");
     const QCommandLineOption noCelHeaderOption("no-cel-header", "Write CEL frames without frame headers.");
     const QCommandLineOption imageFormatOption("image-format", "Image format when writing frames to a folder (default: png).", "ext");
@@ -1300,11 +1376,12 @@ int run(int argc, char *argv[])
     const QCommandLineOption specialsOption("specials", "Special CEL of the tileset (e.g. l1s.cel), its frames are drawn over the tiles like in game.", "file");
     const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game for the town, l1, l2 and l5 tilesets).", "file");
     const QCommandLineOption monstersOption("monsters", "Write the monster tileset for Tiled from the monster graphics of the game.");
+    const QCommandLineOption objectsOption("objects", "Write the object tileset for Tiled from the object graphics of the game.");
     const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
     const QList<QCommandLineOption> options = {
         paletteOption, groupsOption, framesOption, columnsOption, formatOption, noCelHeaderOption, imageFormatOption,
         frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, isometricOption, specialsOption,
-        specialsMapOption, monstersOption, verboseOption
+        specialsMapOption, monstersOption, objectsOption, verboseOption
     };
     parser.addOptions(options);
     parser.addPositionalArgument("input", "Image files, folders of images, a sprite or a tileset.", "<input>...");
@@ -1366,9 +1443,12 @@ int run(int argc, char *argv[])
         opts.specialsPath = parser.value(specialsOption);
         opts.specialsMapPath = parser.value(specialsMapOption);
         opts.monsters = parser.isSet(monstersOption);
+        opts.objects = parser.isSet(objectsOption);
 
         if (opts.monsters) {
             monstersToTileset(opts);
+        } else if (opts.objects) {
+            objectsToTileset(opts);
         } else if (opts.tiles != 0 || !opts.tilPath.isEmpty()) {
             sheetToTileset(opts);
         } else {

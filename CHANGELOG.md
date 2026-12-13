@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2/CLX) and images, and from a sheet of tiles to a deduplicated tileset
 - Command line export of a tileset as 2.5D tiles (`--isometric`) with the arches and tree tops of the level drawn in (`--specials`), for map editors like Tiled, using a map file for custom tilesets (`--specials-map`)
 - Command line export of the monsters of the game as a Tiled tileset (`--monsters`), in the order the DUN extension of modding-tools expects
+- Command line export of the objects of the game as a Tiled tileset (`--objects`), in the order the DUN extension of modding-tools expects
 - Default zoom setting (x2 by default), zooming out automatically when the opened graphics don't fit the view
 - Configurable background color for the graphics view
 - Opening a CL2/CLX loads the TRN files from the same folder, and offers a "Variant" selector listing the monsters that use the graphics (read from DevilutionX's `monstdat.tsv`/`unique_monstdat.tsv` in a configurable data folder)

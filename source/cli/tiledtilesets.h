@@ -25,4 +25,21 @@ struct Monster {
 // the worms, whose graphics are not part of the game.
 const QList<Monster> &monsters();
 
+constexpr const char *OBJECTS_NAME = "objects";
+// size of the cells of the object tileset, the sprites are drawn at the bottom center of a cell
+constexpr int OBJECT_CELL_SIZE = 128;
+constexpr int OBJECT_COLUMNS = 13;
+
+struct Object {
+    // empty for the tiles the extension does not use
+    const char *name;
+    // CEL relative to the objects folder, without the extension, nullptr for a tile without graphics
+    const char *sprite;
+    // frame shown when the object is placed in the game, numbered from 1
+    int frame;
+};
+
+// The object tiles, in the order of the tileset (objectIdToTileId of diablo-dun.js)
+const QList<Object> &objects();
+
 } // namespace TiledTilesets

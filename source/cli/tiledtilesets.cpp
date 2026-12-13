@@ -119,4 +119,91 @@ const QList<Monster> &monsters()
     return entries;
 }
 
+const QList<Object> &objects()
+{
+    // The frames are the ones objdat.tsv of DevilutionX gives the objects that are not animated, the first one of the
+    // animated ones
+    static const QList<Object> entries = [] {
+        QList<Object> list = {
+            { "Small Chest", "chest1", 1 },
+            { "Small Chest (trapped)", "chest1", 1 },
+            { "Chest", "chest2", 1 },
+            { "Chest (trapped)", "chest2", 1 },
+            { "Large Chest", "chest3", 1 },
+            { "Large Chest (trapped)", "chest3", 1 },
+            { "Barrel", "barrel", 1 },
+            { "Barrel (explosive)", "barrelex", 1 },
+            { "Bookstand", "book2", 1 },
+            { "Bookcase (left)", "bcase", 3 },
+            { "Bookshelf", "bcase", 1 },
+            { "Bookcase (right)", "bcase", 4 },
+            { "Bookshelf (right)", "bcase", 2 },
+            { "Sarcophagus", "sarc", 1 },
+            { "Decapitated Body", "decap", 1 },
+            { "Warlord's Armor Stand", "armstand", 1 },
+            { "Armor Stand (empty)", "armstand", 2 },
+            { "Warlord's Weapon Rack", "weapstnd", 1 },
+            { "Weapon Rack (empty)", "weapstnd", 2 },
+            { "Shrine (left)", "lshrineg", 1 },
+            { "Shrine (right)", "rshrineg", 1 },
+            { "Goat Shrine", "goatshrn", 1 },
+            { "Cauldron", "cauldren", 1 },
+            { "Blood Fountain", "bloodfnt", 1 },
+            { "Purifying Spring", "pfountn", 1 },
+            { "Fountain of Tears", "tfountn", 1 },
+            { "Murky Pool", "mfountn", 1 },
+            { "Wall Trap (left)", "traphole", 1 },
+            { "Wall Trap (right)", "traphole", 2 },
+            { "Flame Trap", "flame1", 1 },
+            { "Flame Trap Lever", "lever", 1 },
+            { "Burning Cross", "burncros", 1 },
+            { "Candle", "candle2", 1 },
+            { "Wall Torch 1", "wtorch1", 1 },
+            { "Wall Torch 2", "wtorch2", 1 },
+            { "Wall Torch 3", "wtorch3", 1 },
+            { "Wall Torch 4", "wtorch4", 1 },
+            { "Skull Fire", "skulfire", 1 },
+            { "Skull Pile", "skulpile", 1 },
+            { "Crucified Skeleton 3", "cruxsk3", 1 },
+            { "Crucified Skeleton 1", "cruxsk1", 1 },
+            { "Crucified Skeleton 2", "cruxsk2", 1 },
+            { "Skull Lever", "switch4", 1 },
+            { "Lever", "lever", 1 },
+            { "Magic Circle 1", "mcirl", 1 },
+            { "Magic Circle 2", "mcirl", 3 },
+            { "Rock Stand", "rockstan", 1 },
+            { "Lazarus' Stand", "lzstand", 1 },
+            { "Pedestal of Blood", "pedistl", 1 },
+            { "Mushroom Patch", "mushptch", 1 },
+            { "Altar Boy", "altboy", 1 },
+            { "Angel", "angel", 1 },
+            { "Banner (right)", "banner", 3 },
+            { "Banner (middle)", "banner", 1 },
+            { "Banner (left)", "banner", 2 },
+            { "Tortured Man 2", "tnudem", 2 },
+            { "Tortured Woman (animated)", "nude2", 1 },
+            { "Tortured Man 1", "tnudem", 1 },
+            { "Tortured Man 3", "tnudem", 3 },
+            { "Tortured Man 4", "tnudem", 4 },
+            { "Tortured Woman 1", "tnudew", 1 },
+            { "Tortured Woman 2", "tnudew", 2 },
+            { "Tortured Woman 3", "tnudew", 3 },
+            { "Tortured Soul 1", "tsoul", 1 },
+            { "Tortured Soul 2", "tsoul", 2 },
+            { "Tortured Soul 3", "tsoul", 3 },
+            { "Tortured Soul 4", "tsoul", 4 },
+            { "Tortured Soul 5", "tsoul", 5 },
+        };
+        // tiles 68 to 87 are not used by the extension
+        while (list.count() < 88) {
+            list.append({ "", nullptr, 0 });
+        }
+        list.append({ "Light (no graphics)", nullptr, 0 });
+        list.append({ "Ancient Tome / Book of Vileness", "book2", 1 });
+        list.append({ "Mythical Book", "book2", 4 });
+        return list;
+    }();
+    return entries;
+}
+
 } // namespace TiledTilesets

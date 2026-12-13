@@ -45,6 +45,8 @@ D1GraphicsTool convert -p town.pal tiles.png new/town.cel --tiles 128
 D1GraphicsTool convert -p l1.pal l1.cel l1_til.png --isometric --specials l1s.cel --columns 16
 # the monster tileset of modding-tools' Tiled setup (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ
 D1GraphicsTool convert -p l1.pal --monsters diabdat/ monsters.png
+# the object tileset of modding-tools' Tiled setup (objects.png and objects.tsx), from the extracted DIABDAT.MPQ
+D1GraphicsTool convert -p l1.pal --objects diabdat/ objects.png
 ```
 
 ### Special frames
