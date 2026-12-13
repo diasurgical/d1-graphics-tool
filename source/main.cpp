@@ -2,11 +2,16 @@
 #include <QDebug>
 #include <QFile>
 
+#include "cli/cli.h"
 #include "config/config.h"
 #include "mainwindow.h"
 
 int main(int argc, char *argv[])
 {
+    if (Cli::isCliInvocation(argc, argv)) {
+        return Cli::run(argc, argv);
+    }
+
     QApplication a(argc, argv);
 
     Config::loadConfiguration();

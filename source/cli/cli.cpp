@@ -1,0 +1,1142 @@
+#include "cli.h"
+
+#include <algorithm>
+#include <cstdio>
+#include <map>
+#include <memory>
+#include <optional>
+#include <stdexcept>
+#include <vector>
+
+#include <QCollator>
+#include <QCommandLineParser>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QHash>
+#include <QImage>
+#include <QImageReader>
+#include <QImageWriter>
+#include <QPainter>
+#include <QSet>
+
+#ifdef Q_OS_WIN
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#endif
+
+#include "d1formats/d1amp.h"
+#include "d1formats/d1cel.h"
+#include "d1formats/d1celtileset.h"
+#include "d1formats/d1cl2.h"
+#include "d1formats/d1gfx.h"
+#include "d1formats/d1gif.h"
+#include "d1formats/d1image.h"
+#include "d1formats/d1min.h"
+#include "d1formats/d1sol.h"
+#include "d1formats/d1til.h"
+#include "palette/d1pal.h"
+#include "widgets/leveltabframewidget.h"
+
+namespace Cli {
+
+namespace {
+
+constexpr const char *COMMAND = "convert";
+// width of a subtile in tileset-frames (every Diablo tileset uses 2)
+constexpr int SUBTILE_WIDTH = 2;
+// tiles per line of a tileset sheet (same as the grouped export of flat tiles in the GUI)
+constexpr int SHEET_TILES_PER_LINE = 4;
+// the MIN format stores the frame indices in 12 bits
+constexpr int MAX_TILESET_FRAMES = 0x0FFF;
+constexpr int DEFAULT_FRAME_DELAY = 50;
+
+class CliError : public std::runtime_error {
+public:
+    explicit CliError(const QString &message)
+        : std::runtime_error(message.toStdString())
+    {
+    }
+};
+
+[[noreturn]] void fail(const QString &message)
+{
+    throw CliError(message);
+}
+
+void print(FILE *stream, const QString &text)
+{
+    fputs(text.toLocal8Bit().constData(), stream);
+    fputc('\n', stream);
+    fflush(stream);
+}
+
+void info(const QString &text)
+{
+    print(stdout, text);
+}
+
+void warn(const QString &text)
+{
+    print(stderr, "Warning: " + text);
+}
+
+bool verboseOutput = false;
+
+void messageHandler(QtMsgType type, const QMessageLogContext &context, const QString &message)
+{
+    (void)context;
+    // the format classes log implementation details, only show those when asked for
+    if (!verboseOutput && type != QtCriticalMsg && type != QtFatalMsg) {
+        return;
+    }
+    print(stderr, message);
+}
+
+struct Options {
+    QStringList inputs;
+    QString output;
+    QString palettePath;
+    int groups = 0;
+    int frames = 0;
+    int columns = 0;
+    QString format;
+    bool noCelHeader = false;
+    QString imageFormat;
+    int frameDelay = DEFAULT_FRAME_DELAY;
+    int tiles = 0;
+    QString tilPath;
+    QString solPath;
+    QString ampPath;
+    int subtileHeight = 0;
+    // long names of the options given on the command line
+    QStringList givenOptions;
+};
+
+// Reject options that have no effect in the selected conversion, so typos and misunderstandings do not go unnoticed
+void rejectOptions(const Options &opts, const QStringList &allowed, const QString &conversion)
+{
+    for (const QString &name : opts.givenOptions) {
+        if (name == "palette" || name == "verbose" || allowed.contains(name)) {
+            continue;
+        }
+        fail(QString("--%1 can not be used when %2.").arg(name, conversion));
+    }
+}
+
+enum class GfxType {
+    None,
+    Cel,
+    Cl2,
+    Clx,
+};
+
+GfxType gfxTypeFromSuffix(const QString &suffix)
+{
+    const QString s = suffix.toLower();
+    if (s == "cel")
+        return GfxType::Cel;
+    if (s == "cl2")
+        return GfxType::Cl2;
+    if (s == "clx")
+        return GfxType::Clx;
+    return GfxType::None;
+}
+
+bool isReadableImage(const QString &path)
+{
+    return QImageReader::supportedImageFormats().contains(QFileInfo(path).suffix().toLower().toLatin1());
+}
+
+bool isWritableImageSuffix(const QString &suffix)
+{
+    const QString s = suffix.toLower();
+    return s == "gif" || QImageWriter::supportedImageFormats().contains(s.toLatin1());
+}
+
+QString siblingPath(const QString &path, const QString &extension)
+{
+    QFileInfo fileInfo(path);
+    return fileInfo.absolutePath() + "/" + fileInfo.completeBaseName() + "." + extension;
+}
+
+// Determine the sprite type of the output, taking --format into account
+GfxType outputGfxType(Options &opts)
+{
+    const QString suffix = QFileInfo(opts.output).suffix();
+    const GfxType suffixType = gfxTypeFromSuffix(suffix);
+    if (opts.format.isEmpty()) {
+        return suffixType;
+    }
+    const GfxType type = gfxTypeFromSuffix(opts.format);
+    if (type == GfxType::None) {
+        fail("Unknown --format '" + opts.format + "', use cel, cl2 or clx.");
+    }
+    if (suffix.isEmpty()) {
+        opts.output += "." + opts.format.toLower();
+    } else if (suffixType != type) {
+        fail("The extension of " + opts.output + " does not match --format " + opts.format + ".");
+    }
+    return type;
+}
+
+// The save functions of the format classes report errors with message boxes, which are not available here.
+// Check up front that the file can be written so they do not run into that path.
+void ensureWritable(const QString &path)
+{
+    QDir().mkpath(QFileInfo(path).absolutePath());
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Append)) {
+        fail("Failed to open " + path + " for writing: " + file.errorString());
+    }
+}
+
+std::unique_ptr<D1Pal> loadPalette(const Options &opts)
+{
+    auto pal = std::make_unique<D1Pal>();
+    if (opts.palettePath.isEmpty()) {
+        print(stderr, "No --palette given, using the default palette.");
+        pal->load(D1Pal::DEFAULT_PATH);
+    } else if (!pal->load(opts.palettePath)) {
+        fail("Failed to load palette: " + opts.palettePath);
+    }
+    return pal;
+}
+
+QList<QImage> readImages(const QString &path)
+{
+    QImageReader reader(path);
+    QList<QImage> images;
+    while (true) {
+        QImage image = reader.read();
+        if (image.isNull()) {
+            break;
+        }
+        images.append(image.convertToFormat(QImage::Format_ARGB32));
+    }
+    if (images.isEmpty()) {
+        fail("Failed to read image " + path + ": " + reader.errorString());
+    }
+    return images;
+}
+
+void saveImage(const QImage &image, const QString &path)
+{
+    bool success;
+    if (QFileInfo(path).suffix().toLower() == "gif") {
+        success = D1Gif::save(path, { image });
+    } else {
+        success = image.save(path);
+    }
+    if (!success) {
+        fail("Failed to write " + path);
+    }
+}
+
+// Image files of the inputs, folders are expanded to the images they contain in natural order (frame2 before frame10)
+QStringList collectImageFiles(const QStringList &inputs)
+{
+    QCollator collator;
+    collator.setNumericMode(true);
+    collator.setCaseSensitivity(Qt::CaseInsensitive);
+
+    QStringList files;
+    for (const QString &input : inputs) {
+        QFileInfo inputInfo(input);
+        if (inputInfo.isDir()) {
+            QStringList dirFiles;
+            const QFileInfoList entries = QDir(input).entryInfoList(QDir::Files);
+            for (const QFileInfo &entry : entries) {
+                if (isReadableImage(entry.filePath())) {
+                    dirFiles.append(entry.filePath());
+                }
+            }
+            if (dirFiles.isEmpty()) {
+                fail("No image files found in " + input);
+            }
+            std::sort(dirFiles.begin(), dirFiles.end(), [&collator](const QString &a, const QString &b) {
+                return collator.compare(QFileInfo(a).fileName(), QFileInfo(b).fileName()) < 0;
+            });
+            files += dirFiles;
+        } else if (inputInfo.isFile()) {
+            if (!isReadableImage(input)) {
+                fail("Unsupported image format: " + input);
+            }
+            files.append(input);
+        } else {
+            fail("Input not found: " + input);
+        }
+    }
+    return files;
+}
+
+QList<QImage> splitSheet(const QImage &sheet, const Options &opts)
+{
+    int columns = opts.columns;
+    if (columns == 0) {
+        if (opts.groups != 0) {
+            if (opts.frames % opts.groups != 0) {
+                fail(QString("%1 frames can not be split equally in %2 groups.").arg(opts.frames).arg(opts.groups));
+            }
+            columns = opts.frames / opts.groups; // one row per group
+        } else {
+            columns = opts.frames; // one row
+        }
+    }
+    const int rows = (opts.frames + columns - 1) / columns;
+    if (sheet.width() % columns != 0 || sheet.height() % rows != 0) {
+        fail(QString("The %1x%2 sheet can not be split into %3 column(s) and %4 row(s) of equally sized frames.")
+                 .arg(sheet.width())
+                 .arg(sheet.height())
+                 .arg(columns)
+                 .arg(rows));
+    }
+    const int frameWidth = sheet.width() / columns;
+    const int frameHeight = sheet.height() / rows;
+
+    QList<QImage> frames;
+    for (int i = 0; i < opts.frames; i++) {
+        frames.append(sheet.copy((i % columns) * frameWidth, (i / columns) * frameHeight, frameWidth, frameHeight));
+    }
+    return frames;
+}
+
+// Image of a frame, a null image for empty frames
+QImage frameImage(D1Gfx &gfx, int frameIndex)
+{
+    if (gfx.getFrameWidth(frameIndex) == 0 || gfx.getFrameHeight(frameIndex) == 0) {
+        return QImage();
+    }
+    return gfx.getFrameImage(frameIndex);
+}
+
+// Number of frames per group, 0 if the groups have different sizes
+int equalGroupSize(D1Gfx &gfx)
+{
+    int size = 0;
+    for (int i = 0; i < gfx.getGroupCount(); i++) {
+        QPair<quint16, quint16> group = gfx.getGroupFrameIndices(i);
+        int groupSize = group.second - group.first + 1;
+        if (i != 0 && groupSize != size) {
+            return 0;
+        }
+        size = groupSize;
+    }
+    return size;
+}
+
+void loadSprite(D1Gfx &gfx, const QString &path, GfxType type)
+{
+    OpenAsParam params;
+    params.celFilePath = path;
+    bool success;
+    if (type == GfxType::Cel) {
+        success = D1Cel::load(gfx, path, params);
+    } else {
+        success = D1Cl2::load(gfx, path, type == GfxType::Clx, params);
+    }
+    if (!success) {
+        fail("Failed to load " + path);
+    }
+}
+
+void saveSprite(D1Gfx &gfx, const QString &path, GfxType type, std::optional<bool> celHeader)
+{
+    ensureWritable(path);
+    bool success;
+    switch (type) {
+    case GfxType::Cel:
+        if (celHeader) {
+            gfx.setHasHeader(*celHeader);
+        }
+        success = D1Cel::save(gfx, path);
+        break;
+    case GfxType::Cl2:
+        success = D1Cl2::save(gfx, false, path);
+        break;
+    default:
+        success = D1Cl2::save(gfx, true, path);
+        break;
+    }
+    if (!success) {
+        fail("Failed to write " + path);
+    }
+}
+
+void regroup(D1Gfx &gfx, int groups)
+{
+    if (groups == 0) {
+        return;
+    }
+    if (gfx.getFrameCount() % groups != 0) {
+        fail(QString("%1 frames can not be split equally in %2 groups.").arg(gfx.getFrameCount()).arg(groups));
+    }
+    gfx.regroupFrames(groups);
+}
+
+void imagesToSprite(Options &opts)
+{
+    rejectOptions(opts, { "groups", "frames", "columns", "format", "no-cel-header" }, "converting images to a sprite");
+
+    const GfxType type = outputGfxType(opts);
+    if (type == GfxType::None) {
+        fail("The output must be a .cel, .cl2 or .clx file (or use --format).");
+    }
+    if (opts.noCelHeader && type != GfxType::Cel) {
+        fail("--no-cel-header only applies to CEL output.");
+    }
+    if (opts.columns != 0 && opts.frames == 0) {
+        fail("--columns requires --frames.");
+    }
+
+    const QStringList files = collectImageFiles(opts.inputs);
+    QList<QImage> images;
+    if (opts.frames != 0) {
+        if (files.count() != 1) {
+            fail("--frames requires a single sheet image as input.");
+        }
+        QList<QImage> sheets = readImages(files[0]);
+        if (sheets.count() != 1) {
+            fail("--frames requires a still image, " + files[0] + " is animated.");
+        }
+        images = splitSheet(sheets[0], opts);
+    } else {
+        for (const QString &file : files) {
+            images += readImages(file);
+        }
+    }
+
+    std::unique_ptr<D1Pal> pal = loadPalette(opts);
+    D1Gfx gfx;
+    gfx.setPalette(pal.get());
+    for (const QImage &image : images) {
+        gfx.insertFrame(gfx.getFrameCount(), image);
+    }
+    regroup(gfx, opts.groups);
+
+    saveSprite(gfx, opts.output, type, !opts.noCelHeader);
+    info(QString("Wrote %1: %2 frame(s) in %3 group(s).").arg(opts.output).arg(gfx.getFrameCount()).arg(gfx.getGroupCount()));
+}
+
+void spriteToSprite(Options &opts, D1Gfx &gfx, GfxType type)
+{
+    rejectOptions(opts, { "groups", "format", "no-cel-header" }, "converting between sprite formats");
+
+    if (opts.noCelHeader && type != GfxType::Cel) {
+        fail("--no-cel-header only applies to CEL output.");
+    }
+    regroup(gfx, opts.groups);
+
+    std::optional<bool> celHeader;
+    if (opts.noCelHeader) {
+        celHeader = false;
+    }
+    saveSprite(gfx, opts.output, type, celHeader);
+    info(QString("Wrote %1: %2 frame(s) in %3 group(s).").arg(opts.output).arg(gfx.getFrameCount()).arg(gfx.getGroupCount()));
+}
+
+void spriteToFolder(Options &opts, D1Gfx &gfx, const QString &inputPath)
+{
+    rejectOptions(opts, { "image-format" }, "converting a sprite to a folder of images");
+
+    const QString extension = opts.imageFormat.isEmpty() ? QString("png") : opts.imageFormat.toLower();
+    if (!isWritableImageSuffix(extension)) {
+        fail("Unsupported --image-format: " + opts.imageFormat);
+    }
+    QDir dir(opts.output);
+    if (!dir.mkpath(".")) {
+        fail("Failed to create folder " + opts.output);
+    }
+
+    // same naming as the export of the GUI
+    const QString baseName = QFileInfo(inputPath).fileName().replace(".", "_");
+    QSet<QString> written;
+    for (int i = 0; i < gfx.getFrameCount(); i++) {
+        QImage image = frameImage(gfx, i);
+        if (image.isNull()) {
+            warn(QString("Frame %1 is empty, it is written as a 1x1 transparent image.").arg(i + 1));
+            image = QImage(1, 1, QImage::Format_ARGB32);
+            image.fill(Qt::transparent);
+        }
+        const QString fileName = QString("%1_frame%2.%3").arg(baseName).arg(i, 4, 10, QChar('0')).arg(extension);
+        saveImage(image, dir.filePath(fileName));
+        written.insert(fileName);
+    }
+
+    int otherImages = 0;
+    const QFileInfoList entries = dir.entryInfoList(QDir::Files);
+    for (const QFileInfo &entry : entries) {
+        if (!written.contains(entry.fileName()) && isReadableImage(entry.filePath())) {
+            otherImages++;
+        }
+    }
+    if (otherImages != 0) {
+        warn(QString("%1 contains %2 other image file(s), they would be included when converting the folder back.").arg(opts.output).arg(otherImages));
+    }
+
+    info(QString("Wrote %1 frame(s) to %2.").arg(gfx.getFrameCount()).arg(opts.output));
+    if (gfx.getGroupCount() > 1) {
+        info(QString("The sprite has %1 groups, convert it back with --groups %1.").arg(gfx.getGroupCount()));
+    }
+}
+
+void spriteToAnimation(Options &opts, D1Gfx &gfx)
+{
+    rejectOptions(opts, { "frame-delay" }, "converting a sprite to an animated GIF");
+
+    int width = 0;
+    int height = 0;
+    for (int i = 0; i < gfx.getFrameCount(); i++) {
+        width = std::max(gfx.getFrameWidth(i), width);
+        height = std::max(gfx.getFrameHeight(i), height);
+    }
+    if (width == 0 || height == 0) {
+        fail("The sprite has no visible frames.");
+    }
+
+    QList<QImage> images;
+    for (int i = 0; i < gfx.getFrameCount(); i++) {
+        // frames of different sizes are aligned to the bottom-left corner, like the game draws them
+        QImage image(width, height, QImage::Format_ARGB32);
+        image.fill(Qt::transparent);
+        QImage frame = frameImage(gfx, i);
+        if (!frame.isNull()) {
+            QPainter painter(&image);
+            painter.drawImage(0, height - frame.height(), frame);
+        }
+        images.append(image);
+    }
+
+    if (!D1Gif::save(opts.output, images, opts.frameDelay)) {
+        fail("Failed to write " + opts.output);
+    }
+    info(QString("Wrote %1: %2 frame(s).").arg(opts.output).arg(gfx.getFrameCount()));
+    if (gfx.getGroupCount() > 1) {
+        info(QString("The sprite has %1 groups, convert it back with --groups %1.").arg(gfx.getGroupCount()));
+    }
+}
+
+void spriteToSheet(Options &opts, D1Gfx &gfx)
+{
+    rejectOptions(opts, {}, "converting a sprite to a sheet");
+
+    const int framesPerGroup = equalGroupSize(gfx);
+    if (framesPerGroup == 0) {
+        fail("The groups of the sprite have different frame counts, which a sheet can not represent. Convert it to a folder instead.");
+    }
+
+    int width = 0;
+    int height = 0;
+    for (int i = 0; i < gfx.getFrameCount(); i++) {
+        const int frameWidth = gfx.getFrameWidth(i);
+        const int frameHeight = gfx.getFrameHeight(i);
+        if (frameWidth == 0 || frameHeight == 0) {
+            continue; // empty frames become transparent cells
+        }
+        if (width != 0 && (frameWidth != width || frameHeight != height)) {
+            fail("The frames of the sprite differ in size, which a sheet can not represent. Convert it to a folder instead.");
+        }
+        width = frameWidth;
+        height = frameHeight;
+    }
+    if (width == 0) {
+        fail("The sprite has no visible frames.");
+    }
+
+    // one row per group
+    QImage sheet(width * framesPerGroup, height * gfx.getGroupCount(), QImage::Format_ARGB32);
+    sheet.fill(Qt::transparent);
+    QPainter painter(&sheet);
+    for (int i = 0; i < gfx.getFrameCount(); i++) {
+        const QImage image = frameImage(gfx, i);
+        if (!image.isNull()) {
+            painter.drawImage((i % framesPerGroup) * width, (i / framesPerGroup) * height, image);
+        }
+    }
+    painter.end();
+
+    saveImage(sheet, opts.output);
+    info(QString("Wrote %1: %2 frame(s) of %3x%4 in %5 group(s).").arg(opts.output).arg(gfx.getFrameCount()).arg(width).arg(height).arg(gfx.getGroupCount()));
+    QString back = QString("--frames %1").arg(gfx.getFrameCount());
+    if (gfx.getGroupCount() > 1) {
+        back += QString(" --groups %1").arg(gfx.getGroupCount());
+    }
+    info("Convert it back with " + back + ".");
+}
+
+void convertSprite(Options &opts, GfxType inputType)
+{
+    const QString inputPath = opts.inputs[0];
+    const GfxType outputType = outputGfxType(opts);
+
+    D1Gfx gfx;
+    loadSprite(gfx, inputPath, inputType);
+
+    if (outputType != GfxType::None) {
+        spriteToSprite(opts, gfx, outputType);
+        return;
+    }
+
+    std::unique_ptr<D1Pal> pal = loadPalette(opts);
+    gfx.setPalette(pal.get());
+
+    const QFileInfo outputInfo(opts.output);
+    const QString suffix = outputInfo.suffix().toLower();
+    if (outputInfo.isDir() || suffix.isEmpty()) {
+        spriteToFolder(opts, gfx, inputPath);
+    } else if (suffix == "gif") {
+        spriteToAnimation(opts, gfx);
+    } else if (isWritableImageSuffix(suffix)) {
+        spriteToSheet(opts, gfx);
+    } else {
+        fail("Unsupported output format: " + opts.output);
+    }
+}
+
+void tilesetToSheet(Options &opts)
+{
+    rejectOptions(opts, {}, "converting a tileset to an image");
+
+    const QString celPath = opts.inputs[0];
+
+    QString outputPath = opts.output;
+    const QFileInfo outputInfo(outputPath);
+    if (outputInfo.isDir() || outputInfo.suffix().isEmpty()) {
+        QDir dir(outputPath);
+        if (!dir.mkpath(".")) {
+            fail("Failed to create folder " + outputPath);
+        }
+        outputPath = dir.filePath(QFileInfo(celPath).completeBaseName() + ".png");
+    } else if (gfxTypeFromSuffix(outputInfo.suffix()) != GfxType::None) {
+        fail(celPath + " is a tileset (it has .min/.til/.sol files next to it), it can only be converted to an image.");
+    } else if (!isWritableImageSuffix(outputInfo.suffix())) {
+        fail("Unsupported output format: " + outputPath);
+    }
+
+    std::unique_ptr<D1Pal> pal = loadPalette(opts);
+    D1Gfx gfx;
+    gfx.setPalette(pal.get());
+
+    OpenAsParam params;
+    params.celFilePath = celPath;
+    const QString solPath = siblingPath(celPath, "sol");
+    const QString minPath = siblingPath(celPath, "min");
+    const QString tilPath = siblingPath(celPath, "til");
+    D1Sol sol;
+    if (!sol.load(solPath)) {
+        fail("Failed to load " + solPath);
+    }
+    D1Min min;
+    std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
+    if (!min.load(minPath, &gfx, &sol, celFrameTypes, params)) {
+        fail("Failed to load " + minPath);
+    }
+    D1Til til;
+    if (!til.load(tilPath, &min)) {
+        fail("Failed to load " + tilPath);
+    }
+    if (!D1CelTileset::load(gfx, celFrameTypes, celPath, params)) {
+        fail("Failed to load " + celPath);
+    }
+
+    const int tileCount = til.getTileCount();
+    if (tileCount == 0) {
+        fail("The tileset has no tiles.");
+    }
+    if (min.getSubtileWidth() != SUBTILE_WIDTH) {
+        warn("The subtiles of the tileset are not 2 frames wide, the sheet can not be converted back to a tileset.");
+    }
+
+    // the same layout as the grouped export of flat tiles in the GUI
+    const int tileWidth = min.getSubtileWidth() * MICRO_WIDTH * TILE_WIDTH * TILE_HEIGHT;
+    const int tileHeight = min.getSubtileHeight() * MICRO_HEIGHT;
+    const int rows = (tileCount + SHEET_TILES_PER_LINE - 1) / SHEET_TILES_PER_LINE;
+    QImage sheet(tileWidth * SHEET_TILES_PER_LINE, tileHeight * rows, QImage::Format_ARGB32);
+    sheet.fill(Qt::transparent);
+    QPainter painter(&sheet);
+    for (int i = 0; i < tileCount; i++) {
+        painter.drawImage((i % SHEET_TILES_PER_LINE) * tileWidth, (i / SHEET_TILES_PER_LINE) * tileHeight, til.getFlatTileImage(i));
+    }
+    painter.end();
+
+    saveImage(sheet, outputPath);
+    info(QString("Wrote %1: %2 tile(s), subtiles are %3 frames high.").arg(outputPath).arg(tileCount).arg(min.getSubtileHeight()));
+    info(QString("Convert it back with --til %1 to keep the subtile numbering, or with --tiles %2 to renumber the subtiles.").arg(QDir::toNativeSeparators(tilPath)).arg(tileCount));
+}
+
+QByteArray subtileKey(const QList<quint16> &frameIndices)
+{
+    QByteArray key;
+    key.reserve(frameIndices.count() * 2);
+    for (quint16 index : frameIndices) {
+        key.append(static_cast<char>(index & 0xFF));
+        key.append(static_cast<char>(index >> 8));
+    }
+    return key;
+}
+
+void sheetToTileset(Options &opts)
+{
+    rejectOptions(opts, { "tiles", "til", "sol", "amp", "subtile-height", "format" }, "converting a sheet to a tileset");
+
+    if (opts.tiles != 0 && !opts.tilPath.isEmpty()) {
+        fail("Use either --tiles or --til, not both.");
+    }
+    if (outputGfxType(opts) != GfxType::Cel) {
+        fail("A tileset must be written to a .cel file.");
+    }
+    if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isFile()) {
+        fail("Converting to a tileset takes a single sheet image as input.");
+    }
+    const QString sheetPath = opts.inputs[0];
+    if (!isReadableImage(sheetPath)) {
+        fail("Unsupported image format: " + sheetPath);
+    }
+    QList<QImage> sheets = readImages(sheetPath);
+    if (sheets.count() != 1) {
+        fail(sheetPath + " is animated, a tileset sheet must be a still image.");
+    }
+    const QImage sheet = sheets[0];
+
+    // the tiles of the sheet
+    const bool keepNumbering = !opts.tilPath.isEmpty();
+    D1Til refTil;
+    int tileCount = opts.tiles;
+    QString solPath = opts.solPath;
+    QString ampPath = opts.ampPath;
+    if (keepNumbering) {
+        if (!refTil.load(opts.tilPath, nullptr)) {
+            fail("Failed to load " + opts.tilPath);
+        }
+        tileCount = refTil.getTileCount();
+        if (solPath.isEmpty() && QFileInfo::exists(siblingPath(opts.tilPath, "sol"))) {
+            solPath = siblingPath(opts.tilPath, "sol");
+        }
+        if (ampPath.isEmpty() && QFileInfo::exists(siblingPath(opts.tilPath, "amp"))) {
+            ampPath = siblingPath(opts.tilPath, "amp");
+        }
+    } else if (!solPath.isEmpty()) {
+        fail("--sol requires --til, the subtiles are renumbered otherwise.");
+    }
+    if (tileCount <= 0) {
+        fail("The tileset needs at least one tile.");
+    }
+
+    // layout of the sheet
+    const int subtileWidth = SUBTILE_WIDTH * MICRO_WIDTH;
+    const int tileWidth = subtileWidth * TILE_WIDTH * TILE_HEIGHT;
+    if (sheet.width() % tileWidth != 0) {
+        fail(QString("The sheet must be a multiple of %1px wide (a flat tile is 4 subtiles side by side), %2 is %3px wide.").arg(tileWidth).arg(sheetPath).arg(sheet.width()));
+    }
+    const int columns = sheet.width() / tileWidth;
+    const int rows = (tileCount + columns - 1) / columns;
+    int tileHeight;
+    if (opts.subtileHeight != 0) {
+        tileHeight = opts.subtileHeight * MICRO_HEIGHT;
+        if (sheet.height() != rows * tileHeight) {
+            fail(QString("%1 tile(s) of %2x%3px in %4 column(s) need a %5x%6px sheet, %7 is %8x%9px.")
+                     .arg(tileCount)
+                     .arg(tileWidth)
+                     .arg(tileHeight)
+                     .arg(columns)
+                     .arg(columns * tileWidth)
+                     .arg(rows * tileHeight)
+                     .arg(sheetPath)
+                     .arg(sheet.width())
+                     .arg(sheet.height()));
+        }
+    } else {
+        if (sheet.height() % rows != 0 || (sheet.height() / rows) % MICRO_HEIGHT != 0) {
+            fail(QString("The %1px high sheet can not be split into %2 row(s) of tiles that are a multiple of %3px high (%4 tile(s) in %5 column(s)).")
+                     .arg(sheet.height())
+                     .arg(rows)
+                     .arg(MICRO_HEIGHT)
+                     .arg(tileCount)
+                     .arg(columns));
+        }
+        tileHeight = sheet.height() / rows;
+    }
+    const int subtileHeight = tileHeight / MICRO_HEIGHT;
+
+    std::unique_ptr<D1Pal> pal = loadPalette(opts);
+    D1Gfx gfx;
+    gfx.setPalette(pal.get());
+
+    // frames, deduplicated by their content
+    QHash<QByteArray, quint16> frameLookup;
+    int microCount = 0;
+    auto addMicro = [&](const QImage &micro) -> quint16 {
+        bool hasColor = false;
+        for (int y = 0; y < MICRO_HEIGHT && !hasColor; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                if (qAlpha(micro.pixel(x, y)) >= COLOR_ALPHA_LIMIT) {
+                    hasColor = true;
+                    break;
+                }
+            }
+        }
+        if (!hasColor) {
+            return 0;
+        }
+        microCount++;
+
+        D1GfxFrame frame;
+        D1ImageFrame::load(frame, micro, pal.get());
+        QByteArray key;
+        key.reserve(MICRO_WIDTH * MICRO_HEIGHT * 2);
+        for (int y = 0; y < MICRO_HEIGHT; y++) {
+            for (int x = 0; x < MICRO_WIDTH; x++) {
+                const D1GfxPixel pixel = frame.getPixel(x, y);
+                key.append(pixel.isTransparent() ? '\1' : '\0');
+                key.append(static_cast<char>(pixel.getPaletteIndex()));
+            }
+        }
+        auto it = frameLookup.constFind(key);
+        if (it != frameLookup.constEnd()) {
+            return *it;
+        }
+        D1GfxFrame *newFrame = gfx.insertFrame(gfx.getFrameCount(), micro);
+        LevelTabFrameWidget::selectFrameType(newFrame);
+        const quint16 frameRef = gfx.getFrameCount(); // frame references of the subtiles start at 1
+        frameLookup.insert(key, frameRef);
+        return frameRef;
+    };
+
+    // subtiles
+    std::vector<std::optional<QList<quint16>>> subtiles;
+    QHash<QByteArray, int> subtileLookup;
+    // properties of subtiles which were split off of an existing one
+    QMap<int, int> splitSubtiles;
+    D1Sol sol;
+    if (!solPath.isEmpty() && !sol.load(solPath)) {
+        fail("Failed to load " + solPath);
+    }
+    if (keepNumbering) {
+        // keep every subtile of the original tileset, including the unused ones
+        int subtileCount = sol.getSubtileCount();
+        for (int t = 0; t < tileCount; t++) {
+            for (quint16 index : refTil.getSubtileIndices(t)) {
+                subtileCount = std::max(subtileCount, index + 1);
+            }
+        }
+        subtiles.resize(subtileCount);
+    }
+
+    QList<QList<quint16>> tiles;
+    for (int t = 0; t < tileCount; t++) {
+        const int tileX = (t % columns) * tileWidth;
+        const int tileY = (t / columns) * tileHeight;
+        QList<quint16> tile;
+        for (int s = 0; s < TILE_WIDTH * TILE_HEIGHT; s++) {
+            QList<quint16> frameIndices;
+            for (int y = 0; y < tileHeight; y += MICRO_HEIGHT) {
+                for (int x = 0; x < subtileWidth; x += MICRO_WIDTH) {
+                    frameIndices.append(addMicro(sheet.copy(tileX + s * subtileWidth + x, tileY + y, MICRO_WIDTH, MICRO_HEIGHT)));
+                }
+            }
+            const QByteArray key = subtileKey(frameIndices);
+
+            int index;
+            if (keepNumbering) {
+                index = refTil.getSubtileIndices(t)[s];
+                std::optional<QList<quint16>> &subtile = subtiles[index];
+                if (!subtile) {
+                    subtile = frameIndices;
+                    if (!subtileLookup.contains(key)) {
+                        subtileLookup.insert(key, index);
+                    }
+                } else if (*subtile != frameIndices) {
+                    // the subtile looks different here than where it was used before
+                    const int originalIndex = index;
+                    auto it = subtileLookup.constFind(key);
+                    if (it != subtileLookup.constEnd()) {
+                        index = *it;
+                    } else {
+                        index = static_cast<int>(subtiles.size());
+                        subtiles.push_back(frameIndices);
+                        subtileLookup.insert(key, index);
+                        splitSubtiles.insert(index, originalIndex);
+                    }
+                    warn(QString("Subtile %1 of tile %2 differs from the other uses of subtile %3, using subtile %4 instead.")
+                             .arg(s + 1)
+                             .arg(t + 1)
+                             .arg(originalIndex + 1)
+                             .arg(index + 1));
+                }
+            } else {
+                auto it = subtileLookup.constFind(key);
+                if (it != subtileLookup.constEnd()) {
+                    index = *it;
+                } else {
+                    index = static_cast<int>(subtiles.size());
+                    subtiles.push_back(frameIndices);
+                    subtileLookup.insert(key, index);
+                }
+            }
+            tile.append(index);
+        }
+        tiles.append(tile);
+    }
+
+    if (gfx.getFrameCount() > MAX_TILESET_FRAMES) {
+        fail(QString("The tileset needs %1 frames, but a tileset can hold at most %2.").arg(gfx.getFrameCount()).arg(MAX_TILESET_FRAMES));
+    }
+
+    // assemble the tileset
+    OpenAsParam params;
+    params.minWidth = SUBTILE_WIDTH;
+    params.minHeight = subtileHeight;
+    D1Sol emptySol;
+    D1Min min;
+    std::map<unsigned, D1CEL_FRAME_TYPE> celFrameTypes;
+    min.load(QString(), &gfx, &emptySol, celFrameTypes, params);
+    QList<quint16> emptySubtile;
+    for (int i = 0; i < SUBTILE_WIDTH * subtileHeight; i++) {
+        emptySubtile.append(0);
+    }
+    int unusedSubtiles = 0;
+    for (size_t i = 0; i < subtiles.size(); i++) {
+        if (!subtiles[i]) {
+            unusedSubtiles++;
+        }
+        min.insertSubtile(static_cast<int>(i), subtiles[i] ? *subtiles[i] : emptySubtile);
+    }
+    if (unusedSubtiles != 0) {
+        warn(QString("%1 subtile(s) of the original tileset are not used by any tile, they are left empty.").arg(unusedSubtiles));
+    }
+
+    D1Til til;
+    til.load(QString(), &min);
+    for (int t = 0; t < tiles.count(); t++) {
+        til.insertTile(t, tiles[t]);
+    }
+
+    const int subtileCount = static_cast<int>(subtiles.size());
+    if (sol.getSubtileCount() > subtileCount) {
+        warn(QString("%1 has more entries than the tileset has subtiles, the extra ones are dropped.").arg(solPath));
+    }
+    while (sol.getSubtileCount() > subtileCount) {
+        sol.removeSubtile(sol.getSubtileCount() - 1);
+    }
+    while (sol.getSubtileCount() < subtileCount) {
+        sol.createSubtile();
+    }
+    for (auto it = splitSubtiles.cbegin(); it != splitSubtiles.cend(); ++it) {
+        sol.setSubtileProperties(it.key(), sol.getSubtileProperties(it.value()));
+    }
+
+    D1Amp amp;
+    OpenAsParam ampParams;
+    ampParams.ampFilePath = ampPath; // report a missing file only if one was given
+    if (!amp.load(ampPath, tileCount, ampParams)) {
+        fail("Failed to load " + ampPath);
+    }
+
+    // save
+    QString basePath = opts.output;
+    basePath.chop(3);
+    for (const char *extension : { "cel", "min", "til", "sol", "amp" }) {
+        ensureWritable(basePath + extension);
+    }
+    if (!D1CelTileset::save(gfx, opts.output) || !min.save(opts.output) || !til.save(opts.output) || !sol.save(opts.output) || !amp.save(opts.output)) {
+        fail("Failed to write the tileset to " + opts.output);
+    }
+
+    info(QString("Wrote %1 with .min/.til/.sol/.amp: %2 tile(s), %3 subtile(s), %4 frame(s) (%5 before deduplication).")
+             .arg(opts.output)
+             .arg(tileCount)
+             .arg(subtileCount)
+             .arg(gfx.getFrameCount())
+             .arg(microCount));
+    if (!solPath.isEmpty()) {
+        info("Subtile properties from " + solPath);
+    }
+    if (!ampPath.isEmpty()) {
+        info("Tile properties from " + ampPath);
+    }
+}
+
+int intOption(const QCommandLineParser &parser, const QCommandLineOption &option, int minimum, int maximum)
+{
+    if (!parser.isSet(option)) {
+        return 0;
+    }
+    bool ok;
+    const int value = parser.value(option).toInt(&ok);
+    if (!ok || value < minimum || value > maximum) {
+        fail(QString("--%1 expects a number between %2 and %3.").arg(option.names().last()).arg(minimum).arg(maximum));
+    }
+    return value;
+}
+
+#ifdef Q_OS_WIN
+// The application is built as a GUI application, so attach to the console it was started from to be able to print
+void attachConsole()
+{
+    if (AttachConsole(ATTACH_PARENT_PROCESS)) {
+        freopen("CONOUT$", "w", stdout);
+        freopen("CONOUT$", "w", stderr);
+    }
+}
+#endif
+
+bool isHelpRequest(const char *arg)
+{
+    return qstrcmp(arg, "--help") == 0 || qstrcmp(arg, "-h") == 0 || qstrcmp(arg, "-?") == 0;
+}
+
+int printApplicationHelp(const char *program)
+{
+    const QString name = QFileInfo(QString::fromLocal8Bit(program)).fileName();
+    print(stdout, QString("Usage: %1 [command [options]]\n"
+                          "\n"
+                          "Diablo 1 Graphics Tool, without a command the graphical editor is started.\n"
+                          "\n"
+                          "Commands:\n"
+                          "  %2  Convert between Diablo graphics and standard image formats.\n"
+                          "\n"
+                          "Options:\n"
+                          "  -h, --help  Displays this help.\n"
+                          "\n"
+                          "Run '%1 %2 --help' for the options of a command.")
+                      .arg(name, COMMAND));
+    return 0;
+}
+
+} // namespace
+
+bool isCliInvocation(int argc, char *argv[])
+{
+    return argc > 1 && (qstrcmp(argv[1], COMMAND) == 0 || isHelpRequest(argv[1]));
+}
+
+int run(int argc, char *argv[])
+{
+#ifdef Q_OS_WIN
+    attachConsole();
+#endif
+    if (isHelpRequest(argv[1])) {
+        return printApplicationHelp(argv[0]);
+    }
+
+    QCoreApplication app(argc, argv);
+    qInstallMessageHandler(messageHandler);
+
+    QCommandLineParser parser;
+    parser.setApplicationDescription(
+        "Convert between Diablo graphics and standard image formats.\n"
+        "\n"
+        "  Images to sprite:  convert [-g N] <images or folder>... <out.cel|.cl2|.clx>\n"
+        "  Sheet to sprite:   convert -f N [-g N] <sheet.png> <out.cel|.cl2|.clx>\n"
+        "  Sprite to images:  convert <in.cel|.cl2|.clx> <folder | sheet.png | animation.gif>\n"
+        "  Sprite to sprite:  convert [-g N] <in.cl2> <out.clx>\n"
+        "  Sheet to tileset:  convert (-t N | --til in.til) <sheet.png> <out.cel>\n"
+        "  Tileset to sheet:  convert <level.cel> <sheet.png>  (with .min/.til/.sol next to it)\n"
+        "\n"
+        "Folders are read in natural order (frame2 before frame10), every image of an animated file is a frame.\n"
+        "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
+        "Tileset sheets hold flat tiles (four subtiles side by side) like the 'Tiles' export of the GUI. Frames are\n"
+        "deduplicated, and with --tiles the subtiles too. --til keeps the subtile numbering of an existing tileset.");
+    const QCommandLineOption helpOption = parser.addHelpOption();
+    const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette).", "file");
+    const QCommandLineOption groupsOption({ "g", "groups" }, "Split the frames equally into <n> groups (directions).", "n");
+    const QCommandLineOption framesOption({ "f", "frames" }, "Number of frames in the input sheet.", "n");
+    const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group).", "n");
+    const QCommandLineOption formatOption("format", "Sprite format to write: cel, cl2 or clx (default: from the output extension).", "type");
+    const QCommandLineOption noCelHeaderOption("no-cel-header", "Write CEL frames without frame headers.");
+    const QCommandLineOption imageFormatOption("image-format", "Image format when writing frames to a folder (default: png).", "ext");
+    const QCommandLineOption frameDelayOption("frame-delay", QString("Frame delay of an animated GIF in milliseconds (default: %1).").arg(DEFAULT_FRAME_DELAY), "ms");
+    const QCommandLineOption tilesOption({ "t", "tiles" }, "Number of tiles in the input sheet, builds a tileset with new subtile numbering.", "n");
+    const QCommandLineOption tilOption("til", "TIL file of the tiles in the input sheet, keeps its subtile numbering.", "file");
+    const QCommandLineOption solOption("sol", "SOL file with the subtile properties (default: the one next to --til).", "file");
+    const QCommandLineOption ampOption("amp", "AMP file with the tile properties (default: the one next to --til).", "file");
+    const QCommandLineOption subtileHeightOption("subtile-height", "Height of the subtiles in 32px frames (default: from the sheet height).", "n");
+    const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
+    const QList<QCommandLineOption> options = {
+        paletteOption, groupsOption, framesOption, columnsOption, formatOption, noCelHeaderOption, imageFormatOption,
+        frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, verboseOption
+    };
+    parser.addOptions(options);
+    parser.addPositionalArgument("input", "Image files, folders of images, a sprite or a tileset.", "<input>...");
+    parser.addPositionalArgument("output", "The file or folder to write.", "<output>");
+
+    // drop the command name, the parser expects the options right after the program
+    QStringList arguments = app.arguments();
+    arguments.removeAt(1);
+
+    auto usageHint = [&]() {
+        return QString("Run '%1 %2 --help' for usage.").arg(QFileInfo(arguments[0]).fileName(), COMMAND);
+    };
+
+    if (!parser.parse(arguments)) {
+        print(stderr, parser.errorText());
+        print(stderr, usageHint());
+        return 2;
+    }
+    if (parser.isSet(helpOption) || parser.isSet("help-all")) {
+        QString help = parser.helpText();
+        const int optionsPos = help.indexOf("[options]");
+        if (optionsPos >= 0) {
+            help.insert(optionsPos, QString(COMMAND) + " ");
+        }
+        fputs(help.toLocal8Bit().constData(), stdout);
+        return 0;
+    }
+    verboseOutput = parser.isSet(verboseOption);
+
+    try {
+        Options opts;
+        QStringList positional = parser.positionalArguments();
+        if (positional.count() < 2) {
+            fail("Expected at least one input and an output.\n" + usageHint());
+        }
+        opts.output = positional.takeLast();
+        opts.inputs = positional;
+        for (const QCommandLineOption &option : options) {
+            if (parser.isSet(option)) {
+                opts.givenOptions.append(option.names().last());
+            }
+        }
+        opts.palettePath = parser.value(paletteOption);
+        opts.groups = intOption(parser, groupsOption, 1, 0xFFFF);
+        opts.frames = intOption(parser, framesOption, 1, 0xFFFF);
+        opts.columns = intOption(parser, columnsOption, 1, 0xFFFF);
+        opts.format = parser.value(formatOption);
+        opts.noCelHeader = parser.isSet(noCelHeaderOption);
+        opts.imageFormat = parser.value(imageFormatOption);
+        if (parser.isSet(frameDelayOption)) {
+            opts.frameDelay = intOption(parser, frameDelayOption, 10, 655350);
+        }
+        opts.tiles = intOption(parser, tilesOption, 1, 0xFFFF);
+        opts.tilPath = parser.value(tilOption);
+        opts.solPath = parser.value(solOption);
+        opts.ampPath = parser.value(ampOption);
+        opts.subtileHeight = intOption(parser, subtileHeightOption, 1, 0xFF);
+
+        if (opts.tiles != 0 || !opts.tilPath.isEmpty()) {
+            sheetToTileset(opts);
+        } else {
+            const GfxType inputType = opts.inputs.count() == 1 ? gfxTypeFromSuffix(QFileInfo(opts.inputs[0]).suffix()) : GfxType::None;
+            if (inputType == GfxType::None) {
+                imagesToSprite(opts);
+            } else if (inputType == GfxType::Cel
+                && QFileInfo::exists(siblingPath(opts.inputs[0], "min"))
+                && QFileInfo::exists(siblingPath(opts.inputs[0], "til"))
+                && QFileInfo::exists(siblingPath(opts.inputs[0], "sol"))) {
+                tilesetToSheet(opts);
+            } else {
+                convertSprite(opts, inputType);
+            }
+        }
+    } catch (const CliError &e) {
+        print(stderr, QString("Error: ") + e.what());
+        return 1;
+    }
+
+    return 0;
+}
+
+} // namespace Cli

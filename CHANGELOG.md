@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 ### Added
 - Export to GIF, including animated GIFs of sprite frames
+- Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2/CLX) and images, and from a sheet of tiles to a deduplicated tileset
+
+### Fixed
+- Saving level CEL files with complex transparent frames could corrupt the file
 
 ## 1.1.0 - 2024-12-14
 ### Fixed

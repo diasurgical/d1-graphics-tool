@@ -3,6 +3,7 @@
 #include <climits>
 
 #include <QColor>
+#include <QHash>
 #include <QImage>
 #include <QList>
 
@@ -36,6 +37,9 @@ bool D1ImageFrame::load(D1GfxFrame &frame, const QImage &image, D1Pal *pal)
 
     frame.pixels.clear();
 
+    // images usually reuse a handful of colors, so avoid searching the palette for every pixel
+    QHash<QRgb, quint8> colorCache;
+
     for (int y = 0; y < frame.height; y++) {
         QList<D1GfxPixel> pixelLine;
         for (int x = 0; x < frame.width; x++) {
@@ -44,7 +48,12 @@ bool D1ImageFrame::load(D1GfxFrame &frame, const QImage &image, D1Pal *pal)
             if (color.alpha() < COLOR_ALPHA_LIMIT) {
                 pixelLine.append(D1GfxPixel::transparentPixel());
             } else {
-                pixelLine.append(D1GfxPixel::colorPixel(getPalColor(pal, color)));
+                const QRgb rgb = color.rgb();
+                auto it = colorCache.constFind(rgb);
+                if (it == colorCache.constEnd()) {
+                    it = colorCache.insert(rgb, getPalColor(pal, color));
+                }
+                pixelLine.append(D1GfxPixel::colorPixel(*it));
             }
         }
         frame.pixels.append(pixelLine);

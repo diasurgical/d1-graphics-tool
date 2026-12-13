@@ -22,6 +22,26 @@ Go to the [releases page](https://github.com/diasurgical/d1-graphics-tool/releas
 - PAL/TRN support.
 - Palette hits and color translation hits display.
 - Exporting to (multiple) image files (PNG, BMP, JPG, etc...).
+- Command line conversion between sprites/tilesets and images.
+
+## Command line
+
+`D1GraphicsTool convert [options] <input>... <output>` converts without opening the GUI, run `D1GraphicsTool convert --help` for all options.
+
+```sh
+# folder of frames (natural order) to a CL2 with 8 directions
+D1GraphicsTool convert -p town.pal frames/ monster.cl2 --groups 8
+# sheet with one row per direction to a CLX
+D1GraphicsTool convert -p town.pal sheet.png monster.clx --frames 64 --groups 8
+# sprite to a folder of PNGs, a sheet (one row per group) or an animated GIF
+D1GraphicsTool convert -p town.pal monster.cl2 frames/
+D1GraphicsTool convert -p town.pal monster.cl2 sheet.png
+# tileset to a sheet of flat tiles and back, keeping the subtile numbering of the original TIL
+D1GraphicsTool convert -p town.pal town.cel tiles.png
+D1GraphicsTool convert -p town.pal tiles.png new/town.cel --til town.til
+# sheet of flat tiles to a new tileset with deduplicated frames and subtiles
+D1GraphicsTool convert -p town.pal tiles.png new/town.cel --tiles 128
+```
 
 For a full list of features and changes see our [changelog](CHANGELOG.md).
 

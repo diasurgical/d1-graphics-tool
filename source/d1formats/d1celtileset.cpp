@@ -157,7 +157,8 @@ bool D1CelTileset::writeFileData(D1Gfx &gfx, QFile &outFile)
 
     // estimate data size
     int maxSize = headerSize;
-    maxSize += MICRO_WIDTH * MICRO_HEIGHT * numFrames;
+    // a transparent square can take two bytes per pixel (a run-length byte and a color) plus a run-length byte per line
+    maxSize += (2 * MICRO_WIDTH * MICRO_HEIGHT + MICRO_HEIGHT + 1) * numFrames;
 
     QByteArray fileData;
     fileData.append(maxSize, 0);
