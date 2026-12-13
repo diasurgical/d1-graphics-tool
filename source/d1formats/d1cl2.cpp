@@ -33,6 +33,9 @@ quint16 D1Cl2Frame::computeWidthFromHeader(QByteArray &rawFrameData, bool isClx)
         if (nextFrameOffset == 0)
             break;
 
+        if (nextFrameOffset > rawFrameData.size())
+            return 0; // truncated frame
+
         for (int j = lastFrameOffset; j < nextFrameOffset; j++) {
             quint8 readByte = rawFrameData[j];
 
@@ -104,6 +107,8 @@ bool D1Cl2Frame::load(D1GfxFrame &frame, QByteArray rawData, bool isClx, const O
         else if (readByte >= 0x80 && readByte < 0xBF) {
             // Go to the palette index offset
             o++;
+            if (o >= rawData.size())
+                return false; // truncated frame
 
             for (int i = 0; i < (0xBF - readByte); i++) {
                 // Add opaque pixel
@@ -117,6 +122,9 @@ bool D1Cl2Frame::load(D1GfxFrame &frame, QByteArray rawData, bool isClx, const O
         }
         // Palette indices
         else if (readByte >= 0xBF) {
+            if (o + (256 - readByte) >= rawData.size())
+                return false; // truncated frame
+
             for (int i = 0; i < (256 - readByte); i++) {
                 // Go to the next palette index offset
                 o++;

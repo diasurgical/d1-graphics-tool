@@ -63,6 +63,8 @@ bool D1CelFrame::load(D1GfxFrame &frame, QByteArray rawData, const OpenAsParam &
             // A pixel line can't exceed the image width
             if ((pixelLine.size() + readByte) > frame.width)
                 return false;
+            if (o + readByte >= rawData.size())
+                return false; // truncated frame
 
             for (int i = 0; i < readByte; i++) {
                 o++;
@@ -102,6 +104,9 @@ quint16 D1CelFrame::computeWidthFromHeader(QByteArray &rawFrameData)
         if (nextFrameOffset == 0)
             break;
 
+        if (nextFrameOffset > rawFrameData.size())
+            return 0; // truncated frame
+
         quint16 pixelCount = 0;
         for (int j = lastFrameOffset; j < nextFrameOffset; j++) {
             quint8 readByte = rawFrameData[j];
@@ -136,7 +141,7 @@ quint16 D1CelFrame::computeWidthFromData(QByteArray &rawFrameData)
 
     // Checking the presence of the {CEL FRAME HEADER}
     quint32 frameDataStartOffset = 0;
-    if ((quint8)rawFrameData[0] == 0x0A && (quint8)rawFrameData[1] == 0x00)
+    if (rawFrameData.size() >= 2 && (quint8)rawFrameData[0] == 0x0A && (quint8)rawFrameData[1] == 0x00)
         frameDataStartOffset = 0x0A;
 
     // Going through the frame data to find pixel groups
