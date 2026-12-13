@@ -46,6 +46,14 @@ jobs:
       - name: Deploy prerelease docs
         run: uv run -- mike deploy --push --update-aliases prerelease
 
+      # Until the first release deploys `latest`, point the site root at
+      # the prerelease docs so it isn't a 404. Releases take it over.
+      - name: Default to prerelease when there is no release
+        run: |
+          if ! uv run -- mike list latest > /dev/null 2>&1; then
+            uv run -- mike set-default --push prerelease
+          fi
+
   deploy-release:
     if: github.repository_owner == 'diasurgical' && github.event_name == 'release'
     runs-on: ubuntu-latest
