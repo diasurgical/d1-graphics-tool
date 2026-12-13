@@ -17,7 +17,6 @@ include_directories(source/)
 set(PROJECT_SOURCES
         source/views/celview.cpp
         source/cli/cli.cpp
-        source/cli/tiledtilesets.cpp
         source/config/config.cpp
         source/d1formats/d1amp.cpp
         source/d1formats/d1cel.cpp
@@ -34,6 +33,7 @@ set(PROJECT_SOURCES
         source/palette/d1pal.cpp
         source/palette/d1palhits.cpp
         source/palette/monstertrnvariants.cpp
+        source/gamedata/gamedata.cpp
         source/d1formats/d1sol.cpp
         source/d1formats/d1specials.cpp
         source/d1formats/d1til.cpp

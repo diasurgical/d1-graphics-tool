@@ -3,71 +3,10 @@
 #include <algorithm>
 
 #include <QFile>
-#include <QFileInfo>
 #include <QRegularExpression>
 #include <QTextStream>
 
 namespace {
-
-// Subtile -> special frame (both 0-based), as assigned to dSpecial by DevilutionX (InitTownPieces, InitDungeonPieces
-// of drlg_l1.cpp and drlg_l2.cpp, InitCryptPieces). The arches the game adds to open doors (SetDoorStateOpen) are
-// left out, the tiles show the doors closed.
-const QList<D1Specials::Entry> TOWN_ENTRIES = {
-    { 359, 0 },
-    { 357, 1 },
-    { 128, 5 },
-    { 129, 6 },
-    { 127, 7 },
-    { 116, 8 },
-    { 156, 9 },
-    { 157, 10 },
-    { 155, 11 },
-    { 161, 12 },
-    { 159, 13 },
-    { 213, 14 },
-    { 211, 15 },
-    { 216, 16 },
-    { 215, 17 },
-};
-
-const QList<D1Specials::Entry> CATHEDRAL_ENTRIES = {
-    { 11, 0 },
-    { 70, 0 },
-    { 320, 0 },
-    { 210, 0 },
-    { 340, 0 },
-    { 417, 0 },
-    { 10, 1 },
-    { 248, 1 },
-    { 324, 1 },
-    { 343, 1 },
-    { 330, 1 },
-    { 420, 1 },
-    { 252, 2 },
-    { 254, 3 },
-    { 258, 4 },
-    { 266, 5 },
-};
-
-const QList<D1Specials::Entry> CATACOMBS_ENTRIES = {
-    { 540, 4 },
-    { 177, 4 },
-    { 550, 4 },
-    { 541, 5 },
-    { 552, 5 },
-    // the arches over the passages are drawn over the two subtiles following the subtile of the arch
-    { 131, 1, 0, 1 },
-    { 131, 0, 0, 2 },
-    { 134, 2, 1, 0 },
-    { 134, 3, 2, 0 },
-    { 138, 2, 1, 0 },
-    { 138, 3, 2, 0 },
-};
-
-const QList<D1Specials::Entry> CRYPT_ENTRIES = {
-    { 76, 0 },
-    { 79, 1 },
-};
 
 // position of the subtiles of a tile in the dungeon grid
 constexpr int SUBTILE_X[TILE_SIZE] = { 0, 1, 0, 1 };
@@ -82,23 +21,6 @@ D1Specials::D1Specials(QList<Entry> entries)
     std::stable_sort(this->entries.begin(), this->entries.end(), [](const Entry &a, const Entry &b) {
         return (a.dx == 0 && a.dy == 0) && (b.dx != 0 || b.dy != 0);
     });
-}
-
-bool D1Specials::forTileset(const QString &celFilePath, D1Specials &specials)
-{
-    const QString name = QFileInfo(celFilePath).completeBaseName().toLower();
-    if (name == "town") {
-        specials = D1Specials(TOWN_ENTRIES);
-    } else if (name == "l1") {
-        specials = D1Specials(CATHEDRAL_ENTRIES);
-    } else if (name == "l2") {
-        specials = D1Specials(CATACOMBS_ENTRIES);
-    } else if (name == "l5") {
-        specials = D1Specials(CRYPT_ENTRIES);
-    } else {
-        return false;
-    }
-    return true;
 }
 
 bool D1Specials::load(const QString &filePath, D1Specials &specials, QString &error)

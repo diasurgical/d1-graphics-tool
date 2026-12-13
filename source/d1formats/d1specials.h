@@ -27,9 +27,6 @@ public:
     D1Specials() = default;
     explicit D1Specials(QList<Entry> entries);
 
-    // The special frames the game draws on a tileset, found by the name of its CEL file (town.cel, l1.cel, l2.cel or
-    // l5.cel). Returns false if the game draws none on it.
-    static bool forTileset(const QString &celFilePath, D1Specials &specials);
     // Read a map of the special frames from a text file, one '<subtile> <frame> [<dx> <dy>]' entry per line
     // (1-based numbers, as shown by the GUI). Returns false and sets error on failure.
     static bool load(const QString &filePath, D1Specials &specials, QString &error);

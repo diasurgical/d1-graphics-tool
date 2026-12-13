@@ -52,7 +52,7 @@ D1GraphicsTool convert -p l1.pal --objects diabdat/ objects.png
 
 ### Special frames
 
-The game draws some frames of a separate CEL (`l1s.cel`, `l2s.cel`, `l5s.cel`, `towndata/towns.cel`) over some subtiles: the arches of the doorways in the dungeons and the tree tops in town. `--specials` draws them into the exported tiles. Which subtiles get which frame is built in for the tilesets of the game, picked by the name of the tileset (`town`, `l1`, `l2` or `l5`). For other tilesets, pass a map with `--specials-map`:
+The game draws some frames of a separate CEL (`l1s.cel`, `l2s.cel`, `l5s.cel`, `towndata/towns.cel`) over some subtiles: the arches of the doorways in the dungeons and the tree tops in town. `--specials` draws them into the exported tiles. Which subtiles get which frame is listed in the [game data](#game-data) for the tilesets of the game, picked by the name of the tileset (`town`, `l1`, `l2` or `l5`). For other tilesets, pass a map with `--specials-map`:
 
 ```sh
 D1GraphicsTool convert -p mylevel.pal mylevel.cel tiles.png --isometric --specials mylevels.cel --specials-map mylevel_specials.txt
@@ -75,6 +75,38 @@ The catacombs' arches over passages use offsets:
 ```
 
 Frames that would land on a neighbouring tile are left out, as a single tile can't show them.
+
+## Game data
+
+The tables about the files of the game come from a JSON file: which palettes and translations a graphics file is opened with, the monsters (and unique monsters) and their translations for the "Variant" selector, the special frames of the tilesets, and the tiles of the Tiled tilesets. The ones of retail Diablo and Hellfire are built in (see [resources/gamedata](resources/gamedata)). A mod can use its own copy: pick it in the settings under "Game data", or pass `--game-data mod.json` on the command line.
+
+All paths are relative to the folder of the extracted MPQ and matched case-insensitively. `files` are patterns matched against the end of a path: `*` matches anything but `/`, `**` also matches `/`, and `?` matches one character. So `levels/l1data/*` matches every file of that folder, and `l1.cel` matches any file with that name. The first entry that matches and whose files exist is used:
+
+```json
+{
+  "name": "My mod",
+  "palettes": [
+    {"files": ["levels/l1data/*"], "palettes": ["levels/l1data/l1_1.pal", "levels/l1data/l1_2.pal"]},
+    {"files": ["monsters/**"], "palettes": ["levels/l1data/l1_1.pal"], "translations": ["plrgfx/stone.trn"]}
+  ],
+  "monsters": [
+    {"id": "MT_NZOMBIE", "name": "Zombie", "sprite": "monsters/zombie/zombie"},
+    {"id": "MT_BZOMBIE", "name": "Ghoul", "sprite": "monsters/zombie/zombie", "trn": "monsters/zombie/bluered.trn"}
+  ],
+  "uniqueMonsters": [
+    {"type": "MT_NZOMBIE", "name": "Rotfeast the Hungry", "trn": "monsters/monsters/eth.trn"}
+  ],
+  "specials": [
+    {"files": ["l1.cel"], "frames": [[12, 1], [132, 2, 0, 1]]}
+  ],
+  "tiled": {
+    "monsters": [{"name": "Zombie", "monster": "MT_NZOMBIE"}],
+    "objects": [{"name": "Small Chest", "sprite": "objects/chest1.cel", "frame": 1}, null]
+  }
+}
+```
+
+The first palette is selected. `translations` are the ones the game applies when drawing the file, like the stone curse. The `sprite` of a monster leaves out the animation letter and `.cl2`. The `frames` of `specials` use the format of the [special frames map](#special-frames). The Tiled tiles must be in the order the DUN extension expects, and `null` marks a tile it doesn't use. When a DevilutionX data folder is set under "Monster variants" in the settings, its `monstdat.tsv` and `unique_monstdat.tsv` are used instead of the monsters of the game data.
 
 For a full list of features and changes see our [changelog](CHANGELOG.md).
 

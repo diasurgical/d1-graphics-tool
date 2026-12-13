@@ -482,11 +482,10 @@ QString PaletteWidget::getWidgetsDefaultPath() const
 
 QString PaletteWidget::getSelectedPath() const
 {
-    QString path = this->ui->pathComboBox->currentText();
-    for (const auto &[key, valuePair] : m_palettes_map) {
-        if (valuePair.first == this->ui->pathComboBox->currentText())
-            return key;
-    }
+    // the items show the file names, which are not unique (e.g. levels/towndata/town.pal and nlevels/towndata/town.pal)
+    QString path = this->ui->pathComboBox->currentData().toString();
+    if (m_palettes_map.find(path) != m_palettes_map.end())
+        return path;
     return getWidgetsDefaultPath();
 }
 

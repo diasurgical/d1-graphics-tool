@@ -18,6 +18,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Opening a CL2/CLX loads the TRN files from the same folder, and offers a "Variant" selector listing the monsters that use the graphics (read from DevilutionX's `monstdat.tsv`/`unique_monstdat.tsv` in a configurable data folder)
 - AppImage for Linux and MSI installer for Windows
 - macOS builds (DMG, for both Apple Silicon and Intel Macs)
+- Opening a file of the game selects the palette the game uses for it, and loads the other palettes and translations it can be shown with, for retail Diablo and Hellfire
+- The monster variants are offered without setting up DevilutionX's monster data
+- Game data setting and `--game-data` option, so mods can supply their own palettes, monsters, special frames and Tiled tiles in a JSON file
 
 ### Changed
 - Smaller CLX files, as pixel runs can now span multiple lines
@@ -31,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Replacing a tile assigned the wrong frames to its sub-tiles
 - Replacing a sub-tile no longer resets its properties
 - Entering a very large sub-tile height could freeze the application (the height is now limited to 1-10)
+- Saving or closing a palette or translation could act on another loaded file with the same name
 
 ## 1.1.0 - 2024-12-14
 ### Fixed

@@ -42,6 +42,8 @@ MainWindow::MainWindow()
 
     this->setWindowTitle(D1_GRAPHICS_TOOL_TITLE);
 
+    this->loadGameData();
+
     // initialize 'new' submenu of 'File'
     this->newMenu.addAction("Sprite", this, SLOT(actionNewSprite_triggered()));
     this->newMenu.addAction("Tileset", this, SLOT(actionNewTileset_triggered()));
@@ -132,6 +134,16 @@ void MainWindow::setTrnUnique(const QString &path)
     this->m_trnUniqueWidget->setTrnPalette(m_palWidget->pal());
     this->m_trnWidget->setTrnPalette(this->m_trnUniqueWidget->trn()->getResultingPalette());
     this->m_trnWidget->refresh();
+}
+
+void MainWindow::loadGameData()
+{
+    QString error;
+    if (this->gameData.load(Config::value("GameData").toString(), error))
+        return;
+
+    QMessageBox::warning(this, "Warning", QString("%1\n\nUsing the built-in game data of %2 instead.").arg(error, GameData::DEFAULT));
+    this->gameData.load(GameData::DEFAULT, error);
 }
 
 void MainWindow::selectTrnVariant(int index)
@@ -512,6 +524,8 @@ void MainWindow::openFile(const OpenAsParam &params)
     QObject::connect(&this->settingsDialog, &SettingsDialog::configurationSaved, this->m_trnUniqueWidget, &PaletteWidget::reloadConfig);
     QObject::connect(&this->settingsDialog, &SettingsDialog::configurationSaved, this->m_trnWidget, &PaletteWidget::reloadConfig);
     QObject::connect(&this->settingsDialog, &SettingsDialog::configurationSaved, this->m_palWidget, &PaletteWidget::refresh);
+    // the game data applies to the files opened after it is changed
+    QObject::connect(&this->settingsDialog, &SettingsDialog::configurationSaved, this, &MainWindow::loadGameData);
 
     // Palette and translation file selection
     // When a .pal or .trn file is selected in the PaletteWidget update the pal or trn
@@ -603,23 +617,45 @@ void MainWindow::openFile(const OpenAsParam &params)
         this->celView->displayFrame();
     }
 
+    // The palettes and translations the game data lists for the file, the first palette is the one to show it with
+    const GameData::FileAssets assets = this->gameData.assetsFor(openFilePath);
+    auto isGameDataAsset = [&assets](const QString &path) {
+        return std::any_of(assets.palettes.begin(), assets.palettes.end(), [&path](const QString &asset) { return QFileInfo(asset) == QFileInfo(path); });
+    };
+    QString firstPaletteFound = QString();
+    for (const QString &path : assets.palettes) {
+        if (this->m_palWidget->loadPalette(path) && firstPaletteFound.isEmpty()) {
+            firstPaletteFound = path;
+        }
+    }
+
     // Look for all palettes in the same folder as the CEL/CL2 file
     QDirIterator it(celFileInfo.absolutePath(), QStringList() << "*.pal", QDir::Files);
-    QString firstPaletteFound = QString();
     while (it.hasNext()) {
         QString sPath = it.next();
+        if (isGameDataAsset(sPath)) {
+            continue;
+        }
 
         if (m_palWidget->loadPalette(sPath) && firstPaletteFound.isEmpty()) {
             firstPaletteFound = sPath;
         }
     }
-    // Select the first palette found in the same folder as the CEL/CL2 if it exists
+    // Select the palette of the game data, or else the first palette found in the same folder as the CEL/CL2
     if (!firstPaletteFound.isEmpty())
         this->m_palWidget->selectPath(firstPaletteFound);
 
     // A PCX carries its own palette, which matches the palette indices of the frame
     if (openFileSuffix == "pcx" && D1Pal().load(openFilePath) && this->m_palWidget->loadPalette(openFilePath)) {
         this->m_palWidget->selectPath(openFilePath);
+    }
+
+    // The translations the game applies when drawing the file (e.g. stone curse, infravision) are applied on top of the
+    // one applied when loading it, like the ones of the unique monsters
+    if (!isTileset) {
+        for (const QString &path : assets.translations) {
+            this->m_trnUniqueWidget->loadPalette(path);
+        }
     }
 
     if (!isTileset && (openFilePath.toLower().endsWith(".cl2") || openFilePath.toLower().endsWith(".clx"))) {
@@ -629,8 +665,15 @@ void MainWindow::openFile(const OpenAsParam &params)
             this->m_trnWidget->loadPalette(trnIt.next());
         }
 
-        // Offer the monster variants that DevilutionX builds from this file
-        this->m_trnVariants = findMonsterTrnVariants(openFilePath, Config::value("MonsterDataPath").toString());
+        // Offer the monster variants that the game builds from this file, from the monster data of DevilutionX if it
+        // is configured, or else from the game data
+        QList<GameData::Monster> monsters;
+        QList<GameData::UniqueMonster> uniqueMonsters;
+        if (!readMonsterTsv(Config::value("MonsterDataPath").toString(), monsters, uniqueMonsters)) {
+            monsters = this->gameData.monsters;
+            uniqueMonsters = this->gameData.uniqueMonsters;
+        }
+        this->m_trnVariants = findMonsterTrnVariants(openFilePath, monsters, uniqueMonsters);
         if (!this->m_trnVariants.isEmpty()) {
             this->m_trnVariants.prepend({ "Original colors", QString(), QString() });
 

@@ -87,14 +87,42 @@ QString resolvePath(const QString &baseDir, const QString &relativePath)
     return path;
 }
 
-QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QString &dataFolder)
+bool readMonsterTsv(const QString &dataFolder, QList<GameData::Monster> &monsters, QList<GameData::UniqueMonster> &uniqueMonsters)
 {
-    QList<MonsterTrnVariant> variants;
-    if (dataFolder.isEmpty() || graphicsFilePath.isEmpty())
-        return variants;
+    monsters.clear();
+    uniqueMonsters.clear();
+    if (dataFolder.isEmpty())
+        return false;
 
     QString monstDatPath = findTsv(dataFolder, "monstdat.tsv");
     if (monstDatPath.isEmpty())
+        return false;
+
+    // The paths in the TSV files are relative to the monsters folder, the unique TRNs to its monsters subfolder
+    for (const TsvRow &row : readTsv(monstDatPath)) {
+        QString suffix = normalizeAssetPath(row.value("assetsSuffix"));
+        if (suffix.isEmpty())
+            continue;
+        QString trnFile = normalizeAssetPath(row.value("trnFile"));
+        monsters.append({ row.value("_monster_id"), row.value("name"), "monsters/" + suffix, trnFile.isEmpty() ? QString() : "monsters/" + trnFile + ".trn" });
+    }
+
+    QString uniqueMonstDatPath = findTsv(dataFolder, "unique_monstdat.tsv");
+    if (uniqueMonstDatPath.isEmpty())
+        return true;
+
+    for (const TsvRow &row : readTsv(uniqueMonstDatPath)) {
+        QString trn = normalizeAssetPath(row.value("trn"));
+        uniqueMonsters.append({ row.value("type"), row.value("name"), trn.isEmpty() ? QString() : "monsters/monsters/" + trn + ".trn" });
+    }
+
+    return true;
+}
+
+QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QList<GameData::Monster> &monsters, const QList<GameData::UniqueMonster> &uniqueMonsters)
+{
+    QList<MonsterTrnVariant> variants;
+    if (graphicsFilePath.isEmpty())
         return variants;
 
     // Candidate asset stems: the path without extension, and without the trailing animation letter
@@ -106,15 +134,15 @@ QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath,
 
     // Monster types using this graphics file, and the folder their asset paths are relative to
     QString assetRoot;
-    QHash<QString, QString> monsterBaseTrns; // _monster_id -> resolved base TRN path
-    for (const TsvRow &row : readTsv(monstDatPath)) {
-        QString suffix = normalizeAssetPath(row.value("assetsSuffix"));
-        if (suffix.isEmpty())
+    QHash<QString, QString> monsterBaseTrns; // monster id -> resolved base TRN path
+    for (const GameData::Monster &monster : monsters) {
+        QString sprite = normalizeAssetPath(monster.sprite);
+        if (sprite.isEmpty())
             continue;
 
         QString matchedStem;
         for (const QString &candidate : stems) {
-            if (candidate.endsWith("/" + suffix, Qt::CaseInsensitive)) {
+            if (candidate.endsWith("/" + sprite, Qt::CaseInsensitive)) {
                 matchedStem = candidate;
                 break;
             }
@@ -122,44 +150,37 @@ QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath,
         if (matchedStem.isEmpty())
             continue;
 
-        QString root = matchedStem.left(matchedStem.length() - suffix.length() - 1);
+        QString root = matchedStem.left(matchedStem.length() - sprite.length() - 1);
         if (assetRoot.isEmpty())
             assetRoot = root;
 
-        QString trnFile = normalizeAssetPath(row.value("trnFile"));
         QString trnPath;
-        if (!trnFile.isEmpty()) {
-            trnPath = resolvePath(root, trnFile + ".trn");
+        if (!monster.trn.isEmpty()) {
+            trnPath = resolvePath(root, normalizeAssetPath(monster.trn));
             if (trnPath.isEmpty())
                 continue;
         }
 
-        QString monsterId = row.value("_monster_id");
-        monsterBaseTrns.insert(monsterId, trnPath);
-        variants.append({ row.value("name"), trnPath, QString() });
+        monsterBaseTrns.insert(monster.id, trnPath);
+        variants.append({ monster.name, trnPath, QString() });
     }
 
     if (variants.isEmpty())
         return variants;
 
-    QString uniqueMonstDatPath = findTsv(dataFolder, "unique_monstdat.tsv");
-    if (uniqueMonstDatPath.isEmpty())
-        return variants;
-
-    for (const TsvRow &row : readTsv(uniqueMonstDatPath)) {
-        auto base = monsterBaseTrns.constFind(row.value("type"));
+    for (const GameData::UniqueMonster &unique : uniqueMonsters) {
+        auto base = monsterBaseTrns.constFind(unique.type);
         if (base == monsterBaseTrns.constEnd())
             continue;
 
-        QString trn = normalizeAssetPath(row.value("trn"));
         QString uniqueTrnPath;
-        if (!trn.isEmpty()) {
-            uniqueTrnPath = resolvePath(assetRoot, "monsters/" + trn + ".trn");
+        if (!unique.trn.isEmpty()) {
+            uniqueTrnPath = resolvePath(assetRoot, normalizeAssetPath(unique.trn));
             if (uniqueTrnPath.isEmpty())
                 continue;
         }
 
-        variants.append({ row.value("name") + " (unique)", base.value(), uniqueTrnPath });
+        variants.append({ unique.name + " (unique)", base.value(), uniqueTrnPath });
     }
 
     return variants;

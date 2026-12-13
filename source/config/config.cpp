@@ -8,6 +8,8 @@
 #include <QJsonObject>
 #include <QStandardPaths>
 
+#include "gamedata/gamedata.h"
+
 static QJsonObject theConfig;
 QString Config::dirPath;
 
@@ -62,6 +64,11 @@ void Config::loadConfiguration()
     }
     if (!theConfig.contains("GraphicsAutoFitZoom")) {
         theConfig.insert("GraphicsAutoFitZoom", true);
+        configurationModified = true;
+    }
+
+    if (!theConfig.contains("GameData")) {
+        theConfig.insert("GameData", GameData::DEFAULT);
         configurationModified = true;
     }
 

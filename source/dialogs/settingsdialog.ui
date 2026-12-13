@@ -204,6 +204,55 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="gameDataGroupBox">
+     <property name="title">
+      <string>Game data</string>
+     </property>
+     <layout class="QGridLayout" name="gameDataGridLayout">
+      <item row="0" column="0">
+       <widget class="QLabel" name="gameDataLabel">
+        <property name="text">
+         <string>Game:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="gameDataComboBox">
+        <property name="minimumSize">
+         <size>
+          <width>200</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="editable">
+         <bool>true</bool>
+        </property>
+        <property name="toolTip">
+         <string>The palettes, translations and monsters of the game files, the built-in ones of retail Diablo or Hellfire, or a JSON file of a mod. Applies to the files opened afterwards.</string>
+        </property>
+        <item>
+         <property name="text">
+          <string>Diablo</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Hellfire</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+      <item row="0" column="2">
+       <widget class="QPushButton" name="gameDataPushButton">
+        <property name="text">
+         <string>Browse</string>
+        </property>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QGroupBox" name="monsterDataGroupBox">
      <property name="title">
       <string>Monster variants</string>
@@ -225,7 +274,7 @@
          </size>
         </property>
         <property name="toolTip">
-         <string>Folder with DevilutionX's monstdat.tsv and unique_monstdat.tsv (e.g. assets/txtdata/monsters), used to offer the TRN variants of an opened CL2</string>
+         <string>Folder with DevilutionX's monstdat.tsv and unique_monstdat.tsv (e.g. assets/txtdata/monsters), used instead of the monsters of the game data to offer the TRN variants of an opened CL2</string>
         </property>
         <property name="placeholderText">
          <string>Folder containing monstdat.tsv</string>

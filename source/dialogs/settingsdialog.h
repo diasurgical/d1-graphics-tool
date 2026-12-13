@@ -22,6 +22,7 @@ private slots:
     void on_defaultPaletteColorPushButton_clicked();
     void on_paletteSelectionBorderColorPushButton_clicked();
     void on_graphicsBackgroundColorPushButton_clicked();
+    void on_gameDataPushButton_clicked();
     void on_monsterDataPathPushButton_clicked();
     void on_settingsOkButton_clicked();
     void on_settingsCancelButton_clicked();

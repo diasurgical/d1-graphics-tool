@@ -43,6 +43,7 @@
 #include "d1formats/d1specials.h"
 #include "d1formats/d1til.h"
 #include "d1formats/d1trn.h"
+#include "gamedata/gamedata.h"
 #include "palette/d1pal.h"
 #include "palette/monstertrnvariants.h"
 #include "tiledtilesets.h"
@@ -126,6 +127,7 @@ struct Options {
     QString specialsMapPath;
     bool monsters = false;
     bool objects = false;
+    GameData gameData;
     // long names of the options given on the command line
     QStringList givenOptions;
 };
@@ -134,7 +136,7 @@ struct Options {
 void rejectOptions(const Options &opts, const QStringList &allowed, const QString &conversion)
 {
     for (const QString &name : opts.givenOptions) {
-        if (name == "palette" || name == "verbose" || allowed.contains(name)) {
+        if (name == "palette" || name == "verbose" || name == "game-data" || allowed.contains(name)) {
             continue;
         }
         fail(QString("--%1 can not be used when %2.").arg(name, conversion));
@@ -705,8 +707,8 @@ void tilesetToSheet(Options &opts)
             if (!D1Specials::load(opts.specialsMapPath, specials, error)) {
                 fail(error);
             }
-        } else if (!D1Specials::forTileset(celPath, specials)) {
-            fail("The game only draws special frames on the town, l1, l2 and l5 tilesets, " + QFileInfo(celPath).fileName() + " is none of them. Use --specials-map to tell which subtiles get which frames.");
+        } else if (!opts.gameData.specialsFor(celPath, specials)) {
+            fail("The game data (" + opts.gameData.name + ") has no special frames for " + QFileInfo(celPath).fileName() + ". Use --specials-map to tell which subtiles get which frames.");
         }
         OpenAsParam specialParams;
         specialParams.celFilePath = opts.specialsPath;
@@ -815,9 +817,10 @@ void writeTiledTileset(const QString &path, const QString &name, const QString &
     }
 }
 
-// The folder with the graphics of --<kind> (monsters or objects): the input if it holds probe, or else its <kind> subfolder,
-// so both the folder of the extracted DIABDAT.MPQ and the graphics folder itself are accepted
-QString gameGraphicsFolder(const Options &opts, const QString &kind, const QString &probe)
+// The folder of the extracted MPQ for --<kind> (monsters or objects), which the paths of the game data are relative to:
+// the input if it holds probe, or else its parent, so both the folder of the extracted MPQ and its <kind> folder are
+// accepted
+QString gameFolder(const Options &opts, const QString &kind, const QString &probe)
 {
     const QString usage = QString("--%1 takes the folder of the extracted DIABDAT.MPQ (or its %1 folder) as input.").arg(kind);
     if (opts.inputs.count() != 1 || !QFileInfo(opts.inputs[0]).isDir()) {
@@ -827,11 +830,14 @@ QString gameGraphicsFolder(const Options &opts, const QString &kind, const QStri
     if (suffix == "gif" || !isWritableImageSuffix(suffix)) {
         fail(QString("The output of --%1 must be an image, e.g. %1.png.").arg(kind));
     }
-    QString folder = opts.inputs[0];
-    if (resolvePath(folder, probe).isEmpty()) {
-        folder = resolvePath(opts.inputs[0], kind);
+    if (probe.isEmpty()) {
+        fail(QString("The game data (%1) has no %2 tiles.").arg(opts.gameData.name, kind.left(kind.size() - 1)));
     }
-    if (folder.isEmpty() || resolvePath(folder, probe).isEmpty()) {
+    QString folder = QDir::cleanPath(QFileInfo(opts.inputs[0]).absoluteFilePath());
+    if (resolvePath(folder, probe).isEmpty()) {
+        folder = QFileInfo(folder).absolutePath();
+    }
+    if (resolvePath(folder, probe).isEmpty()) {
         fail(QString("No %1 graphics found in %2, %3").arg(kind.left(kind.size() - 1), opts.inputs[0], usage));
     }
     return folder;
@@ -852,12 +858,12 @@ void drawInCell(QPainter &painter, const QRect &cell, const QImage &frame, const
 void monstersToTileset(Options &opts)
 {
     rejectOptions(opts, { "monsters", "columns" }, "writing the monster tileset");
-    const QString folder = gameGraphicsFolder(opts, "monsters", QString(TiledTilesets::monsters()[0].sprite) + "n.cl2");
+    const QList<GameData::TiledMonster> &monsters = opts.gameData.tiledMonsters;
+    const QString folder = gameFolder(opts, "monsters", monsters.isEmpty() ? QString() : opts.gameData.findMonster(monsters[0].monster)->sprite + "n.cl2");
 
     std::unique_ptr<D1Pal> pal = loadPalette(opts);
 
     using TiledTilesets::MONSTER_CELL_SIZE;
-    const QList<TiledTilesets::Monster> &monsters = TiledTilesets::monsters();
     const int columns = opts.columns != 0 ? opts.columns : TiledTilesets::MONSTER_COLUMNS;
     const int rows = (monsters.count() + columns - 1) / columns;
     QImage sheet(MONSTER_CELL_SIZE * columns, MONSTER_CELL_SIZE * rows, QImage::Format_ARGB32);
@@ -867,19 +873,20 @@ void monstersToTileset(Options &opts)
     QStringList names;
     int missing = 0;
     for (int i = 0; i < monsters.count(); i++) {
-        const TiledTilesets::Monster &monster = monsters[i];
-        names.append(monster.name);
+        const QString &name = monsters[i].name;
+        const GameData::Monster &monster = *opts.gameData.findMonster(monsters[i].monster);
+        names.append(name);
 
         // the first frame of the monster standing, facing the viewer (the golem has no standing animation)
         QString spritePath;
         for (const char *letter : { "n", "w", "a" }) {
-            spritePath = resolvePath(folder, QString(monster.sprite) + letter + ".cl2");
+            spritePath = resolvePath(folder, monster.sprite + letter + ".cl2");
             if (!spritePath.isEmpty()) {
                 break;
             }
         }
         if (spritePath.isEmpty()) {
-            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(QString(monster.sprite) + "n.cl2", folder, monster.name));
+            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(monster.sprite + "n.cl2", folder, name));
             missing++;
             continue;
         }
@@ -887,10 +894,10 @@ void monstersToTileset(Options &opts)
         loadSprite(gfx, spritePath, GfxType::Cl2);
 
         std::unique_ptr<D1Trn> trn;
-        if (monster.trn != nullptr) {
-            const QString trnPath = resolvePath(folder, QString(monster.trn) + ".trn");
+        if (!monster.trn.isEmpty()) {
+            const QString trnPath = resolvePath(folder, monster.trn);
             if (trnPath.isEmpty()) {
-                warn(QString("%1 not found in %2, %3 is drawn without it.").arg(QString(monster.trn) + ".trn", folder, monster.name));
+                warn(QString("%1 not found in %2, %3 is drawn without it.").arg(monster.trn, folder, name));
             } else {
                 trn = std::make_unique<D1Trn>(pal.get(), true);
                 if (!trn->load(trnPath)) {
@@ -902,11 +909,11 @@ void monstersToTileset(Options &opts)
 
         const QImage frame = gfx.getGroupCount() != 0 ? frameImage(gfx, gfx.getGroupFrameIndices(0).first) : QImage();
         if (frame.isNull()) {
-            warn(QString("The first frame of %1 is empty, the tile of %2 is left empty.").arg(spritePath, monster.name));
+            warn(QString("The first frame of %1 is empty, the tile of %2 is left empty.").arg(spritePath, name));
             missing++;
             continue;
         }
-        drawInCell(painter, QRect((i % columns) * MONSTER_CELL_SIZE, (i / columns) * MONSTER_CELL_SIZE, MONSTER_CELL_SIZE, MONSTER_CELL_SIZE), frame, monster.name);
+        drawInCell(painter, QRect((i % columns) * MONSTER_CELL_SIZE, (i / columns) * MONSTER_CELL_SIZE, MONSTER_CELL_SIZE, MONSTER_CELL_SIZE), frame, name);
     }
     painter.end();
 
@@ -920,12 +927,14 @@ void monstersToTileset(Options &opts)
 void objectsToTileset(Options &opts)
 {
     rejectOptions(opts, { "objects", "columns" }, "writing the object tileset");
-    const QString folder = gameGraphicsFolder(opts, "objects", QString(TiledTilesets::objects()[0].sprite) + ".cel");
+    const QList<GameData::TiledObject> &objects = opts.gameData.tiledObjects;
+    // the first tile with graphics tells whether the input holds the objects
+    auto firstSprite = std::find_if(objects.begin(), objects.end(), [](const GameData::TiledObject &object) { return !object.sprite.isEmpty(); });
+    const QString folder = gameFolder(opts, "objects", firstSprite != objects.end() ? firstSprite->sprite : QString());
 
     std::unique_ptr<D1Pal> pal = loadPalette(opts);
 
     using TiledTilesets::OBJECT_CELL_SIZE;
-    const QList<TiledTilesets::Object> &objects = TiledTilesets::objects();
     const int columns = opts.columns != 0 ? opts.columns : TiledTilesets::OBJECT_COLUMNS;
     const int rows = (objects.count() + columns - 1) / columns;
     QImage sheet(OBJECT_CELL_SIZE * columns, OBJECT_CELL_SIZE * rows, QImage::Format_ARGB32);
@@ -935,11 +944,11 @@ void objectsToTileset(Options &opts)
     QStringList names;
     int drawn = 0;
     for (int i = 0; i < objects.count(); i++) {
-        const TiledTilesets::Object &object = objects[i];
+        const GameData::TiledObject &object = objects[i];
         names.append(object.name);
         const QRect cell = QRect((i % columns) * OBJECT_CELL_SIZE, (i / columns) * OBJECT_CELL_SIZE, OBJECT_CELL_SIZE, OBJECT_CELL_SIZE);
-        if (object.sprite == nullptr) {
-            if (object.name[0] != '\0') {
+        if (object.sprite.isEmpty()) {
+            if (!object.name.isEmpty()) {
                 // a marker for the objects without graphics (the light), so they can be seen and picked in Tiled
                 painter.setClipRect(cell);
                 painter.setPen(Qt::black);
@@ -949,9 +958,9 @@ void objectsToTileset(Options &opts)
             continue;
         }
 
-        const QString spritePath = resolvePath(folder, QString(object.sprite) + ".cel");
+        const QString spritePath = resolvePath(folder, object.sprite);
         if (spritePath.isEmpty()) {
-            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(QString(object.sprite) + ".cel", folder, object.name));
+            warn(QString("%1 not found in %2, the tile of %3 is left empty.").arg(object.sprite, folder, object.name));
             continue;
         }
         D1Gfx gfx;
@@ -1351,13 +1360,15 @@ int run(int argc, char *argv[])
         "deduplicated, and with --tiles the subtiles too. --til keeps the subtile numbering of an existing tileset.\n"
         "--isometric writes the tiles as they look in game instead (like the '2.5D MegaTile' export of the GUI), for use in\n"
         "map editors like Tiled, and --specials draws the special frames of the level over them (arches, tree tops).\n"
-        "Which subtiles get which special frames is known for the tilesets of the game (by their name: town, l1, l2, l5),\n"
+        "Which subtiles get which special frames is known for the tilesets of the game (listed in the game data),\n"
         "for other tilesets --specials-map takes a text file with one '<subtile> <frame>' entry per line (numbered from 1,\n"
         "as in the GUI, # starts a comment). '<subtile> <frame> <dx> <dy>' draws the frame over the subtile at that\n"
         "offset in the dungeon instead, like the arches of the catacombs (+x is down-right, +y is down-left on screen).\n"
         "--monsters and --objects write the monster and object tilesets of the Tiled setup in diasurgical/modding-tools\n"
         "(a sheet and a .tsx), from the graphics of the extracted DIABDAT.MPQ. The tiles are in the order its DUN extension\n"
-        "expects.");
+        "expects.\n"
+        "The tables about the game (the special frames, the monsters and objects of the Tiled tilesets) come from the\n"
+        "game data: the built-in one of retail Diablo or Hellfire, or a JSON file of a mod, see --game-data.");
     const QCommandLineOption helpOption = parser.addHelpOption();
     const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette).", "file");
     const QCommandLineOption groupsOption({ "g", "groups" }, "Split the frames equally into <n> groups (directions).", "n");
@@ -1374,14 +1385,15 @@ int run(int argc, char *argv[])
     const QCommandLineOption subtileHeightOption("subtile-height", "Height of the subtiles in 32px frames (default: from the sheet height).", "n");
     const QCommandLineOption isometricOption("isometric", "Write the tiles of a tileset as they look in game (2.5D), such a sheet can not be converted back.");
     const QCommandLineOption specialsOption("specials", "Special CEL of the tileset (e.g. l1s.cel), its frames are drawn over the tiles like in game.", "file");
-    const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game for the town, l1, l2 and l5 tilesets).", "file");
+    const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game data for the tileset).", "file");
     const QCommandLineOption monstersOption("monsters", "Write the monster tileset for Tiled from the monster graphics of the game.");
     const QCommandLineOption objectsOption("objects", "Write the object tileset for Tiled from the object graphics of the game.");
+    const QCommandLineOption gameDataOption("game-data", QString("Game data with the tables of the game: diablo, hellfire or a JSON file (default: %1).").arg(GameData::DEFAULT), "name|file");
     const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
     const QList<QCommandLineOption> options = {
         paletteOption, groupsOption, framesOption, columnsOption, formatOption, noCelHeaderOption, imageFormatOption,
         frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, isometricOption, specialsOption,
-        specialsMapOption, monstersOption, objectsOption, verboseOption
+        specialsMapOption, monstersOption, objectsOption, gameDataOption, verboseOption
     };
     parser.addOptions(options);
     parser.addPositionalArgument("input", "Image files, folders of images, a sprite or a tileset.", "<input>...");
@@ -1444,6 +1456,10 @@ int run(int argc, char *argv[])
         opts.specialsMapPath = parser.value(specialsMapOption);
         opts.monsters = parser.isSet(monstersOption);
         opts.objects = parser.isSet(objectsOption);
+        QString gameDataError;
+        if (!opts.gameData.load(parser.value(gameDataOption), gameDataError)) {
+            fail(gameDataError);
+        }
 
         if (opts.monsters) {
             monstersToTileset(opts);

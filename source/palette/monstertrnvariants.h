@@ -3,6 +3,8 @@
 #include <QList>
 #include <QString>
 
+#include "gamedata/gamedata.h"
+
 struct MonsterTrnVariant {
     QString name;
     QString baseTrnPath;   // empty = identity
@@ -16,10 +18,16 @@ struct MonsterTrnVariant {
 QString resolvePath(const QString &baseDir, const QString &relativePath);
 
 /**
- * Look up the TRN variants that DevilutionX applies to the given monster graphics file.
- *
- * Reads monstdat.tsv (assetsSuffix -> trnFile) and unique_monstdat.tsv (type -> trn) from dataFolder.
- * TRN paths are resolved relative to the folder that contains the monster graphics tree
- * (the folder the assetsSuffix is relative to), variants whose TRN files are missing are skipped.
+ * Read the monster types and unique monsters from DevilutionX's monstdat.tsv (assetsSuffix -> trnFile) and
+ * unique_monstdat.tsv (type -> trn) in dataFolder, with the paths made relative to the folder of the extracted MPQ like
+ * in the game data. Returns false if dataFolder has no monstdat.tsv.
  */
-QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QString &dataFolder);
+bool readMonsterTsv(const QString &dataFolder, QList<GameData::Monster> &monsters, QList<GameData::UniqueMonster> &uniqueMonsters);
+
+/**
+ * Look up the TRN variants that the game applies to the given monster graphics file.
+ *
+ * TRN paths are resolved relative to the folder the sprite paths of the monsters are relative to (the folder of the
+ * extracted MPQ), variants whose TRN files are missing are skipped.
+ */
+QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QList<GameData::Monster> &monsters, const QList<GameData::UniqueMonster> &uniqueMonsters);

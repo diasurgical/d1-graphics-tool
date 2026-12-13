@@ -17,6 +17,7 @@
 #include "dialogs/importdialog.h"
 #include "dialogs/openasdialog.h"
 #include "dialogs/settingsdialog.h"
+#include "gamedata/gamedata.h"
 #include "palette/d1pal.h"
 #include "palette/d1palhits.h"
 #include "palette/monstertrnvariants.h"
@@ -60,6 +61,7 @@ public:
     void setTrn(const QString &);
     void setTrnUnique(const QString &);
     void selectTrnVariant(int index);
+    void loadGameData();
 
     void openFile(const OpenAsParam &params);
     void openImageFiles(IMAGE_FILE_MODE mode, QStringList filePaths, bool append);
@@ -186,6 +188,7 @@ private:
     PaletteWidget *m_trnUniqueWidget = nullptr;
     QWidget *m_trnVariantWidget = nullptr;
     QList<MonsterTrnVariant> m_trnVariants;
+    GameData gameData;
 
     OpenAsDialog openAsDialog = OpenAsDialog(this);
     SettingsDialog settingsDialog = SettingsDialog(this);

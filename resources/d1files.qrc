@@ -3,5 +3,7 @@
         <file>null.trn</file>
         <file>default.pal</file>
         <file>D1GraphicsTool.qss</file>
+        <file>gamedata/diablo.json</file>
+        <file>gamedata/hellfire.json</file>
     </qresource>
 </RCC>
