@@ -60,6 +60,11 @@ set(PROJECT_SOURCES
         source/undostack/undomacro.h
 )
 
+if(APPLE)
+    set_source_files_properties(resources/icon.icns PROPERTIES MACOSX_PACKAGE_LOCATION Resources)
+    list(APPEND PROJECT_SOURCES resources/icon.icns)
+endif()
+
 if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
     qt_add_executable(D1GraphicsTool
         resources/D1GraphicsTool.rc
@@ -86,6 +91,8 @@ set_target_properties(D1GraphicsTool PROPERTIES
     MACOSX_BUNDLE_GUI_IDENTIFIER d1-graphics-tool.savagesteel.net
     MACOSX_BUNDLE_BUNDLE_VERSION ${PROJECT_VERSION}
     MACOSX_BUNDLE_SHORT_VERSION_STRING ${PROJECT_VERSION_MAJOR}.${PROJECT_VERSION_MINOR}
+    MACOSX_BUNDLE_BUNDLE_NAME "D1GraphicsTool"
+    MACOSX_BUNDLE_ICON_FILE icon.icns
     MACOSX_BUNDLE TRUE
     WIN32_EXECUTABLE TRUE
 )
@@ -173,6 +180,29 @@ elseif(WIN32)
   set(CPACK_WIX_PRODUCT_ICON "${PROJECT_SOURCE_DIR}/resources/icon.ico")
   set(CPACK_WIX_PROGRAM_MENU_FOLDER ".")
   set(CPACK_GENERATOR "WIX")
+elseif(APPLE)
+  # Bundle the Qt frameworks and plugins into the .app when installing
+  get_target_property(qmake_executable Qt${QT_VERSION_MAJOR}::qmake IMPORTED_LOCATION)
+  get_filename_component(qt_bin_dir "${qmake_executable}" DIRECTORY)
+  find_program(MACDEPLOYQT_EXECUTABLE macdeployqt HINTS "${qt_bin_dir}" REQUIRED)
+  install(CODE "
+    set(app \"\$ENV{DESTDIR}\${CMAKE_INSTALL_PREFIX}/D1GraphicsTool.app\")
+    execute_process(
+      COMMAND \"${MACDEPLOYQT_EXECUTABLE}\" \"\${app}\" -always-overwrite
+      COMMAND_ERROR_IS_FATAL ANY
+    )
+    # macdeployqt rewrites the binaries, which breaks their signatures, and
+    # Apple Silicon refuses to run unsigned code, so sign it again (ad hoc)
+    execute_process(
+      COMMAND codesign --force --deep --sign - \"\${app}\"
+      COMMAND_ERROR_IS_FATAL ANY
+    )
+  ")
+
+  # -G DragNDrop
+  set(CPACK_PACKAGE_FILE_NAME "D1GraphicsTool-${PROJECT_VERSION}-macOS")
+  set(CPACK_DMG_VOLUME_NAME "D1GraphicsTool")
+  set(CPACK_GENERATOR "DragNDrop")
 endif()
 
 include(CPack)

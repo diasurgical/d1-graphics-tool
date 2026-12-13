@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Configurable background color for the graphics view
 - Opening a CL2/CLX loads the TRN files from the same folder, and offers a "Variant" selector listing the monsters that use the graphics (read from DevilutionX's `monstdat.tsv`/`unique_monstdat.tsv` in a configurable data folder)
 - AppImage for Linux and MSI installer for Windows
+- macOS builds (DMG, for both Apple Silicon and Intel Macs)
 
 ### Changed
 - Smaller CLX files, as pixel runs can now span multiple lines

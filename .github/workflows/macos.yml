@@ -1,0 +1,42 @@
+name: macOS
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build:
+
+    runs-on: macos-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    # The Qt 6 macOS binaries are universal, so one build covers both
+    # Apple Silicon and Intel Macs. Qt 6.8 needs macOS 12 or newer.
+    - name: Install Qt
+      uses: jurplel/install-qt-action@v4
+      with:
+        version: '6.8.3'
+        cache: 'true'
+
+    - name: Configure
+      run: cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+
+    - name: Make
+      run: cmake --build build -j $(sysctl -n hw.ncpu)
+
+    - name: DMG
+      run: |
+        cd build
+        cpack -G DragNDrop
+
+    - name: Upload DMG
+      if: ${{ !env.ACT }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: D1GraphicsTool-macOS-dmg
+        path: build/*.dmg

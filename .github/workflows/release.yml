@@ -135,9 +135,43 @@ jobs:
             D1GraphicsTool-Windows-${{ matrix.arch }}.zip
             D1GraphicsTool-Windows-${{ matrix.arch }}.msi
 
+  macos:
+    name: Build macOS
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      # The Qt 6 macOS binaries are universal, so one build covers both
+      # Apple Silicon and Intel Macs. Qt 6.8 needs macOS 12 or newer.
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.3'
+          cache: 'true'
+
+      - name: Configure
+        run: cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release "-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=12.0
+
+      - name: Build
+        run: cmake --build build -j $(sysctl -n hw.ncpu)
+
+      - name: Package
+        run: |
+          cd build
+          cpack -G DragNDrop
+          mv ./*.dmg ../D1GraphicsTool-macOS.dmg
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: D1GraphicsTool-macOS
+          path: D1GraphicsTool-macOS.dmg
+
   release:
     name: Attach assets to draft
-    needs: [linux, windows]
+    needs: [linux, windows, macos]
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts
