@@ -25,6 +25,32 @@ Go to the [releases page](https://github.com/diasurgical/d1-graphics-tool/releas
 - Importing from and exporting to (multiple) image files (PNG, PCX, GIF, BMP, JPG, etc...).
 - Command line conversion between sprites/tilesets and images.
 
+## Building
+
+The tool needs CMake, a C++20 compiler and Qt 5.15 or Qt 6 (only the Widgets module).
+
+Install the dependencies:
+
+```sh
+# Debian / Ubuntu
+sudo apt install cmake g++ qt6-base-dev
+# Fedora
+sudo dnf install cmake gcc-c++ qt6-qtbase-devel
+# macOS (Homebrew)
+brew install cmake qt
+```
+
+On Windows, install Qt with the [Qt online installer](https://www.qt.io/download-qt-installer) and use Visual Studio 2019 or newer with CMake.
+
+Then build:
+
+```sh
+cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release
+cmake --build build --config Release -j
+```
+
+The executable is `build/D1GraphicsTool` (`build/D1GraphicsTool.app` on macOS, `build\Release\D1GraphicsTool.exe` on Windows).
+
 ## Command line
 
 `D1GraphicsTool convert [options] <input>... <output>` converts without opening the GUI, run `D1GraphicsTool convert --help` for all options.
