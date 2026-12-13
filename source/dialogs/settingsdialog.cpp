@@ -31,6 +31,8 @@ void SettingsDialog::initialize()
 
     this->ui->graphicsDefaultZoomSpinBox->setValue(Config::value("GraphicsDefaultZoom").toInt(2));
     this->ui->graphicsAutoFitZoomCheckBox->setChecked(Config::value("GraphicsAutoFitZoom").toBool(true));
+
+    this->ui->monsterDataPathLineEdit->setText(Config::value("MonsterDataPath").toString());
 }
 
 void SettingsDialog::on_defaultPaletteColorPushButton_clicked()
@@ -60,6 +62,14 @@ void SettingsDialog::on_graphicsBackgroundColorPushButton_clicked()
         this->ui->graphicsBackgroundColorLineEdit->setText(color.name());
 }
 
+void SettingsDialog::on_monsterDataPathPushButton_clicked()
+{
+    QString dir = QFileDialog::getExistingDirectory(this, "Select monster data folder", this->ui->monsterDataPathLineEdit->text());
+
+    if (!dir.isEmpty())
+        this->ui->monsterDataPathLineEdit->setText(dir);
+}
+
 void SettingsDialog::on_settingsOkButton_clicked()
 {
     // PaletteDefaultColor
@@ -79,6 +89,9 @@ void SettingsDialog::on_settingsOkButton_clicked()
 
     // GraphicsAutoFitZoom
     Config::insert("GraphicsAutoFitZoom", this->ui->graphicsAutoFitZoomCheckBox->isChecked());
+
+    // MonsterDataPath
+    Config::insert("MonsterDataPath", this->ui->monsterDataPathLineEdit->text().trimmed());
 
     Config::storeConfiguration();
 

@@ -65,6 +65,11 @@ void Config::loadConfiguration()
         configurationModified = true;
     }
 
+    if (!theConfig.contains("MonsterDataPath")) {
+        theConfig.insert("MonsterDataPath", "");
+        configurationModified = true;
+    }
+
     if (configurationModified) {
         Config::storeConfiguration();
     }

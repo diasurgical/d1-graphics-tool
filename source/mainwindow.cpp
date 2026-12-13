@@ -25,6 +25,7 @@
 #include "d1formats/d1cel.h"
 #include "d1formats/d1celtileset.h"
 #include "d1formats/d1cl2.h"
+#include "palette/monstertrnvariants.h"
 #include "ui_mainwindow.h"
 #include "widgets/palettewidget.h"
 
@@ -130,6 +131,17 @@ void MainWindow::setTrnUnique(const QString &path)
     this->m_trnUniqueWidget->setTrnPalette(m_palWidget->pal());
     this->m_trnWidget->setTrnPalette(this->m_trnUniqueWidget->trn()->getResultingPalette());
     this->m_trnWidget->refresh();
+}
+
+void MainWindow::selectTrnVariant(int index)
+{
+    if (index < 0 || index >= this->m_trnVariants.size())
+        return;
+
+    const MonsterTrnVariant &variant = this->m_trnVariants[index];
+    // The unique TRN is applied on top of the base TRN, so it has to be in place first
+    this->m_trnUniqueWidget->selectOrLoadPath(variant.uniqueTrnPath);
+    this->m_trnWidget->selectOrLoadPath(variant.baseTrnPath);
 }
 
 void MainWindow::setTrn(const QString &path)
@@ -589,6 +601,33 @@ void MainWindow::openFile(const OpenAsParam &params)
     if (!firstPaletteFound.isEmpty())
         this->m_palWidget->selectPath(firstPaletteFound);
 
+    if (!isTileset && (openFilePath.toLower().endsWith(".cl2") || openFilePath.toLower().endsWith(".clx"))) {
+        // Offer the translations in the same folder as the CL2 file
+        QDirIterator trnIt(celFileInfo.absolutePath(), QStringList() << "*.trn", QDir::Files);
+        while (trnIt.hasNext()) {
+            this->m_trnWidget->loadPalette(trnIt.next());
+        }
+
+        // Offer the monster variants that DevilutionX builds from this file
+        this->m_trnVariants = findMonsterTrnVariants(openFilePath, Config::value("MonsterDataPath").toString());
+        if (!this->m_trnVariants.isEmpty()) {
+            this->m_trnVariants.prepend({ "Original colors", QString(), QString() });
+
+            this->m_trnVariantWidget = new QWidget();
+            auto *layout = new QHBoxLayout(this->m_trnVariantWidget);
+            layout->setContentsMargins(0, 0, 0, 4);
+            layout->addWidget(new QLabel("Variant:"));
+            auto *comboBox = new QComboBox();
+            comboBox->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+            comboBox->setToolTip("Monster variants using this graphics file (sets both translations)");
+            for (const MonsterTrnVariant &variant : this->m_trnVariants)
+                comboBox->addItem(variant.name);
+            layout->addWidget(comboBox);
+            QObject::connect(comboBox, QOverload<int>::of(&QComboBox::activated), this, &MainWindow::selectTrnVariant);
+            static_cast<QBoxLayout *>(this->ui->palFrame->layout())->insertWidget(0, this->m_trnVariantWidget);
+        }
+    }
+
     // Adding the CelView to the main frame
     this->ui->mainFrame->layout()->addWidget(isTileset ? (QWidget *)this->levelCelView : this->celView);
 
@@ -933,7 +972,10 @@ void MainWindow::closeAllElements()
     delete this->m_palWidget;
     delete this->m_trnUniqueWidget;
     delete this->m_trnWidget;
+    delete this->m_trnVariantWidget;
 
+    this->m_trnVariantWidget = nullptr;
+    this->m_trnVariants.clear();
     this->m_palWidget = nullptr;
     this->m_trnUniqueWidget = nullptr;
     this->m_trnWidget = nullptr;

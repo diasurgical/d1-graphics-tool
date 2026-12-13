@@ -732,6 +732,21 @@ bool PaletteWidget::loadPalette(const QString &filepath)
     return true;
 }
 
+bool PaletteWidget::selectOrLoadPath(const QString &path)
+{
+    if (path.isEmpty()) {
+        this->selectPath(getWidgetsDefaultPath());
+        return true;
+    }
+
+    // Reuse an already loaded file so unsaved edits are kept
+    if (!this->m_palettes_map.contains(path) && !this->loadPalette(path))
+        return false;
+
+    this->selectPath(path);
+    return true;
+}
+
 void PaletteWidget::openPalette()
 {
     PaletteFileInfo fileInfo = paletteFileInfo();

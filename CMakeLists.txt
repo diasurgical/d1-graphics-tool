@@ -32,6 +32,7 @@ set(PROJECT_SOURCES
         source/d1formats/d1pcxplugin.cpp
         source/palette/d1pal.cpp
         source/palette/d1palhits.cpp
+        source/palette/monstertrnvariants.cpp
         source/d1formats/d1sol.cpp
         source/d1formats/d1til.cpp
         source/d1formats/d1trn.cpp

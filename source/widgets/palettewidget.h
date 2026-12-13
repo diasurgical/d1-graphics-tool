@@ -180,6 +180,7 @@ public:
     void newOrSaveAsFile(PWIDGET_CALLBACK_TYPE action);
 
     bool loadPalette(const QString &filepath);
+    bool selectOrLoadPath(const QString &path); // empty path selects the default
     void openPalette();
 
     bool isOkToQuit();

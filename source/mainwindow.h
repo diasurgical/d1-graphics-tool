@@ -19,6 +19,7 @@
 #include "dialogs/settingsdialog.h"
 #include "palette/d1pal.h"
 #include "palette/d1palhits.h"
+#include "palette/monstertrnvariants.h"
 #include "undostack/undostack.h"
 #include "views/celview.h"
 #include "views/levelcelview.h"
@@ -58,6 +59,7 @@ public:
     void setPal(const QString &);
     void setTrn(const QString &);
     void setTrnUnique(const QString &);
+    void selectTrnVariant(int index);
 
     void openFile(const OpenAsParam &params);
     void openImageFiles(IMAGE_FILE_MODE mode, QStringList filePaths, bool append);
@@ -182,6 +184,8 @@ private:
     PaletteWidget *m_palWidget = nullptr;
     PaletteWidget *m_trnWidget = nullptr;
     PaletteWidget *m_trnUniqueWidget = nullptr;
+    QWidget *m_trnVariantWidget = nullptr;
+    QList<MonsterTrnVariant> m_trnVariants;
 
     OpenAsDialog openAsDialog = OpenAsDialog(this);
     SettingsDialog settingsDialog = SettingsDialog(this);
