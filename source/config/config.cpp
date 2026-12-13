@@ -52,6 +52,10 @@ void Config::loadConfiguration()
         theConfig.insert("PaletteSelectionBorderColor", "#FF0000");
         configurationModified = true;
     }
+    if (!theConfig.contains("GraphicsBackgroundColor")) {
+        theConfig.insert("GraphicsBackgroundColor", "#A0A0A4");
+        configurationModified = true;
+    }
 
     if (configurationModified) {
         Config::storeConfiguration();

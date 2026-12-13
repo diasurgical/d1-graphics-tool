@@ -526,6 +526,9 @@ void MainWindow::openFile(const OpenAsParam &params)
         QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::modified, this->levelCelView, &LevelCelView::displayFrame);
         QObject::connect(this->m_trnWidget, &PaletteWidget::modified, this->levelCelView, &LevelCelView::displayFrame);
 
+        // Refresh CEL view if the configuration (e.g. background color) changes
+        QObject::connect(&this->settingsDialog, &SettingsDialog::configurationSaved, this->levelCelView, &LevelCelView::displayFrame);
+
         // Select color when level CEL view clicked
         QObject::connect(this->levelCelView, &LevelCelView::colorIndexClicked, this->m_palWidget, &PaletteWidget::selectColor);
         QObject::connect(this->levelCelView, &LevelCelView::colorIndexClicked, this->m_trnUniqueWidget, &PaletteWidget::selectColor);
@@ -551,6 +554,9 @@ void MainWindow::openFile(const OpenAsParam &params)
         QObject::connect(this->m_palWidget, &PaletteWidget::modified, this->celView, &CelView::displayFrame);
         QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::modified, this->celView, &CelView::displayFrame);
         QObject::connect(this->m_trnWidget, &PaletteWidget::modified, this->celView, &CelView::displayFrame);
+
+        // Refresh CEL view if the configuration (e.g. background color) changes
+        QObject::connect(&this->settingsDialog, &SettingsDialog::configurationSaved, this->celView, &CelView::displayFrame);
 
         // Select color when CEL view clicked
         QObject::connect(this->celView, &CelView::colorIndexClicked, this->m_palWidget, &PaletteWidget::selectColor);

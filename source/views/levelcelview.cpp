@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <set>
 
+#include "config/config.h"
 #include "d1formats/d1image.h"
 #include "mainwindow.h"
 #include "ui_levelcelview.h"
@@ -1595,12 +1596,14 @@ void LevelCelView::displayFrame()
         celFrame.width() + subtile.width() + tile.width() + CEL_SCENE_SPACING * 4,
         tile.height() + CEL_SCENE_SPACING * 2);
 
+    QColor backgroundColor = QColor(Config::value("GraphicsBackgroundColor").toString());
+
     int celFrameWidth = this->gfx->getFrameWidth(this->currentFrameIndex);
     int celFrameHeight = this->gfx->getFrameHeight(this->currentFrameIndex);
     if (celFrameWidth > 0 && celFrameHeight > 0) {
-        // Building a gray background of the width/height of the CEL frame
+        // Building a background of the width/height of the CEL frame
         QImage celFrameBackground = QImage(celFrame.width(), celFrame.height(), QImage::Format_ARGB32);
-        celFrameBackground.fill(Qt::gray);
+        celFrameBackground.fill(backgroundColor);
 
         // Add the background behind the CEL frame
         this->celScene->addPixmap(QPixmap::fromImage(celFrameBackground))
@@ -1619,9 +1622,9 @@ void LevelCelView::displayFrame()
     this->ui->frameIndexEdit->setText(
         QString::number(this->gfx->getFrameCount() != 0 ? this->currentFrameIndex + 1 : 0));
 
-    // Building a gray background of the width/height of the MIN subtile
+    // Building a background of the width/height of the MIN subtile
     QImage subtileBackground = QImage(subtile.width(), subtile.height(), QImage::Format_ARGB32);
-    subtileBackground.fill(Qt::gray);
+    subtileBackground.fill(backgroundColor);
 
     // MIN
     minPosX = celFrame.width() + CEL_SCENE_SPACING * 2;
@@ -1640,9 +1643,9 @@ void LevelCelView::displayFrame()
     this->ui->subtileIndexEdit->setText(
         QString::number(this->min->getSubtileCount() != 0 ? this->currentSubtileIndex + 1 : 0));
 
-    // Building a gray background of the width/height of the TIL tile
+    // Building a background of the width/height of the TIL tile
     QImage tileBackground = QImage(tile.width(), tile.height(), QImage::Format_ARGB32);
-    tileBackground.fill(Qt::gray);
+    tileBackground.fill(backgroundColor);
 
     // TIL
     tilPosX = minPosX + subtile.width() + CEL_SCENE_SPACING;

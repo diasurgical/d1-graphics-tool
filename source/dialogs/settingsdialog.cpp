@@ -25,6 +25,9 @@ void SettingsDialog::initialize()
 
     QColor palSelectionBorderColor = QColor(Config::value("PaletteSelectionBorderColor").toString());
     this->ui->paletteSelectionBorderColorLineEdit->setText(palSelectionBorderColor.name());
+
+    QColor graphicsBackgroundColor = QColor(Config::value("GraphicsBackgroundColor").toString());
+    this->ui->graphicsBackgroundColorLineEdit->setText(graphicsBackgroundColor.name());
 }
 
 void SettingsDialog::on_defaultPaletteColorPushButton_clicked()
@@ -45,6 +48,15 @@ void SettingsDialog::on_paletteSelectionBorderColorPushButton_clicked()
         this->ui->paletteSelectionBorderColorLineEdit->setText(color.name());
 }
 
+void SettingsDialog::on_graphicsBackgroundColorPushButton_clicked()
+{
+    QColor color = QColor(ui->graphicsBackgroundColorLineEdit->text());
+    color = QColorDialog::getColor(color);
+
+    if (color.isValid())
+        this->ui->graphicsBackgroundColorLineEdit->setText(color.name());
+}
+
 void SettingsDialog::on_settingsOkButton_clicked()
 {
     // PaletteDefaultColor
@@ -54,6 +66,10 @@ void SettingsDialog::on_settingsOkButton_clicked()
     // PaletteSelectionBorderColor
     QColor palSelectionBorderColor = QColor(ui->paletteSelectionBorderColorLineEdit->text());
     Config::insert("PaletteSelectionBorderColor", palSelectionBorderColor.name());
+
+    // GraphicsBackgroundColor
+    QColor graphicsBackgroundColor = QColor(ui->graphicsBackgroundColorLineEdit->text());
+    Config::insert("GraphicsBackgroundColor", graphicsBackgroundColor.name());
 
     Config::storeConfiguration();
 

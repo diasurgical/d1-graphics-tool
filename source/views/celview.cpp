@@ -13,6 +13,7 @@
 #include <QMimeData>
 #include <utility>
 
+#include "config/config.h"
 #include "ui_celview.h"
 #include "undostack/framecmds.h"
 #include "undostack/undomacro.h"
@@ -367,9 +368,9 @@ void CelView::displayFrame()
     // ui->celFrameWidget->adjustSize();
 
     if (celFrameWidth > 0 && celFrameHeight > 0) {
-        // Building a gray background of the width/height of the CEL frame
+        // Building a background of the width/height of the CEL frame
         QImage celFrameBackground = QImage(celFrame.width(), celFrame.height(), QImage::Format_ARGB32);
-        celFrameBackground.fill(Qt::gray);
+        celFrameBackground.fill(QColor(Config::value("GraphicsBackgroundColor").toString()));
 
         // Add the background behind the CEL frame
         this->celScene->addPixmap(QPixmap::fromImage(celFrameBackground))
