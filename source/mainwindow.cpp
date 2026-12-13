@@ -542,6 +542,10 @@ void MainWindow::openFile(const OpenAsParam &params)
     QObject::connect(this->m_trnWidget, &PaletteWidget::colorsSelected, this->m_trnUniqueWidget, &PaletteWidget::checkTranslationsSelection);
     QObject::connect(this->m_trnWidget, &PaletteWidget::displayAllRootColors, this->m_palWidget, &PaletteWidget::temporarilyDisplayAllColors);
     QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::displayAllRootColors, this->m_trnWidget, &PaletteWidget::temporarilyDisplayAllColors);
+    QObject::connect(this->m_trnWidget, &PaletteWidget::displayRootShadowSelection, this->m_palWidget, &PaletteWidget::startShadowSelection);
+    QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::displayRootShadowSelection, this->m_trnWidget, &PaletteWidget::startShadowSelection);
+    QObject::connect(this->m_trnWidget, &PaletteWidget::clearRootShadowSelection, this->m_palWidget, &PaletteWidget::clearShadowSelection);
+    QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::clearRootShadowSelection, this->m_trnWidget, &PaletteWidget::clearShadowSelection);
     QObject::connect(this->m_trnWidget, &PaletteWidget::displayRootInformation, this->m_palWidget, &PaletteWidget::displayInfo);
     QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::displayRootInformation, this->m_trnWidget, &PaletteWidget::displayInfo);
     QObject::connect(this->m_trnWidget, &PaletteWidget::displayRootBorder, this->m_palWidget, &PaletteWidget::displayBorder);

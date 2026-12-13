@@ -192,6 +192,8 @@ public:
     void displayColors();
     void displaySelection();
     void temporarilyDisplayAllColors();
+    void startShadowSelection(int length);
+    void clearShadowSelection();
     void displayInfo(QString);
     void clearInfo();
     void refreshInformationLabel();
@@ -211,6 +213,8 @@ signals:
     void colorsSelected(QList<quint8>);
 
     void displayAllRootColors();
+    void displayRootShadowSelection(int length);
+    void clearRootShadowSelection();
     void displayRootInformation(QString);
     void clearRootInformation();
     void displayRootBorder();
@@ -222,6 +226,8 @@ signals:
 private:
     [[nodiscard]] PaletteFileInfo paletteFileInfo() const;
     void performSave(const QString &palFilePath, const PaletteFileInfo &fileInfo);
+    void drawSelection(int first, int last, const QPen &pen);
+    [[nodiscard]] int shadowSelectionStart(int colorIndex) const;
     QPushButton *addButton(QStyle::StandardPixmap type, QString tooltip, void (PaletteWidget::*callback)(void));
 
 public slots:
@@ -273,6 +279,7 @@ private:
 
     bool pickingTranslationColor = false;
     bool temporarilyDisplayingAllColors = false;
+    int shadowSelectionLength = 0; // length of the selection being picked for in the widget below, 0 when not picking
 
     D1Pal *m_pal;
     D1Trn *m_trn;

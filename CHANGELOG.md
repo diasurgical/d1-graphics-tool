@@ -6,36 +6,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
-- Export to GIF, including animated GIFs of sprite frames
-- PCX support for importing and exporting images, keeping the palette indices when the colors match the palette
-- Opening and saving PCX files directly, using (and saving back) the palette stored in the file, with the green color key as transparency and the original fonts split into their glyphs
-- Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2/CLX) and images, and from a sheet of tiles to a deduplicated tileset
-- Command line export of a tileset as 2.5D tiles (`--isometric`) with the arches and tree tops of the level drawn in (`--specials`), for map editors like Tiled, using a map file for custom tilesets (`--specials-map`)
-- Command line export of the monsters of the game as a Tiled tileset (`--monsters`), in the order the DUN extension of modding-tools expects
-- Command line export of the objects of the game as a Tiled tileset (`--objects`), in the order the DUN extension of modding-tools expects
-- Default zoom setting (x2 by default), zooming out automatically when the opened graphics don't fit the view
-- Configurable background color for the graphics view
-- Opening a CL2/CLX loads the TRN files from the same folder, and offers a "Variant" selector listing the monsters that use the graphics (read from DevilutionX's `monstdat.tsv`/`unique_monstdat.tsv` in a configurable data folder)
+- Export to GIF, including animated sprites
+- Support for importing and exporting PCX images
+- Support for opening and saving PCX files, including fonts
+- Command line conversion between sprites (CEL/CL2/CLX) and images
+- Command line conversion of tile sheets to tilesets
+- Command line export of tilesets for Tiled, including arches and tree tops
+- Command line export of monsters and objects as Tiled tilesets
+- Default zoom setting
+- Configurable background color
+- Monster variant selector for CL2/CLX, with automatic TRN loading
+- Automatic palette and translation selection for Diablo and Hellfire files
+- Support for custom game data for mods (`--game-data`)
+- Display color index and selection length when hovering palettes and translations
+- Shadow selection matching the translated colors when picking a translation
 - AppImage for Linux and MSI installer for Windows
-- macOS builds (DMG, for both Apple Silicon and Intel Macs)
-- Opening a file of the game selects the palette the game uses for it, and loads the other palettes and translations it can be shown with, for retail Diablo and Hellfire
-- The monster variants are offered without setting up DevilutionX's monster data
-- Game data setting and `--game-data` option, so mods can supply their own palettes, monsters, special frames and Tiled tiles in a JSON file
-- Hovering a palette or translation shows the index of the color under the mouse and the length of the current selection
+- macOS builds
 
 ### Changed
-- Smaller CLX files, as pixel runs can now span multiple lines
+- Smaller CLX files
 
 ### Fixed
-- Saving level CEL files with complex transparent frames could corrupt the file
-- Saving CEL files with frames taller than 160 pixels produced a header that DevilutionX could not read
+- Corrupted level CEL files when saving complex transparent frames
+- Incorrect CEL header for frames taller than 160 pixels
 - Saving CL2 files on big-endian systems
-- Opening truncated CEL/CL2 files could read past the end of the file
-- Base monster TRNs are now displayed the same way as in game (index 255 is treated as 0)
-- Replacing a tile assigned the wrong frames to its sub-tiles
-- Replacing a sub-tile no longer resets its properties
-- Entering a very large sub-tile height could freeze the application (the height is now limited to 1-10)
-- Saving or closing a palette or translation could act on another loaded file with the same name
+- Reading past the end of truncated CEL/CL2 files
+- Base monster TRNs not displayed as in game
+- Wrong frames assigned to sub-tiles when replacing a tile
+- Sub-tile properties reset when replacing a sub-tile
+- Freeze when entering a very large sub-tile height
+- Saving or closing a palette/translation affecting another file with the same name
 
 ## 1.1.0 - 2024-12-14
 ### Fixed

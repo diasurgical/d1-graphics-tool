@@ -460,6 +460,7 @@ void PaletteWidget::checkTranslationsSelection(QList<quint8> indexes)
 
     emit this->clearRootInformation();
     emit this->clearRootBorder();
+    emit this->clearRootShadowSelection();
 }
 
 void PaletteWidget::addPath(const QString &path, const QString &name, D1Pal *pal)
@@ -530,8 +531,20 @@ void PaletteWidget::ShowContextMenu(const QPoint &pos)
     contextMenu.exec(mapToGlobal(pos));
 }
 
+int PaletteWidget::shadowSelectionStart(int colorIndex) const
+{
+    // Keep the whole shadow selection inside the palette
+    return std::clamp(colorIndex, 0, D1PAL_COLORS - this->shadowSelectionLength);
+}
+
 void PaletteWidget::startColorSelection(int colorIndex)
 {
+    if (this->shadowSelectionLength != 0) {
+        // Picking a translation: select a range matching the length of the translated colors
+        this->changeColorSelection(colorIndex);
+        return;
+    }
+
     this->selectedFirstColorIndex = colorIndex;
     this->selectedLastColorIndex = colorIndex;
 
@@ -540,7 +553,12 @@ void PaletteWidget::startColorSelection(int colorIndex)
 
 void PaletteWidget::changeColorSelection(int colorIndex)
 {
-    this->selectedLastColorIndex = colorIndex;
+    if (this->shadowSelectionLength != 0) {
+        this->selectedFirstColorIndex = this->shadowSelectionStart(colorIndex);
+        this->selectedLastColorIndex = this->selectedFirstColorIndex + this->shadowSelectionLength - 1;
+    } else {
+        this->selectedLastColorIndex = colorIndex;
+    }
 
     this->refreshIndexLineEdit();
     this->refreshInformationLabel();
@@ -560,10 +578,12 @@ void PaletteWidget::finishColorSelection()
         this->clearInfo();
         emit this->clearRootInformation();
         emit this->clearRootBorder();
+        emit this->clearRootShadowSelection();
         this->pickingTranslationColor = false;
     }
 
     this->temporarilyDisplayingAllColors = false;
+    this->shadowSelectionLength = 0;
 
     // emit selected colors
     // if ((!this->isTrn && !this->pal.isNull()) || (this->isTrn && !this->m_trn.isNull())) {
@@ -851,19 +871,21 @@ void PaletteWidget::displaySelection()
     pen.setJoinStyle(Qt::MiterJoin);
     pen.setWidth(PALETTE_SELECTION_WIDTH);
 
-    int first = 0;
-    int last = 0;
-    // int length = 0;
-    if (this->selectedFirstColorIndex <= this->selectedLastColorIndex) {
-        first = this->selectedFirstColorIndex;
-        last = this->selectedLastColorIndex;
-    } else {
-        // Swap first and last color if this is a backwards selection
-        first = this->selectedLastColorIndex;
-        last = this->selectedFirstColorIndex;
-    }
-    // length = last - first + 1;
+    // Swap first and last color if this is a backwards selection
+    int first = std::min(this->selectedFirstColorIndex, this->selectedLastColorIndex);
+    int last = std::max(this->selectedFirstColorIndex, this->selectedLastColorIndex);
+    this->drawSelection(first, last, pen);
 
+    // While picking a translation, outline the colors that a click would select
+    if (this->shadowSelectionLength != 0 && this->hoveredColorIndex >= 0) {
+        pen.setStyle(Qt::DashLine);
+        int shadowFirst = this->shadowSelectionStart(this->hoveredColorIndex);
+        this->drawSelection(shadowFirst, shadowFirst + this->shadowSelectionLength - 1, pen);
+    }
+}
+
+void PaletteWidget::drawSelection(int first, int last, const QPen &pen)
+{
     for (int i = first; i <= last; i++) {
         QRectF coordinates = getColorCoordinates(i);
         int a = PALETTE_SELECTION_WIDTH / 2;
@@ -901,6 +923,26 @@ void PaletteWidget::temporarilyDisplayAllColors()
 {
     this->temporarilyDisplayingAllColors = true;
     this->displayColors();
+    this->displaySelection();
+}
+
+void PaletteWidget::startShadowSelection(int length)
+{
+    this->shadowSelectionLength = length;
+    this->displayColors();
+    this->displaySelection();
+    this->refreshInformationLabel();
+}
+
+void PaletteWidget::clearShadowSelection()
+{
+    if (this->shadowSelectionLength == 0)
+        return;
+
+    this->shadowSelectionLength = 0;
+    this->displayColors();
+    this->displaySelection();
+    this->refreshInformationLabel();
 }
 
 void PaletteWidget::displayInfo(QString info)
@@ -922,6 +964,12 @@ void PaletteWidget::hoverColor(int colorIndex)
 
     this->hoveredColorIndex = colorIndex;
     this->refreshInformationLabel();
+
+    // The shadow selection follows the mouse
+    if (this->shadowSelectionLength != 0) {
+        this->displayColors();
+        this->displaySelection();
+    }
 }
 
 void PaletteWidget::refreshInformationLabel()
@@ -937,7 +985,9 @@ void PaletteWidget::refreshInformationLabel()
         return;
     }
 
-    int selectionLength = std::abs(this->selectedLastColorIndex - this->selectedFirstColorIndex) + 1;
+    int selectionLength = this->shadowSelectionLength;
+    if (selectionLength == 0)
+        selectionLength = std::abs(this->selectedLastColorIndex - this->selectedFirstColorIndex) + 1;
     this->ui->informationLabel->setText(QString("Index: %1, Selection length: %2").arg(this->hoveredColorIndex).arg(selectionLength));
 }
 
@@ -1179,6 +1229,7 @@ void PaletteWidget::on_translationPickPushButton_clicked()
     this->pickingTranslationColor = true;
 
     emit this->displayAllRootColors();
+    emit this->displayRootShadowSelection(this->selectedLastColorIndex - this->selectedFirstColorIndex + 1);
     emit this->displayRootInformation("<- Select translation");
     emit this->displayRootBorder();
 }
