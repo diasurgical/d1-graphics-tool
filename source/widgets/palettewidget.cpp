@@ -318,52 +318,38 @@ bool PaletteWidget::isTrnWidget()
     return (m_paletteType == PaletteType::Translation || m_paletteType == PaletteType::UniqTranslation);
 }
 
-void PaletteWidget::initialize(D1Pal *p, CelView *c, D1PalHits *ph, PaletteType palType)
+void PaletteWidget::initialize(D1Pal *p, D1PalHits *ph, PaletteType palType, bool isTileset)
 {
-    this->m_paletteType = palType;
-    this->m_pal = p;
-    this->m_trn = nullptr;
-    this->celView = c;
-    this->levelCelView = nullptr;
-    this->palHits = ph;
-
-    this->initializeUi();
+    this->initialize(p, nullptr, ph, palType, isTileset);
 }
 
-void PaletteWidget::initialize(D1Pal *p, LevelCelView *lc, D1PalHits *ph, PaletteType palType)
-{
-    this->m_paletteType = palType;
-    this->m_pal = p;
-    this->m_trn = nullptr;
-    this->celView = nullptr;
-    this->levelCelView = lc;
-    this->palHits = ph;
-
-    this->initializeUi();
-}
-
-void PaletteWidget::initialize(D1Pal *p, D1Trn *t, CelView *c, D1PalHits *ph, PaletteType palType)
+void PaletteWidget::initialize(D1Pal *p, D1Trn *t, D1PalHits *ph, PaletteType palType, bool isTileset)
 {
     this->m_paletteType = palType;
     this->m_pal = p;
     this->m_trn = t;
-    this->celView = c;
-    this->levelCelView = nullptr;
+    this->isTileset = isTileset;
+    this->currentFrameIndex = 0;
+    this->currentSubtileIndex = 0;
+    this->currentTileIndex = 0;
     this->palHits = ph;
 
     this->initializeUi();
 }
 
-void PaletteWidget::initialize(D1Pal *p, D1Trn *t, LevelCelView *lc, D1PalHits *ph, PaletteType palType)
+void PaletteWidget::setCurrentFrameIndex(int frameIndex)
 {
-    this->m_paletteType = palType;
-    this->m_pal = p;
-    this->m_trn = t;
-    this->celView = nullptr;
-    this->levelCelView = lc;
-    this->palHits = ph;
+    this->currentFrameIndex = frameIndex;
+}
 
-    this->initializeUi();
+void PaletteWidget::setCurrentSubtileIndex(int subtileIndex)
+{
+    this->currentSubtileIndex = subtileIndex;
+}
+
+void PaletteWidget::setCurrentTileIndex(int tileIndex)
+{
+    this->currentTileIndex = tileIndex;
 }
 
 void PaletteWidget::initializeUi()
@@ -410,7 +396,7 @@ void PaletteWidget::initializeDisplayComboBox()
 
     if (m_paletteType == PaletteType::Palette) {
         ui->displayComboBox->addItem("Show all frames hits", QVariant((int)COLORFILTER_TYPE::USED));
-        if (this->levelCelView != nullptr) {
+        if (this->isTileset) {
             ui->displayComboBox->addItem("Show current tile hits", QVariant((int)COLORFILTER_TYPE::TILE));
             ui->displayComboBox->addItem("Show current sub-tile hits", QVariant((int)COLORFILTER_TYPE::SUBTILE));
         }
@@ -797,13 +783,13 @@ bool PaletteWidget::displayColor(int colorIndex)
     case D1PALHITS_MODE::ALL_FRAMES:
         return this->palHits->getIndexHits(colorIndex, 0) != 0;
     case D1PALHITS_MODE::CURRENT_TILE:
-        itemIndex = this->levelCelView->getCurrentTileIndex();
+        itemIndex = this->currentTileIndex;
         break;
     case D1PALHITS_MODE::CURRENT_SUBTILE:
-        itemIndex = this->levelCelView->getCurrentSubtileIndex();
+        itemIndex = this->currentSubtileIndex;
         break;
     case D1PALHITS_MODE::CURRENT_FRAME:
-        itemIndex = this->levelCelView != nullptr ? this->levelCelView->getCurrentFrameIndex() : this->celView->getCurrentFrameIndex();
+        itemIndex = this->currentFrameIndex;
         break;
     }
 

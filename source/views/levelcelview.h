@@ -129,6 +129,9 @@ private:
     bool sortSubtiles_impl();
 
 signals:
+    void currentFrameIndexChanged(int frameIndex);
+    void currentSubtileIndexChanged(int subtileIndex);
+    void currentTileIndexChanged(int tileIndex);
     void frameRefreshed();
     void colorIndexClicked(quint8);
 

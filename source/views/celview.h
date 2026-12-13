@@ -71,6 +71,7 @@ public:
     [[nodiscard]] bool isInImage(unsigned int x, unsigned int y) const;
 
 signals:
+    void currentFrameIndexChanged(int frameIndex);
     void frameRefreshed();
     void colorIndexClicked(quint8);
 

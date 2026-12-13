@@ -398,6 +398,7 @@ void CelView::displayFrame()
         QString::number(this->gfx->getFrameCount() != 0 ? this->currentFrameIndex + 1 : 0));
 
     // Notify PalView that the frame changed (used to refresh palette hits)
+    emit this->currentFrameIndexChanged(this->currentFrameIndex);
     emit this->frameRefreshed();
 }
 

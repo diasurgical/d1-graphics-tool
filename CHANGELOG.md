@@ -10,9 +10,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PCX support for importing and exporting images, keeping the palette indices when the colors match the palette
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2/CLX) and images, and from a sheet of tiles to a deduplicated tileset
 - Default zoom setting (x2 by default), zooming out automatically when the opened graphics don't fit the view
+- Configurable background color for the graphics view
+- Opening a CL2/CLX loads the TRN files from the same folder, and offers a "Variant" selector listing the monsters that use the graphics (read from DevilutionX's `monstdat.tsv`/`unique_monstdat.tsv` in a configurable data folder)
+
+### Changed
+- Smaller CLX files, as pixel runs can now span multiple lines
 
 ### Fixed
 - Saving level CEL files with complex transparent frames could corrupt the file
+- Saving CEL files with frames taller than 160 pixels produced a header that DevilutionX could not read
+- Saving CL2 files on big-endian systems
+- Opening truncated CEL/CL2 files could read past the end of the file
+- Base monster TRNs are now displayed the same way as in game (index 255 is treated as 0)
+- Replacing a tile assigned the wrong frames to its sub-tiles
+- Replacing a sub-tile no longer resets its properties
 
 ## 1.1.0 - 2024-12-14
 ### Fixed

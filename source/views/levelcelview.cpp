@@ -1666,7 +1666,10 @@ void LevelCelView::displayFrame()
         QString::number(this->til->getTileCount() != 0 ? this->currentTileIndex + 1 : 0));
 
     // Notify PalView that the frame changed (used to refresh palette hits)
-    emit frameRefreshed();
+    emit this->currentFrameIndexChanged(this->currentFrameIndex);
+    emit this->currentSubtileIndexChanged(this->currentSubtileIndex);
+    emit this->currentTileIndexChanged(this->currentTileIndex);
+    emit this->frameRefreshed();
 }
 
 void LevelCelView::playGroup()

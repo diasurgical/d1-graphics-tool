@@ -12,8 +12,6 @@
 #include "palette/d1pal.h"
 #include "palette/d1palhits.h"
 #include "undostack/undostack.h"
-#include "views/celview.h"
-#include "views/levelcelview.h"
 
 #define PALETTE_WIDTH 192
 #define PALETTE_COLORS_PER_LINE 16
@@ -142,11 +140,8 @@ public:
     void setTrn(const QString &path);
     bool isTrnWidget();
 
-    void initialize(D1Pal *p, CelView *c, D1PalHits *ph, PaletteType palType);
-    void initialize(D1Pal *p, LevelCelView *lc, D1PalHits *ph, PaletteType palType);
-
-    void initialize(D1Pal *p, D1Trn *t, CelView *c, D1PalHits *ph, PaletteType palType);
-    void initialize(D1Pal *p, D1Trn *t, LevelCelView *lc, D1PalHits *ph, PaletteType palType);
+    void initialize(D1Pal *p, D1PalHits *ph, PaletteType palType, bool isTileset);
+    void initialize(D1Pal *p, D1Trn *t, D1PalHits *ph, PaletteType palType, bool isTileset);
 
     void initializeUi();
     void initializePathComboBox();
@@ -226,6 +221,9 @@ private:
 
 public slots:
     void ShowContextMenu(const QPoint &pos);
+    void setCurrentFrameIndex(int frameIndex);
+    void setCurrentSubtileIndex(int subtileIndex);
+    void setCurrentTileIndex(int tileIndex);
 
 private slots:
     // Due to a bug in Qt these functions can not follow the naming conventions
@@ -253,8 +251,10 @@ private:
     std::shared_ptr<UndoStack> undoStack;
     Ui::PaletteWidget *ui;
 
-    CelView *celView;
-    LevelCelView *levelCelView;
+    bool isTileset = false;
+    int currentFrameIndex = 0;
+    int currentSubtileIndex = 0;
+    int currentTileIndex = 0;
 
     PaletteScene *scene;
 

@@ -547,13 +547,18 @@ void MainWindow::openFile(const OpenAsParam &params)
         QObject::connect(this->levelCelView, &LevelCelView::colorIndexClicked, this->m_trnWidget, &PaletteWidget::selectColor);
 
         // Refresh palette widgets when frame, subtile of tile is changed
+        for (PaletteWidget *widget : { this->m_palWidget, this->m_trnUniqueWidget, this->m_trnWidget }) {
+            QObject::connect(this->levelCelView, &LevelCelView::currentFrameIndexChanged, widget, &PaletteWidget::setCurrentFrameIndex);
+            QObject::connect(this->levelCelView, &LevelCelView::currentSubtileIndexChanged, widget, &PaletteWidget::setCurrentSubtileIndex);
+            QObject::connect(this->levelCelView, &LevelCelView::currentTileIndexChanged, widget, &PaletteWidget::setCurrentTileIndex);
+        }
         QObject::connect(this->levelCelView, &LevelCelView::frameRefreshed, this->m_palWidget, &PaletteWidget::refresh);
 
         // Initialize palette widgets
         this->palHits = new D1PalHits(this->gfx, this->min, this->til);
-        this->m_palWidget->initialize(newPal, this->levelCelView, this->palHits, PaletteType::Palette);
-        this->m_trnUniqueWidget->initialize(newPal, newUniqTrn, this->levelCelView, this->palHits, PaletteType::UniqTranslation);
-        this->m_trnWidget->initialize(newUniqTrn->getResultingPalette(), newTrn, this->levelCelView, this->palHits, PaletteType::Translation);
+        this->m_palWidget->initialize(newPal, this->palHits, PaletteType::Palette, true);
+        this->m_trnUniqueWidget->initialize(newPal, newUniqTrn, this->palHits, PaletteType::UniqTranslation, true);
+        this->m_trnWidget->initialize(newUniqTrn->getResultingPalette(), newTrn, this->palHits, PaletteType::Translation, true);
 
         this->levelCelView->displayFrame();
     }
@@ -576,13 +581,16 @@ void MainWindow::openFile(const OpenAsParam &params)
         QObject::connect(this->celView, &CelView::colorIndexClicked, this->m_trnWidget, &PaletteWidget::selectColor);
 
         // Refresh palette widgets when frame
+        for (PaletteWidget *widget : { this->m_palWidget, this->m_trnUniqueWidget, this->m_trnWidget }) {
+            QObject::connect(this->celView, &CelView::currentFrameIndexChanged, widget, &PaletteWidget::setCurrentFrameIndex);
+        }
         QObject::connect(this->celView, &CelView::frameRefreshed, this->m_palWidget, &PaletteWidget::refresh);
 
         // Initialize palette widgets
         this->palHits = new D1PalHits(this->gfx);
-        this->m_palWidget->initialize(newPal, this->celView, this->palHits, PaletteType::Palette);
-        this->m_trnUniqueWidget->initialize(newPal, newUniqTrn, this->celView, this->palHits, PaletteType::UniqTranslation);
-        this->m_trnWidget->initialize(newUniqTrn->getResultingPalette(), newTrn, this->celView, this->palHits, PaletteType::Translation);
+        this->m_palWidget->initialize(newPal, this->palHits, PaletteType::Palette, false);
+        this->m_trnUniqueWidget->initialize(newPal, newUniqTrn, this->palHits, PaletteType::UniqTranslation, false);
+        this->m_trnWidget->initialize(newUniqTrn->getResultingPalette(), newTrn, this->palHits, PaletteType::Translation, false);
 
         this->celView->displayFrame();
     }
