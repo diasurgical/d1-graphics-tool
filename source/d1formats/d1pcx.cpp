@@ -304,10 +304,13 @@ bool D1Pcx::write(QIODevice *device, const QImage &image, D1Pal *pal)
     writeLE16(out, 1); // color palette
     out.append(PCX_HEADER_SIZE - out.size(), '\0');
 
-    QByteArray line(bytesPerLine, '\0');
     for (int y = 0; y < height; y++) {
-        memcpy(line.data(), indexed.constScanLine(y), width);
-        encodeLine(out, reinterpret_cast<const uchar *>(line.constData()), bytesPerLine);
+        encodeLine(out, indexed.constScanLine(y), width);
+        // Keep the padding byte out of the pixel runs: DevilutionX decodes
+        // exactly width pixels and then skips one raw byte.
+        if (bytesPerLine != width) {
+            out.append('\0');
+        }
     }
 
     out.append(static_cast<char>(PCX_PALETTE_MARKER));
