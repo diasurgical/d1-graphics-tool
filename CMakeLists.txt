@@ -34,6 +34,7 @@ set(PROJECT_SOURCES
         source/palette/d1palhits.cpp
         source/palette/monstertrnvariants.cpp
         source/d1formats/d1sol.cpp
+        source/d1formats/d1specials.cpp
         source/d1formats/d1til.cpp
         source/d1formats/d1trn.cpp
         source/dialogs/exportdialog.cpp

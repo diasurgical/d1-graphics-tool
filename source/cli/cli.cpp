@@ -39,6 +39,7 @@
 #include "d1formats/d1min.h"
 #include "d1formats/d1pcx.h"
 #include "d1formats/d1sol.h"
+#include "d1formats/d1specials.h"
 #include "d1formats/d1til.h"
 #include "palette/d1pal.h"
 #include "widgets/leveltabframewidget.h"
@@ -52,6 +53,8 @@ constexpr const char *COMMAND = "convert";
 constexpr int SUBTILE_WIDTH = 2;
 // tiles per line of a tileset sheet (same as the grouped export of flat tiles in the GUI)
 constexpr int SHEET_TILES_PER_LINE = 4;
+// tiles per line of a sheet of 2.5D tiles (same as the grouped export of 2.5D tiles in the GUI)
+constexpr int ISOMETRIC_SHEET_TILES_PER_LINE = 8;
 // the MIN format stores the frame indices in 12 bits
 constexpr int MAX_TILESET_FRAMES = 0x0FFF;
 constexpr int DEFAULT_FRAME_DELAY = 50;
@@ -114,6 +117,9 @@ struct Options {
     QString solPath;
     QString ampPath;
     int subtileHeight = 0;
+    bool isometric = false;
+    QString specialsPath;
+    QString specialsMapPath;
     // long names of the options given on the command line
     QStringList givenOptions;
 };
@@ -627,7 +633,7 @@ void convertSprite(Options &opts, GfxType inputType)
 
 void tilesetToSheet(Options &opts)
 {
-    rejectOptions(opts, {}, "converting a tileset to an image");
+    rejectOptions(opts, { "columns", "isometric", "specials", "specials-map" }, "converting a tileset to an image");
 
     const QString celPath = opts.inputs[0];
 
@@ -675,25 +681,85 @@ void tilesetToSheet(Options &opts)
     if (tileCount == 0) {
         fail("The tileset has no tiles.");
     }
-    if (min.getSubtileWidth() != SUBTILE_WIDTH) {
+    const bool reversible = !opts.isometric && opts.specialsPath.isEmpty();
+    if (reversible && min.getSubtileWidth() != SUBTILE_WIDTH) {
         warn("The subtiles of the tileset are not 2 frames wide, the sheet can not be converted back to a tileset.");
     }
 
-    // the same layout as the grouped export of flat tiles in the GUI
-    const int tileWidth = min.getSubtileWidth() * MICRO_WIDTH * TILE_WIDTH * TILE_HEIGHT;
-    const int tileHeight = min.getSubtileHeight() * MICRO_HEIGHT;
-    const int rows = (tileCount + SHEET_TILES_PER_LINE - 1) / SHEET_TILES_PER_LINE;
-    QImage sheet(tileWidth * SHEET_TILES_PER_LINE, tileHeight * rows, QImage::Format_ARGB32);
+    // the frames the game draws over the subtiles
+    D1Gfx specialGfx;
+    specialGfx.setPalette(pal.get());
+    D1Specials specials;
+    if (!opts.specialsMapPath.isEmpty() && opts.specialsPath.isEmpty()) {
+        fail("--specials-map requires --specials, the special CEL with the frames to draw.");
+    }
+    if (!opts.specialsPath.isEmpty()) {
+        if (!opts.specialsMapPath.isEmpty()) {
+            QString error;
+            if (!D1Specials::load(opts.specialsMapPath, specials, error)) {
+                fail(error);
+            }
+        } else if (!D1Specials::forTileset(celPath, specials)) {
+            fail("The game only draws special frames on the town, l1, l2 and l5 tilesets, " + QFileInfo(celPath).fileName() + " is none of them. Use --specials-map to tell which subtiles get which frames.");
+        }
+        OpenAsParam specialParams;
+        specialParams.celFilePath = opts.specialsPath;
+        specialParams.celWidth = D1Specials::FRAME_WIDTH;
+        if (!D1Cel::load(specialGfx, opts.specialsPath, specialParams)) {
+            fail("Failed to load " + opts.specialsPath);
+        }
+    }
+    int droppedSpecials = 0;
+    int missingSpecials = 0;
+    auto tileOverlays = [&](int tileIndex) {
+        TileOverlays overlays;
+        if (opts.specialsPath.isEmpty()) {
+            return overlays;
+        }
+        const std::array<int, TILE_SIZE> frames = specials.tileFrames(til.getSubtileIndices(tileIndex), &droppedSpecials);
+        for (int i = 0; i < TILE_SIZE; i++) {
+            if (frames[i] < 0) {
+                continue;
+            }
+            if (frames[i] >= specialGfx.getFrameCount()) {
+                missingSpecials++;
+                continue;
+            }
+            overlays[i] = specialGfx.getFrameImage(frames[i]);
+        }
+        return overlays;
+    };
+
+    // the same layouts as the grouped exports of flat and 2.5D tiles in the GUI
+    const int subtileWidth = min.getSubtileWidth() * MICRO_WIDTH;
+    const int subtileHeight = min.getSubtileHeight() * MICRO_HEIGHT;
+    const int tileWidth = opts.isometric ? subtileWidth * TILE_WIDTH : subtileWidth * TILE_SIZE;
+    const int tileHeight = opts.isometric ? subtileHeight + subtileWidth / 2 : subtileHeight;
+    const int columns = opts.columns != 0 ? opts.columns : (opts.isometric ? ISOMETRIC_SHEET_TILES_PER_LINE : SHEET_TILES_PER_LINE);
+    const int rows = (tileCount + columns - 1) / columns;
+    QImage sheet(tileWidth * columns, tileHeight * rows, QImage::Format_ARGB32);
     sheet.fill(Qt::transparent);
     QPainter painter(&sheet);
     for (int i = 0; i < tileCount; i++) {
-        painter.drawImage((i % SHEET_TILES_PER_LINE) * tileWidth, (i / SHEET_TILES_PER_LINE) * tileHeight, til.getFlatTileImage(i));
+        const TileOverlays overlays = tileOverlays(i);
+        painter.drawImage((i % columns) * tileWidth, (i / columns) * tileHeight, opts.isometric ? til.getTileImage(i, overlays) : til.getFlatTileImage(i, overlays));
     }
     painter.end();
 
+    if (missingSpecials != 0) {
+        warn(QString("%1 has only %2 frame(s), %3 special frame(s) are left out.").arg(opts.specialsPath).arg(specialGfx.getFrameCount()).arg(missingSpecials));
+    }
+    if (droppedSpecials != 0) {
+        info(QString("%1 special frame(s) that fall on neighbouring tiles are left out.").arg(droppedSpecials));
+    }
+
     saveImage(sheet, outputPath, pal.get());
-    info(QString("Wrote %1: %2 tile(s), subtiles are %3 frames high.").arg(outputPath).arg(tileCount).arg(min.getSubtileHeight()));
-    info(QString("Convert it back with --til %1 to keep the subtile numbering, or with --tiles %2 to renumber the subtiles.").arg(QDir::toNativeSeparators(tilPath)).arg(tileCount));
+    info(QString("Wrote %1: %2 tile(s) of %3x%4px, subtiles are %5 frames high.").arg(outputPath).arg(tileCount).arg(tileWidth).arg(tileHeight).arg(min.getSubtileHeight()));
+    if (reversible) {
+        info(QString("Convert it back with --til %1 to keep the subtile numbering, or with --tiles %2 to renumber the subtiles.").arg(QDir::toNativeSeparators(tilPath)).arg(tileCount));
+    } else if (!opts.isometric) {
+        info("The special frames are part of the subtiles in the sheet, converting it back would add them to the tileset.");
+    }
 }
 
 QByteArray subtileKey(const QList<quint16> &frameIndices)
@@ -1063,17 +1129,23 @@ int run(int argc, char *argv[])
         "  Sprite to images:  convert <in.cel|.cl2|.clx> <folder | sheet.png | animation.gif>\n"
         "  Sprite to sprite:  convert [-g N] <in.cl2> <out.clx>\n"
         "  Sheet to tileset:  convert (-t N | --til in.til) <sheet.png> <out.cel>\n"
-        "  Tileset to sheet:  convert <level.cel> <sheet.png>  (with .min/.til/.sol next to it)\n"
+        "  Tileset to sheet:  convert [--isometric] [--specials s.cel] <level.cel> <sheet.png>  (with .min/.til/.sol next to it)\n"
         "\n"
         "Folders are read in natural order (frame2 before frame10), every image of an animated file is a frame.\n"
         "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
         "Tileset sheets hold flat tiles (four subtiles side by side) like the 'Tiles' export of the GUI. Frames are\n"
-        "deduplicated, and with --tiles the subtiles too. --til keeps the subtile numbering of an existing tileset.");
+        "deduplicated, and with --tiles the subtiles too. --til keeps the subtile numbering of an existing tileset.\n"
+        "--isometric writes the tiles as they look in game instead (like the '2.5D MegaTile' export of the GUI), for use in\n"
+        "map editors like Tiled, and --specials draws the special frames of the level over them (arches, tree tops).\n"
+        "Which subtiles get which special frames is known for the tilesets of the game (by their name: town, l1, l2, l5),\n"
+        "for other tilesets --specials-map takes a text file with one '<subtile> <frame>' entry per line (numbered from 1,\n"
+        "as in the GUI, # starts a comment). '<subtile> <frame> <dx> <dy>' draws the frame over the subtile at that\n"
+        "offset in the dungeon instead, like the arches of the catacombs (+x is down-right, +y is down-left on screen).");
     const QCommandLineOption helpOption = parser.addHelpOption();
     const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette).", "file");
     const QCommandLineOption groupsOption({ "g", "groups" }, "Split the frames equally into <n> groups (directions).", "n");
     const QCommandLineOption framesOption({ "f", "frames" }, "Number of frames in the input sheet.", "n");
-    const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group).", "n");
+    const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric).", "n");
     const QCommandLineOption formatOption("format", "Sprite format to write: cel, cl2 or clx (default: from the output extension).", "type");
     const QCommandLineOption noCelHeaderOption("no-cel-header", "Write CEL frames without frame headers.");
     const QCommandLineOption imageFormatOption("image-format", "Image format when writing frames to a folder (default: png).", "ext");
@@ -1083,10 +1155,14 @@ int run(int argc, char *argv[])
     const QCommandLineOption solOption("sol", "SOL file with the subtile properties (default: the one next to --til).", "file");
     const QCommandLineOption ampOption("amp", "AMP file with the tile properties (default: the one next to --til).", "file");
     const QCommandLineOption subtileHeightOption("subtile-height", "Height of the subtiles in 32px frames (default: from the sheet height).", "n");
+    const QCommandLineOption isometricOption("isometric", "Write the tiles of a tileset as they look in game (2.5D), such a sheet can not be converted back.");
+    const QCommandLineOption specialsOption("specials", "Special CEL of the tileset (e.g. l1s.cel), its frames are drawn over the tiles like in game.", "file");
+    const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game for the town, l1, l2 and l5 tilesets).", "file");
     const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
     const QList<QCommandLineOption> options = {
         paletteOption, groupsOption, framesOption, columnsOption, formatOption, noCelHeaderOption, imageFormatOption,
-        frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, verboseOption
+        frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, isometricOption, specialsOption,
+        specialsMapOption, verboseOption
     };
     parser.addOptions(options);
     parser.addPositionalArgument("input", "Image files, folders of images, a sprite or a tileset.", "<input>...");
@@ -1144,6 +1220,9 @@ int run(int argc, char *argv[])
         opts.solPath = parser.value(solOption);
         opts.ampPath = parser.value(ampOption);
         opts.subtileHeight = intOption(parser, subtileHeightOption, 1, 0xFF);
+        opts.isometric = parser.isSet(isometricOption);
+        opts.specialsPath = parser.value(specialsOption);
+        opts.specialsMapPath = parser.value(specialsMapOption);
 
         if (opts.tiles != 0 || !opts.tilPath.isEmpty()) {
             sheetToTileset(opts);

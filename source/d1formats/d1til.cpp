@@ -7,8 +7,6 @@
 #include <QMessageBox>
 #include <QPainter>
 
-#define TILE_SIZE (TILE_WIDTH * TILE_HEIGHT)
-
 bool D1Til::load(QString filePath, D1Min *m)
 {
     // prepare file data source
@@ -92,7 +90,19 @@ bool D1Til::save(const QString &gfxPath)
     return true;
 }
 
-QImage D1Til::getTileImage(int tileIndex)
+namespace {
+
+void drawSubtile(QPainter &painter, int x, int y, const QImage &subtile, const QImage &overlay)
+{
+    painter.drawImage(x, y, subtile);
+    if (!overlay.isNull()) {
+        painter.drawImage(x, y + subtile.height() - overlay.height(), overlay);
+    }
+}
+
+} // namespace
+
+QImage D1Til::getTileImage(int tileIndex, const TileOverlays &overlays)
 {
     if (tileIndex < 0 || tileIndex >= this->subtileIndices.size())
         return QImage();
@@ -108,27 +118,17 @@ QImage D1Til::getTileImage(int tileIndex)
     //      0
     //    2   1
     //      3
-    tilePainter.drawImage(subtileWidth / 2, 0,
-        this->min->getSubtileImage(
-            this->subtileIndices.at(tileIndex).at(0)));
-
-    tilePainter.drawImage(subtileWidth, subtileShiftY,
-        this->min->getSubtileImage(
-            this->subtileIndices.at(tileIndex).at(1)));
-
-    tilePainter.drawImage(0, subtileShiftY,
-        this->min->getSubtileImage(
-            this->subtileIndices.at(tileIndex).at(2)));
-
-    tilePainter.drawImage(subtileWidth / 2, 2 * subtileShiftY,
-        this->min->getSubtileImage(
-            this->subtileIndices.at(tileIndex).at(3)));
+    const QList<quint16> &indices = this->subtileIndices.at(tileIndex);
+    drawSubtile(tilePainter, subtileWidth / 2, 0, this->min->getSubtileImage(indices.at(0)), overlays[0]);
+    drawSubtile(tilePainter, subtileWidth, subtileShiftY, this->min->getSubtileImage(indices.at(1)), overlays[1]);
+    drawSubtile(tilePainter, 0, subtileShiftY, this->min->getSubtileImage(indices.at(2)), overlays[2]);
+    drawSubtile(tilePainter, subtileWidth / 2, 2 * subtileShiftY, this->min->getSubtileImage(indices.at(3)), overlays[3]);
 
     tilePainter.end();
     return tile;
 }
 
-QImage D1Til::getFlatTileImage(int tileIndex)
+QImage D1Til::getFlatTileImage(int tileIndex, const TileOverlays &overlays)
 {
     if (tileIndex < 0 || tileIndex >= this->subtileIndices.size())
         return QImage();
@@ -140,9 +140,8 @@ QImage D1Til::getFlatTileImage(int tileIndex)
     QPainter tilePainter(&tile);
 
     for (int i = 0; i < TILE_SIZE; i++) {
-        tilePainter.drawImage(subtileWidth * i, 0,
-            this->min->getSubtileImage(
-                this->subtileIndices.at(tileIndex).at(i)));
+        drawSubtile(tilePainter, subtileWidth * i, 0,
+            this->min->getSubtileImage(this->subtileIndices.at(tileIndex).at(i)), overlays[i]);
     }
 
     tilePainter.end();

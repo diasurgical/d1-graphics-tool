@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PCX support for importing and exporting images, keeping the palette indices when the colors match the palette
 - Opening and saving PCX files directly, using (and saving back) the palette stored in the file, with the green color key as transparency and the original fonts split into their glyphs
 - Command line conversions (`D1GraphicsTool convert`) between sprites (CEL/CL2/CLX) and images, and from a sheet of tiles to a deduplicated tileset
+- Command line export of a tileset as 2.5D tiles (`--isometric`) with the arches and tree tops of the level drawn in (`--specials`), for map editors like Tiled, using a map file for custom tilesets (`--specials-map`)
 - Default zoom setting (x2 by default), zooming out automatically when the opened graphics don't fit the view
 - Configurable background color for the graphics view
 - Opening a CL2/CLX loads the TRN files from the same folder, and offers a "Variant" selector listing the monsters that use the graphics (read from DevilutionX's `monstdat.tsv`/`unique_monstdat.tsv` in a configurable data folder)
