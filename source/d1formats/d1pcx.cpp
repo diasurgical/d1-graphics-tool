@@ -3,10 +3,14 @@
 #include <algorithm>
 #include <cstring>
 
+#include <QDir>
 #include <QFile>
+#include <QFileInfo>
+#include <QRegularExpression>
 #include <QVector>
 #include <QtEndian>
 
+#include "d1gfx.h"
 #include "d1image.h"
 
 namespace {
@@ -332,4 +336,167 @@ bool D1Pcx::save(const QString &filePath, const QImage &image, D1Pal *pal)
         return false;
     }
     return write(&file, image, pal);
+}
+
+static QRegularExpressionMatch matchFontName(const QString &filePath)
+{
+    static const QRegularExpression fontName("^font(\\d+)[a-z]?$", QRegularExpression::CaseInsensitiveOption);
+    return fontName.match(QFileInfo(filePath).completeBaseName());
+}
+
+// Diablo's UI art is drawn with a pure green palette entry as the transparent color: index 32 in the fonts and 250 in
+// the other images. Their palettes fill many unused entries with the same green, so only that one index is transparent.
+// Returns -1 if the palette has no pure green.
+static int colorKeyIndex(const QString &filePath, const QVector<QRgb> &colorTable)
+{
+    const QRgb colorKey = qRgb(0, 255, 0);
+    const int preferred = matchFontName(filePath).hasMatch() ? 32 : 250;
+    if (preferred < colorTable.size() && (colorTable[preferred] | 0xFF000000) == colorKey) {
+        return preferred;
+    }
+    for (int i = 0; i < colorTable.size(); i++) {
+        if ((colorTable[i] | 0xFF000000) == colorKey) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+// The glyph height of a font (fontNN?.pcx), read from the fontNN.bin next to it: the space width, the glyph height and
+// the width of each glyph. The glyphs are stacked vertically in the PCX. Returns 0 if the file is not a font.
+static int fontGlyphHeight(const QString &filePath, int imageHeight)
+{
+    const QRegularExpressionMatch match = matchFontName(filePath);
+    if (!match.hasMatch()) {
+        return 0;
+    }
+
+    const QDir dir = QFileInfo(filePath).dir();
+    QFile binFile(dir.filePath("font" + match.captured(1) + ".bin"));
+    if (!binFile.exists()) {
+        binFile.setFileName(dir.filePath("FONT" + match.captured(1) + ".BIN"));
+    }
+    if (!binFile.open(QIODevice::ReadOnly)) {
+        return 0;
+    }
+
+    const QByteArray header = binFile.read(2);
+    if (header.size() != 2) {
+        return 0;
+    }
+    const int glyphHeight = static_cast<quint8>(header[1]);
+    if (glyphHeight == 0 || imageHeight % glyphHeight != 0) {
+        return 0;
+    }
+    return glyphHeight;
+}
+
+bool D1Pcx::load(D1Gfx &gfx, const QString &filePath)
+{
+    QFile file(filePath);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return false;
+    }
+
+    QImage image;
+    if (!read(&file, image) || image.width() == 0 || image.height() == 0) {
+        return false;
+    }
+
+    int frameHeight = fontGlyphHeight(filePath, image.height());
+    if (frameHeight == 0) {
+        frameHeight = image.height();
+    }
+
+    QList<D1GfxFrame> frames;
+    if (image.format() == QImage::Format_Indexed8) {
+        const int transparentIndex = colorKeyIndex(filePath, image.colorTable());
+
+        for (int top = 0; top < image.height(); top += frameHeight) {
+            D1GfxFrame frame;
+            frame.width = image.width();
+            frame.height = frameHeight;
+            for (int y = top; y < top + frameHeight; y++) {
+                const uchar *line = image.constScanLine(y);
+                QList<D1GfxPixel> pixelLine;
+                for (int x = 0; x < frame.width; x++) {
+                    pixelLine.append(line[x] == transparentIndex ? D1GfxPixel::transparentPixel() : D1GfxPixel::colorPixel(line[x]));
+                }
+                frame.pixels.append(pixelLine);
+            }
+            frames.append(frame);
+        }
+    } else {
+        for (int top = 0; top < image.height(); top += frameHeight) {
+            D1GfxFrame frame;
+            if (!D1ImageFrame::load(frame, image.copy(0, top, image.width(), frameHeight), gfx.palette)) {
+                return false;
+            }
+            frames.append(frame);
+        }
+    }
+
+    gfx.frames = frames;
+    gfx.groupFrameIndices.clear();
+    gfx.groupFrameIndices.append(qMakePair(0, frames.count() - 1));
+    gfx.isTileset_ = false;
+    gfx.gfxFilePath = filePath;
+    gfx.modified = false;
+    return true;
+}
+
+bool D1Pcx::canSave(D1Gfx &gfx)
+{
+    if (gfx.frames.isEmpty() || gfx.palette == nullptr) {
+        return false;
+    }
+    for (const D1GfxFrame &frame : gfx.frames) {
+        if (frame.width != gfx.frames[0].width) {
+            return false;
+        }
+    }
+    return true;
+}
+
+bool D1Pcx::save(D1Gfx &gfx, const QString &filePath)
+{
+    if (!canSave(gfx)) {
+        return false;
+    }
+
+    int height = 0;
+    for (const D1GfxFrame &frame : gfx.frames) {
+        height += frame.height;
+    }
+    QImage image(gfx.frames[0].width, height, QImage::Format_Indexed8);
+    if (image.isNull()) {
+        return false;
+    }
+
+    QVector<QRgb> colorTable;
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        colorTable.append(gfx.palette->getColor(i).rgb());
+    }
+    image.setColorTable(colorTable);
+    const quint8 transparentIndex = std::max(colorKeyIndex(filePath, colorTable), 0);
+
+    int top = 0;
+    for (const D1GfxFrame &frame : gfx.frames) {
+        for (int y = 0; y < frame.height; y++) {
+            uchar *line = image.scanLine(top + y);
+            for (int x = 0; x < frame.width; x++) {
+                const D1GfxPixel pixel = frame.pixels[y][x];
+                line[x] = pixel.isTransparent() ? transparentIndex : pixel.getPaletteIndex();
+            }
+        }
+        top += frame.height;
+    }
+
+    if (!save(filePath, image)) {
+        return false;
+    }
+
+    gfx.gfxFilePath = filePath;
+    gfx.modified = false;
+    return true;
 }
