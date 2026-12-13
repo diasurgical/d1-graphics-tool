@@ -14,7 +14,8 @@ You may want to jump to:
 
 ## Getting started
 
-1. [Install the tool](getting-started/installation.md) and open the game's MPQ archives with File > Open MPQ.
+1. [Install the tool](getting-started/installation.md), get to know [the main window](getting-started/main-window.md)
+   and [open the game's MPQ archives](getting-started/opening-mpq.md).
 2. [Set it up for your mod](getting-started/mod-setup.md), including the Tiled kit if you want to edit levels.
 3. Pick a guide from the menu, or look up how the [file formats](reference/file-formats.md) fit together.
 

@@ -9,6 +9,9 @@ nav = [
   { "Home" = "index.md" },
   { "Getting Started" = [
     { "Installation" = "getting-started/installation.md" },
+    { "The Main Window" = "getting-started/main-window.md" },
+    { "Opening an MPQ" = "getting-started/opening-mpq.md" },
+    { "Opening Files" = "getting-started/opening-files.md" },
     { "Setting Up for Modding" = "getting-started/mod-setup.md" },
   ]},
   { "Guides" = [

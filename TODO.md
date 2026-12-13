@@ -7,6 +7,20 @@ its tilesets, so the two should live and be released together. This repository k
 
 - Afterwards: move the open modding-tools issues over, archive modding-tools and point its README to the docs.
 
+### Bugs and rough edges
+
+- Palette cycling during playback does nothing: `MainWindow::nextPaletteCycle` has its body commented out, so the
+  Caves/Hell/Crypt/Nest options of the sprite view have no effect and Play does nothing in the tileset view. The
+  tileset view also lists "Nest (L5)" and "Crypt (L6)" where the sprite view has them the right way round (the crypt
+  is L5). Update the Main Window guide once it works.
+- Files opened from `hellfire.mpq` don't find the palettes in `DIABDAT.MPQ` (e.g. the Hellfire town shows with the
+  built-in palette), because each MPQ is extracted on its own. Use the `DIABDAT.MPQ` next to it, as Export Tiled
+  Tilesets does, then drop the workaround from the Opening an MPQ guide.
+- The warrior's bow attacks (`plrgfx/warrior/w?b/w?bat.cl2`) have a clipping header for 128-wide frames while the
+  frames are 96 wide, so Open, the export and the command line decode them garbled. Known widths in the game data
+  would fix them, then update the Opening Files guide.
+- The palette hits of a tileset say "tile" and "sub-tile" while the view says "MegaTiles" and "Tiles".
+
 ### Documentation
 
 The docs should grow a set of task guides, written one at a time, each with screenshots. Add each to the nav under its
@@ -14,11 +28,6 @@ group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Pa
 
 #### Getting started
 
-- Tour of the main window: frame/group/tile navigation, zoom, animation playback, the palette widget, palette hits,
-  undo history, settings.
-- Opening an MPQ: browsing, opening files from it, read-only so Save As to a folder, Hellfire next to DIABDAT.
-- Opening files: what Open picks automatically and when to use Open As (tileset with MIN/TIL/SOL/AMP, clipped,
-  frame widths for headerless files).
 - Exporting: frames, sheets, GIF, flat vs 2.5D megatiles, special frames; Tools > Export All Graphics.
 - Expand `getting-started/mod-setup.md`: making the game data JSON for a mod step by step (palettes, monsters,
   specials, Tiled tiles), exporting the Tiled tilesets of the modded game, where the files go so DevilutionX loads
