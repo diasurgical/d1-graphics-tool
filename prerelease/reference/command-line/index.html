@@ -350,6 +350,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/level-editing-with-tiled/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Editing Levels with Tiled
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/restoring-original-fonts/" class="md-nav__link">
         
   
@@ -773,16 +800,18 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>town.pal<span class="w"> </span>tiles.png<span class="w"> </span>new/town.cel<span class="w"> </span>--til<span class="w"> </span>town.til
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># sheet of flat tiles to a new tileset with deduplicated frames and subtiles</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>town.pal<span class="w"> </span>tiles.png<span class="w"> </span>new/town.cel<span class="w"> </span>--tiles<span class="w"> </span><span class="m">128</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># tileset to a sheet of 2.5D tiles with the arches drawn in, e.g. for the Tiled tilesets of modding-tools</span>
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># tileset to a sheet of 2.5D tiles with the arches drawn in, e.g. for a tileset in Tiled</span>
 <a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>l1.cel<span class="w"> </span>l1_til.png<span class="w"> </span>--isometric<span class="w"> </span>--specials<span class="w"> </span>l1s.cel<span class="w"> </span>--columns<span class="w"> </span><span class="m">16</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># the monster tileset of modding-tools' Tiled setup (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--monsters<span class="w"> </span>diabdat/<span class="w"> </span>monsters.png
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># the object tileset of modding-tools' Tiled setup (objects.png and objects.tsx), from the extracted DIABDAT.MPQ</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--objects<span class="w"> </span>diabdat/<span class="w"> </span>objects.png
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># every graphic of the extracted DIABDAT.MPQ as images, each with the palette the game uses for it</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>diabdat/<span class="w"> </span>images/
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># the same straight from the MPQ (also works for --monsters and --objects)</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>images/
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># every tileset of the Tiled kit, written into its tilesets folder (see Editing Levels with Tiled)</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--tiled<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>hellfire.mpq<span class="w"> </span>tiled/
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># only the monster tileset of the Tiled kit (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--monsters<span class="w"> </span>diabdat/<span class="w"> </span>monsters.png
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># only the object tileset of the Tiled kit (objects.png and objects.tsx), from the extracted DIABDAT.MPQ</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--objects<span class="w"> </span>diabdat/<span class="w"> </span>objects.png
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># every graphic of the extracted DIABDAT.MPQ as images, each with the palette the game uses for it</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>diabdat/<span class="w"> </span>images/
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># the same straight from the MPQ (also works for --monsters and --objects)</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>images/
 </code></pre></div>
 <h2 id="special-frames">Special frames<a class="headerlink" href="#special-frames" title="Permanent link">&para;</a></h2>
 <p>The game draws some frames of a separate CEL (<code>l1s.cel</code>, <code>l2s.cel</code>, <code>l5s.cel</code>, <code>towndata/towns.cel</code>) over some subtiles: the arches of the doorways in the dungeons and the tree tops in town. <code>--specials</code> draws them into the exported tiles. Which subtiles get which frame is listed in the <a href="../game-data/">game data</a> for the tilesets of the game, picked by the name of the tileset (<code>town</code>, <code>l1</code>, <code>l2</code> or <code>l5</code>). For other tilesets, pass a map with <code>--specials-map</code>:</p>
