@@ -18,7 +18,6 @@
 - PowerShell release script which takes a Qt build folder as parameter
 - Application icon
 - PCX support
-- GIF support
 
 ### Change
 - Include CEL/CL2 to TRN mapping in the program, especially for monsters.

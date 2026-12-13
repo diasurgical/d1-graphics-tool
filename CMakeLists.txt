@@ -24,6 +24,7 @@ set(PROJECT_SOURCES
         source/d1formats/d1celtilesetframe.cpp
         source/d1formats/d1cl2.cpp
         source/d1formats/d1gfx.cpp
+        source/d1formats/d1gif.cpp
         source/d1formats/d1image.cpp
         source/d1formats/d1min.cpp
         source/palette/d1pal.cpp

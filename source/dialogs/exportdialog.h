@@ -19,6 +19,9 @@ class ExportDialog;
 // frames per line if the output of a tileset-frames is groupped, an odd number to ensure it is not recognized as a flat tile or as subtiles
 #define EXPORT_LVLFRAMES_PER_LINE 31
 
+// index of the "Animated" entry of the placement combobox (only available for frames exported as GIF)
+#define EXPORT_PLACEMENT_ANIMATED 3
+
 class ExportDialog : public QDialog {
     Q_OBJECT
 
@@ -32,9 +35,16 @@ private slots:
     void on_outputFolderBrowseButton_clicked();
     void on_exportButton_clicked();
     void on_exportCancelButton_clicked();
+    void on_formatComboBox_currentIndexChanged(int index);
+    void on_contentTypeComboBox_currentIndexChanged(int index);
+    void on_contentPlacementComboBox_currentIndexChanged(int index);
 
 private:
     QString getFileFormatExtension();
+    bool isGifFormat();
+    void updateAnimationOptions();
+    bool saveImage(const QImage &image, const QString &filePath);
+    bool exportFramesAnimation(int frameFrom, int frameTo, const QString &filePath, QProgressDialog &progress, int progressFrom, int progressAmount);
 
     bool exportLevelTiles25D(QProgressDialog &progress);
     bool exportLevelTiles(QProgressDialog &progress);

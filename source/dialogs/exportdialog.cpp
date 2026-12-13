@@ -4,8 +4,11 @@
 #include <QImageWriter>
 #include <QMessageBox>
 #include <QPainter>
+#include <QStandardItemModel>
 #include <algorithm>
+#include <stdexcept>
 
+#include "d1formats/d1gif.h"
 #include "ui_exportdialog.h"
 
 ExportDialog::ExportDialog(QWidget *parent)
@@ -35,6 +38,11 @@ void ExportDialog::initialize(D1Gfx *g, D1Min *m, D1Til *t, D1Sol *s, D1Amp *a)
         QString fmt = format;
         formatTxts.append(fmt.toUpper());
     }
+    // GIF is written by D1Gif (Qt can only read it)
+    if (!formatTxts.contains("GIF")) {
+        formatTxts.append("GIF");
+        formatTxts.sort();
+    }
     // - remember the last selected format
     QComboBox *fmtBox = this->ui->formatComboBox;
     QString lastFmt = fmtBox->currentText();
@@ -51,11 +59,92 @@ void ExportDialog::initialize(D1Gfx *g, D1Min *m, D1Til *t, D1Sol *s, D1Amp *a)
     if (!isTileset) {
         this->ui->contentTypeComboBox->setCurrentIndex(0);
     }
+
+    this->updateAnimationOptions();
 }
 
 QString ExportDialog::getFileFormatExtension()
 {
     return "." + this->ui->formatComboBox->currentText().toLower();
+}
+
+bool ExportDialog::isGifFormat()
+{
+    return this->ui->formatComboBox->currentText() == "GIF";
+}
+
+void ExportDialog::updateAnimationOptions()
+{
+    // animations are only possible for frames exported as GIF
+    bool canAnimate = this->isGifFormat() && this->ui->contentTypeComboBox->currentIndex() == 0;
+
+    QComboBox *placementBox = this->ui->contentPlacementComboBox;
+    auto *model = qobject_cast<QStandardItemModel *>(placementBox->model());
+    model->item(EXPORT_PLACEMENT_ANIMATED)->setEnabled(canAnimate);
+    if (!canAnimate && placementBox->currentIndex() == EXPORT_PLACEMENT_ANIMATED) {
+        placementBox->setCurrentIndex(0);
+    }
+
+    this->ui->frameDelaySpinBox->setEnabled(placementBox->currentIndex() == EXPORT_PLACEMENT_ANIMATED);
+}
+
+void ExportDialog::on_formatComboBox_currentIndexChanged(int)
+{
+    this->updateAnimationOptions();
+}
+
+void ExportDialog::on_contentTypeComboBox_currentIndexChanged(int)
+{
+    this->updateAnimationOptions();
+}
+
+void ExportDialog::on_contentPlacementComboBox_currentIndexChanged(int)
+{
+    this->updateAnimationOptions();
+}
+
+bool ExportDialog::saveImage(const QImage &image, const QString &filePath)
+{
+    if (this->isGifFormat()) {
+        return D1Gif::save(filePath, { image });
+    }
+    return image.save(filePath);
+}
+
+bool ExportDialog::exportFramesAnimation(int frameFrom, int frameTo, const QString &filePath, QProgressDialog &progress, int progressFrom, int progressAmount)
+{
+    int width = 0;
+    int height = 0;
+    for (int i = frameFrom; i <= frameTo; i++) {
+        width = std::max(this->gfx->getFrameWidth(i), width);
+        height = std::max(this->gfx->getFrameHeight(i), height);
+    }
+
+    QList<QImage> images;
+    for (int i = frameFrom; i <= frameTo; i++) {
+        if (progress.wasCanceled()) {
+            return false;
+        }
+        progress.setValue(100 * (i - progressFrom) / progressAmount);
+
+        const QImage frameImage = this->gfx->getFrameImage(i);
+        if (frameImage.width() == width && frameImage.height() == height) {
+            images.append(frameImage);
+            continue;
+        }
+        // frames of different sizes are aligned to the bottom-left corner, like the game draws them
+        QImage image(width, height, QImage::Format_ARGB32);
+        image.fill(Qt::transparent);
+        QPainter painter(&image);
+        painter.drawImage(0, height - frameImage.height(), frameImage);
+        painter.end();
+        images.append(image);
+    }
+
+    if (!D1Gif::save(filePath, images, this->ui->frameDelaySpinBox->value())) {
+        throw std::runtime_error("Failed to write " + filePath.toStdString());
+    }
+    return true;
 }
 
 void ExportDialog::on_outputFolderBrowseButton_clicked()
@@ -96,7 +185,7 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
     if (amount == 1 && tileFrom == 0) {
         // one file for the only tile (not indexed)
         QString outputFilePath = outputFilePathBase + this->getFileFormatExtension();
-        this->til->getTileImage(0).save(outputFilePath);
+        this->saveImage(this->til->getTileImage(0), outputFilePath);
         return true;
     }
 
@@ -113,7 +202,7 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
             QString outputFilePath = outputFilePathBase
                 + QString("%1").arg(i, 4, 10, QChar('0')) + this->getFileFormatExtension();
 
-            this->til->getTileImage(i).save(outputFilePath);
+            this->saveImage(this->til->getTileImage(i), outputFilePath);
         }
         return true;
     }
@@ -186,7 +275,7 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
 
     painter.end();
 
-    tempOutputImage.save(outputFilePath);
+    this->saveImage(tempOutputImage, outputFilePath);
     return true;
 }
 
@@ -217,7 +306,7 @@ bool ExportDialog::exportLevelTiles(QProgressDialog &progress)
     if (amount == 1 && tileFrom == 0) {
         // one file for the only tile (not indexed)
         QString outputFilePath = outputFilePathBase + this->getFileFormatExtension();
-        this->til->getFlatTileImage(0).save(outputFilePath);
+        this->saveImage(this->til->getFlatTileImage(0), outputFilePath);
         return true;
     }
     // multiple tiles
@@ -233,7 +322,7 @@ bool ExportDialog::exportLevelTiles(QProgressDialog &progress)
             QString outputFilePath = outputFilePathBase
                 + QString("%1").arg(i, 4, 10, QChar('0')) + this->getFileFormatExtension();
 
-            this->til->getFlatTileImage(i).save(outputFilePath);
+            this->saveImage(this->til->getFlatTileImage(i), outputFilePath);
         }
         return true;
     }
@@ -307,7 +396,7 @@ bool ExportDialog::exportLevelTiles(QProgressDialog &progress)
 
     painter.end();
 
-    tempOutputImage.save(outputFilePath);
+    this->saveImage(tempOutputImage, outputFilePath);
     return true;
 }
 
@@ -338,7 +427,7 @@ bool ExportDialog::exportLevelSubtiles(QProgressDialog &progress)
     if (amount == 1 && subtileFrom == 0) {
         // one file for the only subtile (not indexed)
         QString outputFilePath = outputFilePathBase + this->getFileFormatExtension();
-        this->min->getSubtileImage(0).save(outputFilePath);
+        this->saveImage(this->min->getSubtileImage(0), outputFilePath);
         return true;
     }
     // multiple subtiles
@@ -354,7 +443,7 @@ bool ExportDialog::exportLevelSubtiles(QProgressDialog &progress)
             QString outputFilePath = outputFilePathBase + "_subtile"
                 + QString("%1").arg(i, 4, 10, QChar('0')) + this->getFileFormatExtension();
 
-            this->min->getSubtileImage(i).save(outputFilePath);
+            this->saveImage(this->min->getSubtileImage(i), outputFilePath);
         }
         return true;
     }
@@ -429,7 +518,7 @@ bool ExportDialog::exportLevelSubtiles(QProgressDialog &progress)
 
     painter.end();
 
-    tempOutputImage.save(outputFilePath);
+    this->saveImage(tempOutputImage, outputFilePath);
     return true;
 }
 
@@ -460,10 +549,30 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
     if (amount == 1 && frameFrom == 0) {
         // one file for the only frame (not indexed)
         QString outputFilePath = outputFilePathBase + this->getFileFormatExtension();
-        this->gfx->getFrameImage(0).save(outputFilePath);
+        this->saveImage(this->gfx->getFrameImage(0), outputFilePath);
         return true;
     }
+    int placement = this->ui->contentPlacementComboBox->currentIndex();
     // multiple frames
+    if (placement == EXPORT_PLACEMENT_ANIMATED && this->ui->filesCountComboBox->currentIndex() != 0) {
+        // one animation for each group (indexed)
+        for (int i = 0; i < this->gfx->getGroupCount(); i++) {
+            QPair<quint16, quint16> groupFrames = this->gfx->getGroupFrameIndices(i);
+            int groupFrom = std::max<int>(groupFrames.first, frameFrom);
+            int groupTo = std::min<int>(groupFrames.second, frameTo);
+            if (groupFrom > groupTo) {
+                continue;
+            }
+
+            QString outputFilePath = outputFilePathBase + "_group"
+                + QString("%1").arg(i, 4, 10, QChar('0')) + this->getFileFormatExtension();
+
+            if (!this->exportFramesAnimation(groupFrom, groupTo, outputFilePath, progress, frameFrom, amount)) {
+                return false;
+            }
+        }
+        return true;
+    }
     if (amount == 1 || this->ui->filesCountComboBox->currentIndex() != 0) {
         // one file for each frame (indexed)
         for (int i = frameFrom; i <= frameTo; i++) {
@@ -476,7 +585,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
             QString outputFilePath = outputFilePathBase + "_frame"
                 + QString("%1").arg(i, 4, 10, QChar('0')) + this->getFileFormatExtension();
 
-            this->gfx->getFrameImage(i).save(outputFilePath);
+            this->saveImage(this->gfx->getFrameImage(i), outputFilePath);
         }
         return true;
     }
@@ -486,11 +595,14 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
     }
     QString outputFilePath = outputFilePathBase + this->getFileFormatExtension();
 
+    if (placement == EXPORT_PLACEMENT_ANIMATED) {
+        return this->exportFramesAnimation(frameFrom, frameTo, outputFilePath, progress, frameFrom, amount);
+    }
+
     QImage tempOutputImage;
     int tempOutputImageWidth = 0;
     int tempOutputImageHeight = 0;
 
-    int placement = this->ui->contentPlacementComboBox->currentIndex();
     if (placement == 0) { // grouped
         if (this->gfx->isTileset()) {
             // artifical grouping of a tileset
@@ -608,7 +720,7 @@ bool ExportDialog::exportFrames(QProgressDialog &progress)
 
     painter.end();
 
-    tempOutputImage.save(outputFilePath);
+    this->saveImage(tempOutputImage, outputFilePath);
     return true;
 }
 
