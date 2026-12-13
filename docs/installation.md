@@ -10,6 +10,7 @@ Download the latest build from the [releases page](https://github.com/diasurgica
 | Linux | `D1GraphicsTool-Linux-x64.AppImage` | Runs on most distributions, make it executable and run it |
 | Debian / Ubuntu | `D1GraphicsTool-Linux-x64.deb` | Needs Ubuntu 22.04 or newer |
 | macOS | `D1GraphicsTool-macOS.dmg` | Universal build for Apple Silicon and Intel, macOS 12 or newer |
+| Tiled kit | `D1GraphicsTool-Tiled-Kit.zip` | For editing levels, see [Editing Levels with Tiled](guides/level-editing-with-tiled.md) |
 
 To build the tool yourself, see [Building from Source](building.md).
 

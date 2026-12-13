@@ -1,1 +1,4 @@
 tilesets/*.png
+# written by the Export Tiled Tilesets of D1GraphicsTool, from the game data
+tilesets/monsters.tsx
+tilesets/objects.tsx

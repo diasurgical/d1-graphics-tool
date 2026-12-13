@@ -112,6 +112,7 @@ struct Options {
     bool monsters = false;
     bool objects = false;
     bool all = false;
+    bool tiled = false;
     GameData gameData;
     // the MPQ given as input, which is extracted to a temporary folder that replaces it in inputs
     QString mpqInput;
@@ -547,7 +548,7 @@ QString gameFolder(const Options &opts, const QString &kind, const QString &prob
     return folder;
 }
 
-// The monster tileset of the Tiled setup in diasurgical/modding-tools, from the monster graphics of the game
+// The monster tileset of the Tiled setup in tiled/, from the monster graphics of the game
 void monstersToTileset(Options &opts)
 {
     rejectOptions(opts, { "monsters", "columns" }, "writing the monster tileset");
@@ -558,7 +559,7 @@ void monstersToTileset(Options &opts)
     info(QString("Wrote %1: %2 monster(s) in %3x%3 tiles, and the Tiled tileset %4.").arg(opts.output).arg(result.drawn).arg(TiledTilesets::MONSTER_CELL_SIZE).arg(result.tsxPath));
 }
 
-// The object tileset of the Tiled setup in diasurgical/modding-tools, from the object graphics of the game
+// The object tileset of the Tiled setup in tiled/, from the object graphics of the game
 void objectsToTileset(Options &opts)
 {
     rejectOptions(opts, { "objects", "columns" }, "writing the object tileset");
@@ -567,6 +568,48 @@ void objectsToTileset(Options &opts)
     std::unique_ptr<D1Pal> pal = loadPalette(opts);
     const TiledTilesetResult result = writeObjectTileset(folder, folderName(opts, folder), opts.output, opts.gameData, pal.get(), opts.columns, cliLog);
     info(QString("Wrote %1: %2 object(s) in %3x%3 tiles, and the Tiled tileset %4.").arg(opts.output).arg(result.drawn).arg(TiledTilesets::OBJECT_CELL_SIZE).arg(result.tsxPath));
+}
+
+// The tilesets of the Tiled setup in tiled/, from DIABDAT.MPQ and HELLFIRE.MPQ or the folders they are extracted to
+void tiledKit(Options &opts)
+{
+    rejectOptions(opts, { "tiled" }, "writing the tilesets of the Tiled setup");
+    if (opts.inputs.count() > 2) {
+        fail("--tiled takes DIABDAT.MPQ and optionally HELLFIRE.MPQ (or the folders they are extracted to) as input.");
+    }
+    if (QFileInfo(opts.output).exists() && !QFileInfo(opts.output).isDir()) {
+        fail("The output of --tiled must be a folder (the Tiled setup or its tilesets folder), " + opts.output + " is a file.");
+    }
+
+    // the MPQs are extracted to temporary folders, the files the tilesets need only
+    const TiledKitParts parts;
+    std::unique_ptr<MpqArchive> archives[2];
+    QString folders[2];
+    for (int i = 0; i < opts.inputs.count(); i++) {
+        const QString &input = opts.inputs[i];
+        folders[i] = input;
+        if (!QFileInfo(input).isFile()) {
+            if (!QFileInfo(input).isDir()) {
+                fail("Input not found: " + input);
+            }
+            continue;
+        }
+        if (!MpqArchive::isMpqPath(input)) {
+            fail(input + " is not an MPQ archive.");
+        }
+        const bool hellfire = i == 1;
+        int extractedFiles;
+        int readErrors;
+        archives[i] = extractMpq(
+            input, [&](const QString &file) { return isTiledKitFile(file, hellfire, parts); }, cliLog, &extractedFiles, &readErrors);
+        folders[i] = archives[i]->extractFolder();
+        opts.mpqReadErrors += readErrors;
+    }
+
+    writeTiledKit(folders[0], opts.inputs[0], folders[1], opts.inputs.value(1), opts.output, parts, opts.gameData, cliLog);
+    if (opts.mpqReadErrors != 0) {
+        fail(QString("%1 file(s) could not be read from %2.").arg(opts.mpqReadErrors).arg(opts.inputs.join(" and ")));
+    }
 }
 
 // Every graphic of a folder (e.g. the extracted DIABDAT.MPQ) as images, in the same folder structure
@@ -803,6 +846,7 @@ int run(int argc, char *argv[])
         "  Monster tileset:   convert --monsters <diabdat folder | DIABDAT.MPQ> <monsters.png>\n"
         "  Object tileset:    convert --objects <diabdat folder | DIABDAT.MPQ> <objects.png>\n"
         "  All graphics:      convert --all <diabdat folder | MPQ> <output folder>\n"
+        "  Tiled tilesets:    convert --tiled <DIABDAT.MPQ> [HELLFIRE.MPQ] <tiled folder>  (or the extracted folders)\n"
         "\n"
         "Folders are read in natural order (frame2 before frame10), every image of an animated file is a frame.\n"
         "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
@@ -814,9 +858,10 @@ int run(int argc, char *argv[])
         "for other tilesets --specials-map takes a text file with one '<subtile> <frame>' entry per line (numbered from 1,\n"
         "as in the GUI, # starts a comment). '<subtile> <frame> <dx> <dy>' draws the frame over the subtile at that\n"
         "offset in the dungeon instead, like the arches of the catacombs (+x is down-right, +y is down-left on screen).\n"
-        "--monsters and --objects write the monster and object tilesets of the Tiled setup in diasurgical/modding-tools\n"
-        "(a sheet and a .tsx), from the graphics of DIABDAT.MPQ or the folder it is extracted to. The tiles are in the order\n"
-        "its DUN extension expects.\n"
+        "--tiled writes every tileset the Tiled level editing kit needs into its tilesets folder: the images of the level\n"
+        "tilesets (the crypt and the hive need HELLFIRE.MPQ), and the monster and object tilesets.\n"
+        "--monsters and --objects write the monster and object tilesets of the kit on their own (a sheet and a .tsx), from\n"
+        "the graphics of DIABDAT.MPQ or the folder it is extracted to. The tiles are in the order its DUN extension expects.\n"
         "--all writes every CEL, CL2, CLX and PCX file under the input folder (or in the input MPQ) as an image, in the same\n"
         "folder structure.\n"
         "Sprites become sheets (frames of different sizes a folder of frames) and tilesets flat tile sheets, each drawn\n"
@@ -842,13 +887,14 @@ int run(int argc, char *argv[])
     const QCommandLineOption specialsMapOption("specials-map", "Text file listing which subtiles get which special frames (default: the one of the game data for the tileset).", "file");
     const QCommandLineOption monstersOption("monsters", "Write the monster tileset for Tiled from the monster graphics of the game.");
     const QCommandLineOption objectsOption("objects", "Write the object tileset for Tiled from the object graphics of the game.");
+    const QCommandLineOption tiledOption("tiled", "Write the tilesets of the Tiled level editing kit to its folder, from the graphics of the game.");
     const QCommandLineOption allOption("all", "Write every graphic under the input folder or in the input MPQ as images to the output folder.");
     const QCommandLineOption gameDataOption("game-data", QString("Game data with the tables of the game: diablo, hellfire or a JSON file (default: %1).").arg(GameData::DEFAULT), "name|file");
     const QCommandLineOption verboseOption({ "v", "verbose" }, "Show diagnostic messages.");
     const QList<QCommandLineOption> options = {
         paletteOption, groupsOption, framesOption, columnsOption, formatOption, noCelHeaderOption, imageFormatOption,
         frameDelayOption, tilesOption, tilOption, solOption, ampOption, subtileHeightOption, isometricOption, specialsOption,
-        specialsMapOption, monstersOption, objectsOption, allOption, gameDataOption, verboseOption
+        specialsMapOption, monstersOption, objectsOption, tiledOption, allOption, gameDataOption, verboseOption
     };
     parser.addOptions(options);
     parser.addPositionalArgument("input", "Image files, folders of images, a sprite or a tileset.", "<input>...");
@@ -912,6 +958,7 @@ int run(int argc, char *argv[])
         opts.monsters = parser.isSet(monstersOption);
         opts.objects = parser.isSet(objectsOption);
         opts.all = parser.isSet(allOption);
+        opts.tiled = parser.isSet(tiledOption);
         QString gameDataError;
         if (!opts.gameData.load(parser.value(gameDataOption), gameDataError)) {
             fail(gameDataError);
@@ -930,7 +977,9 @@ int run(int argc, char *argv[])
             });
         }
 
-        if (opts.monsters) {
+        if (opts.tiled) {
+            tiledKit(opts);
+        } else if (opts.monsters) {
             monstersToTileset(opts);
         } else if (opts.objects) {
             objectsToTileset(opts);

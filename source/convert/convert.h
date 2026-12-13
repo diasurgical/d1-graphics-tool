@@ -225,11 +225,32 @@ struct TiledTilesetResult {
     QString tsxPath;
 };
 
-// The monster and object tilesets of the Tiled setup in diasurgical/modding-tools, from the graphics of the game in
+// The monster and object tilesets of the Tiled setup in tiled/, from the graphics of the game in
 // folder (see findGameFolder), written to outputPath (an image) and a .tsx next to it. columns is 0 for the default.
 // folderName names the folder in messages (e.g. the MPQ it is extracted from).
 TiledTilesetResult writeMonsterTileset(const QString &folder, const QString &folderName, const QString &outputPath, const GameData &gameData, D1Pal *pal, int columns, Log &log);
 TiledTilesetResult writeObjectTileset(const QString &folder, const QString &folderName, const QString &outputPath, const GameData &gameData, D1Pal *pal, int columns, Log &log);
+// The image of a level tileset of the Tiled setup: the tiles of the level CEL as they look in game, with the frames of
+// the special CEL drawn in (none if specialsPath is empty), in columns. Written to outputPath. Returns the number of
+// tiles.
+int writeLevelTileset(const QString &celPath, const QString &specialsPath, int columns, const QString &outputPath, D1Pal *pal, const GameData &gameData, Log &log);
+
+struct TiledKitParts {
+    // the images of the level tilesets
+    bool levels = true;
+    bool monsters = true;
+    bool objects = true;
+};
+
+// Whether writeTiledKit needs the file of DIABDAT.MPQ (hellfire false) or HELLFIRE.MPQ, to extract only those
+bool isTiledKitFile(const QString &path, bool hellfire, const TiledKitParts &parts);
+
+/**
+ * Write the tilesets of the Tiled setup in tiled/ from the graphics of the game, to output: the folder of the setup
+ * (they go to its tilesets folder) or the tilesets folder itself. folder is the extracted DIABDAT.MPQ, hellfireFolder
+ * the extracted HELLFIRE.MPQ, empty to leave out the levels of Hellfire. The names name the folders in messages.
+ */
+void writeTiledKit(const QString &folder, const QString &folderName, const QString &hellfireFolder, const QString &hellfireName, const QString &output, const TiledKitParts &parts, const GameData &gameData, Log &log);
 
 // The palette a file is shown with in the GUI: the one of the PCX itself, or else the first one the game data lists
 // for the file, or else the first one in its folder, or else the built-in one. Loaded palettes are kept in the cache,

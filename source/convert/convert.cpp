@@ -844,6 +844,144 @@ TiledTilesetResult writeObjectTileset(const QString &folder, const QString &fold
     return result;
 }
 
+int writeLevelTileset(const QString &celPath, const QString &specialsPath, int columns, const QString &outputPath, D1Pal *pal, const GameData &gameData, Log &log)
+{
+    Tileset tileset;
+    tileset.load(celPath, pal, log);
+    const int tileCount = tileset.til.getTileCount();
+    if (tileCount == 0) {
+        fail(QString("%1 has no tiles.").arg(QDir::toNativeSeparators(celPath)));
+    }
+
+    // the frames the game draws over the subtiles
+    SpecialFrames specialFrames;
+    bool hasSpecials = false;
+    if (!specialsPath.isEmpty()) {
+        hasSpecials = specialFrames.load(specialsPath, QString(), celPath, gameData, pal);
+        if (!hasSpecials) {
+            log.warn(QString("The game data (%1) has no special frames for %2, its tiles are drawn without them.").arg(gameData.name, QFileInfo(celPath).fileName()));
+        }
+    }
+    const QImage sheet = tilesetSheet(tileset.min, tileset.til, true, columns, [&](int tileIndex) {
+        return hasSpecials ? specialFrames.tileOverlays(tileset.til, tileIndex) : TileOverlays();
+    });
+    if (specialFrames.missingFrames != 0) {
+        log.warn(QString("%1 has only %2 frame(s), %3 special frame(s) are left out.").arg(QDir::toNativeSeparators(specialsPath)).arg(specialFrames.frameCount()).arg(specialFrames.missingFrames));
+    }
+
+    ensureWritable(outputPath);
+    saveImage(sheet, outputPath, pal);
+    return tileCount;
+}
+
+bool isTiledKitFile(const QString &path, bool hellfire, const TiledKitParts &parts)
+{
+    if (hellfire) {
+        return parts.levels && path.startsWith("nlevels/", Qt::CaseInsensitive);
+    }
+    return (parts.levels && path.startsWith("levels/", Qt::CaseInsensitive))
+        || (parts.monsters && path.startsWith("monsters/", Qt::CaseInsensitive))
+        || (parts.objects && path.startsWith("objects/", Qt::CaseInsensitive));
+}
+
+void writeTiledKit(const QString &folder, const QString &folderName, const QString &hellfireFolder, const QString &hellfireName, const QString &output, const TiledKitParts &parts, const GameData &gameData, Log &log)
+{
+    QString tilesetsFolder = output;
+    if (QFileInfo::exists(output + "/diablo.tiled-project")) {
+        tilesetsFolder = output + "/tilesets";
+    }
+    if (!QDir().mkpath(tilesetsFolder)) {
+        fail("Failed to create folder " + QDir::toNativeSeparators(tilesetsFolder));
+    }
+    auto outputPath = [&tilesetsFolder](const QString &fileName) {
+        return tilesetsFolder + "/" + fileName;
+    };
+    const QString usage = "Select DIABDAT.MPQ or the folder it is extracted to.";
+
+    if (parts.levels) {
+        // the folders of the extracted MPQs that the paths of the levels are relative to
+        const QString diabloRoot = findGameFolder(folder, "levels");
+        const QString hellfireRoot = hellfireFolder.isEmpty() ? QString() : findGameFolder(hellfireFolder, "nlevels");
+        if (diabloRoot.isEmpty()) {
+            fail(QString("No levels found in %1. %2").arg(folderName, usage));
+        }
+        if (!hellfireFolder.isEmpty() && hellfireRoot.isEmpty()) {
+            fail(QString("No levels found in %1. Select HELLFIRE.MPQ or the folder it is extracted to.").arg(hellfireName));
+        }
+
+        std::map<QString, std::unique_ptr<D1Pal>> palettes;
+        constexpr int LEVEL_COUNT = sizeof(TiledTilesets::LEVELS) / sizeof(TiledTilesets::LEVELS[0]);
+        for (int i = 0; i < LEVEL_COUNT; i++) {
+            step(log, i, LEVEL_COUNT);
+            const TiledTilesets::LevelTileset &level = TiledTilesets::LEVELS[i];
+            const QString imagePath = outputPath(level.image);
+            const bool fromHellfire = level.hellfireCel != nullptr && !hellfireRoot.isEmpty();
+            if (!fromHellfire && level.diabloCel == nullptr) {
+                log.info(QString("Skipped %1, it needs HELLFIRE.MPQ.").arg(QDir::toNativeSeparators(imagePath)));
+                continue;
+            }
+            const QString celName = fromHellfire ? level.hellfireCel : level.diabloCel;
+            const QString celPath = resolvePath(fromHellfire ? hellfireRoot : diabloRoot, celName);
+            if (celPath.isEmpty() || !isTilesetCel(celPath)) {
+                fail(QString("%1 (with the .min, .til and .sol next to it) not found in %2.").arg(celName, fromHellfire ? hellfireName : folderName));
+            }
+            QString specialsPath;
+            if (level.specials != nullptr) {
+                if (!hellfireRoot.isEmpty()) {
+                    specialsPath = resolvePath(hellfireRoot, level.specials);
+                }
+                if (specialsPath.isEmpty()) {
+                    specialsPath = resolvePath(diabloRoot, level.specials);
+                }
+                if (specialsPath.isEmpty()) {
+                    log.warn(QString("%1 not found, the tiles of %2 are drawn without its frames.").arg(level.specials, level.image));
+                }
+            }
+            // the game reads the files of HELLFIRE.MPQ over the ones of DIABDAT.MPQ, the town of Hellfire uses the
+            // palette of DIABDAT.MPQ
+            D1Pal *pal = paletteFor(celPath, gameData, palettes);
+            if (fromHellfire && pal->getFilePath().startsWith(':')) {
+                pal = paletteFor(diabloRoot + "/" + celName, gameData, palettes);
+            }
+            const int tiles = writeLevelTileset(celPath, specialsPath, level.columns, imagePath, pal, gameData, log);
+            const QString palName = pal->getFilePath().startsWith(':') ? QString("the built-in palette") : QFileInfo(pal->getFilePath()).fileName();
+            log.info(QString("Wrote %1: %2 tile(s) with %3.").arg(QDir::toNativeSeparators(imagePath)).arg(tiles).arg(palName));
+            if (!fromHellfire && level.hellfireCel != nullptr) {
+                log.warn(QString("%1 is made for the level of Hellfire, select HELLFIRE.MPQ to get all of its tiles.").arg(level.image));
+            }
+        }
+    }
+
+    D1Pal pal;
+    pal.load(D1Pal::DEFAULT_PATH);
+    if (parts.monsters) {
+        const QString probe = monstersProbe(gameData);
+        if (probe.isEmpty()) {
+            fail(QString("The game data (%1) has no monster tiles.").arg(gameData.name));
+        }
+        const QString gameFolder = findGameFolder(folder, probe);
+        if (gameFolder.isEmpty()) {
+            fail(QString("No monster graphics found in %1. %2").arg(folderName, usage));
+        }
+        const QString imagePath = outputPath(QString(TiledTilesets::MONSTERS_NAME) + ".png");
+        const TiledTilesetResult result = writeMonsterTileset(gameFolder, folderName, imagePath, gameData, &pal, 0, log);
+        log.info(QString("Wrote %1: %2 monster(s), and the Tiled tileset %3.").arg(QDir::toNativeSeparators(imagePath)).arg(result.drawn).arg(QDir::toNativeSeparators(result.tsxPath)));
+    }
+    if (parts.objects) {
+        const QString probe = objectsProbe(gameData);
+        if (probe.isEmpty()) {
+            fail(QString("The game data (%1) has no object tiles.").arg(gameData.name));
+        }
+        const QString gameFolder = findGameFolder(folder, probe);
+        if (gameFolder.isEmpty()) {
+            fail(QString("No object graphics found in %1. %2").arg(folderName, usage));
+        }
+        const QString imagePath = outputPath(QString(TiledTilesets::OBJECTS_NAME) + ".png");
+        const TiledTilesetResult result = writeObjectTileset(gameFolder, folderName, imagePath, gameData, &pal, 0, log);
+        log.info(QString("Wrote %1: %2 object(s), and the Tiled tileset %3.").arg(QDir::toNativeSeparators(imagePath)).arg(result.drawn).arg(QDir::toNativeSeparators(result.tsxPath)));
+    }
+}
+
 D1Pal *paletteFor(const QString &path, const GameData &gameData, std::map<QString, std::unique_ptr<D1Pal>> &cache)
 {
     QStringList candidates;

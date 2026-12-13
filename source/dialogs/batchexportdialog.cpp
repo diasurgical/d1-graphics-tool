@@ -12,7 +12,6 @@
 #include <QVBoxLayout>
 
 #include "convert/convert.h"
-#include "convert/tiledtilesets.h"
 #include "gamedata/gamedata.h"
 #include "mpq/mpqarchive.h"
 #include "palette/d1pal.h"
@@ -66,6 +65,19 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
     sourceLayout->addWidget(this->sourceFolderButton);
     sourceLayout->addWidget(this->sourceMpqButton);
     pathsLayout->addRow("Source:", sourceLayout);
+    this->hellfireWidget = new QWidget();
+    auto *hellfireLayout = new QHBoxLayout(this->hellfireWidget);
+    hellfireLayout->setContentsMargins(0, 0, 0, 0);
+    this->hellfireEdit = new QLineEdit();
+    this->hellfireEdit->setPlaceholderText("HELLFIRE.MPQ or the folder it is extracted to (optional)");
+    this->hellfireEdit->setToolTip("The crypt, the hive and the town of Hellfire are in HELLFIRE.MPQ");
+    auto *hellfireFolderButton = new QPushButton("Folder...");
+    auto *hellfireMpqButton = new QPushButton("MPQ...");
+    hellfireLayout->addWidget(this->hellfireEdit);
+    hellfireLayout->addWidget(hellfireFolderButton);
+    hellfireLayout->addWidget(hellfireMpqButton);
+    this->hellfireLabel = new QLabel("Hellfire:");
+    pathsLayout->addRow(this->hellfireLabel, this->hellfireWidget);
     auto *outputLayout = new QHBoxLayout();
     this->outputEdit = new QLineEdit();
     this->outputButton = new QPushButton("Browse...");
@@ -89,6 +101,9 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
     }
     this->formatComboBox->addItems(formats);
     this->formatComboBox->setCurrentText("PNG");
+    this->levelsCheckBox = new QCheckBox("Levels");
+    this->levelsCheckBox->setChecked(true);
+    this->levelsCheckBox->setToolTip("The images of the level tilesets (town_til.png, l1_til.png ... l6_til.png)");
     this->monstersCheckBox = new QCheckBox("Monsters");
     this->monstersCheckBox->setChecked(true);
     this->monstersCheckBox->setToolTip("monsters.png and monsters.tsx");
@@ -97,6 +112,7 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
     this->objectsCheckBox->setToolTip("objects.png and objects.tsx");
     settingsLayout->addWidget(this->formatLabel);
     settingsLayout->addWidget(this->formatComboBox);
+    settingsLayout->addWidget(this->levelsCheckBox);
     settingsLayout->addWidget(this->monstersCheckBox);
     settingsLayout->addWidget(this->objectsCheckBox);
     settingsLayout->addStretch();
@@ -117,6 +133,9 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
 
     QObject::connect(this->sourceFolderButton, &QPushButton::clicked, this, &BatchExportDialog::browseSourceFolder);
     QObject::connect(this->sourceMpqButton, &QPushButton::clicked, this, &BatchExportDialog::browseSourceMpq);
+    QObject::connect(this->sourceEdit, &QLineEdit::editingFinished, this, &BatchExportDialog::suggestHellfireSource);
+    QObject::connect(hellfireFolderButton, &QPushButton::clicked, this, &BatchExportDialog::browseHellfireFolder);
+    QObject::connect(hellfireMpqButton, &QPushButton::clicked, this, &BatchExportDialog::browseHellfireMpq);
     QObject::connect(this->outputButton, &QPushButton::clicked, this, &BatchExportDialog::browseOutput);
     QObject::connect(this->exportButton, &QPushButton::clicked, this, &BatchExportDialog::run);
     QObject::connect(this->buttons, &QDialogButtonBox::rejected, this, &BatchExportDialog::reject);
@@ -132,16 +151,20 @@ void BatchExportDialog::initialize(Mode m, const GameData *gd, const QString &de
     if (this->sourceEdit->text().isEmpty()) {
         this->sourceEdit->setText(QDir::toNativeSeparators(defaultSource));
     }
+    this->suggestHellfireSource();
 
     const bool allGraphics = this->mode == Mode::AllGraphics;
     this->setWindowTitle(allGraphics ? "Export All Graphics" : "Export Tiled Tilesets");
     this->formatLabel->setVisible(allGraphics);
     this->formatComboBox->setVisible(allGraphics);
+    this->hellfireLabel->setVisible(!allGraphics);
+    this->hellfireWidget->setVisible(!allGraphics);
+    this->levelsCheckBox->setVisible(!allGraphics);
     this->monstersCheckBox->setVisible(!allGraphics);
     this->objectsCheckBox->setVisible(!allGraphics);
     this->statusLabel->setText(allGraphics
             ? "Writes every CEL, CL2, CLX and PCX file as an image in the same folder structure, each drawn with the palette it is shown with when opened."
-            : "Writes the monster and object tilesets of the Tiled setup in diasurgical/modding-tools.");
+            : "Writes the tilesets of the Tiled level editing kit from the graphics of the game. Select the folder of the kit (or its tilesets folder) as the output.");
     this->statusLabel->setWordWrap(true);
     this->progressBar->reset();
     this->logEdit->clear();
@@ -183,6 +206,42 @@ void BatchExportDialog::browseSourceMpq()
     const QString path = QFileDialog::getOpenFileName(this, "Select MPQ", this->sourceEdit->text(), "MPQ Files (*.mpq *.MPQ)");
     if (!path.isEmpty()) {
         this->sourceEdit->setText(QDir::toNativeSeparators(path));
+        this->suggestHellfireSource();
+    }
+}
+
+void BatchExportDialog::browseHellfireFolder()
+{
+    const QString path = QFileDialog::getExistingDirectory(this, "Select Hellfire Folder", this->hellfireEdit->text(), QFileDialog::ShowDirsOnly);
+    if (!path.isEmpty()) {
+        this->hellfireEdit->setText(QDir::toNativeSeparators(path));
+    }
+}
+
+void BatchExportDialog::browseHellfireMpq()
+{
+    QString dir = this->hellfireEdit->text();
+    if (dir.isEmpty()) {
+        dir = QFileInfo(QDir::fromNativeSeparators(this->sourceEdit->text())).absolutePath();
+    }
+    const QString path = QFileDialog::getOpenFileName(this, "Select HELLFIRE.MPQ", dir, "MPQ Files (*.mpq *.MPQ)");
+    if (!path.isEmpty()) {
+        this->hellfireEdit->setText(QDir::toNativeSeparators(path));
+    }
+}
+
+void BatchExportDialog::suggestHellfireSource()
+{
+    const QString source = QDir::fromNativeSeparators(this->sourceEdit->text().trimmed());
+    if (!this->hellfireEdit->text().trimmed().isEmpty() || !QFileInfo(source).isFile()) {
+        return;
+    }
+    const QFileInfoList entries = QFileInfo(source).dir().entryInfoList(QDir::Files);
+    for (const QFileInfo &entry : entries) {
+        if (entry.fileName().compare("hellfire.mpq", Qt::CaseInsensitive) == 0) {
+            this->hellfireEdit->setText(QDir::toNativeSeparators(entry.filePath()));
+            return;
+        }
     }
 }
 
@@ -199,7 +258,7 @@ void BatchExportDialog::setRunning(bool r)
     this->running = r;
     this->canceled = false;
     for (QWidget *widget : { static_cast<QWidget *>(this->sourceEdit), static_cast<QWidget *>(this->sourceFolderButton),
-             static_cast<QWidget *>(this->sourceMpqButton), static_cast<QWidget *>(this->outputEdit),
+             static_cast<QWidget *>(this->sourceMpqButton), static_cast<QWidget *>(this->hellfireWidget), static_cast<QWidget *>(this->outputEdit),
              static_cast<QWidget *>(this->outputButton), static_cast<QWidget *>(this->settingsGroupBox),
              static_cast<QWidget *>(this->exportButton) }) {
         widget->setEnabled(!r);
@@ -211,6 +270,12 @@ void BatchExportDialog::run()
 {
     const QString source = QDir::fromNativeSeparators(this->sourceEdit->text().trimmed());
     const QString output = QDir::fromNativeSeparators(this->outputEdit->text().trimmed());
+    const bool tiled = this->mode == Mode::TiledTilesets;
+    const QString hellfire = tiled ? QDir::fromNativeSeparators(this->hellfireEdit->text().trimmed()) : QString();
+    Convert::TiledKitParts parts;
+    parts.levels = this->levelsCheckBox->isChecked();
+    parts.monsters = this->monstersCheckBox->isChecked();
+    parts.objects = this->objectsCheckBox->isChecked();
 
     this->logEdit->clear();
     this->progressBar->reset();
@@ -227,40 +292,57 @@ void BatchExportDialog::run()
         if (QFileInfo(output).exists() && !QFileInfo(output).isDir()) {
             Convert::fail(QDir::toNativeSeparators(output) + " is a file, select a folder as the output.");
         }
-        if (this->mode == Mode::TiledTilesets && !this->monstersCheckBox->isChecked() && !this->objectsCheckBox->isChecked()) {
+        if (tiled && !parts.levels && !parts.monsters && !parts.objects) {
             Convert::fail("Select the tilesets to export.");
+        }
+        if (!hellfire.isEmpty() && !QFileInfo::exists(hellfire)) {
+            Convert::fail(QDir::toNativeSeparators(hellfire) + " does not exist, select HELLFIRE.MPQ or the folder it is extracted to.");
         }
 
         // an MPQ is extracted to a temporary folder, the files the export needs only
         std::unique_ptr<MpqArchive> mpq;
-        QString folder = source;
-        const QString sourceName = QDir::toNativeSeparators(source);
+        std::unique_ptr<MpqArchive> hellfireMpq;
         int readErrors = 0;
-        if (QFileInfo(source).isFile()) {
-            if (!MpqArchive::isMpqPath(source)) {
-                Convert::fail(sourceName + " is not an MPQ archive.");
+        int hellfireReadErrors = 0;
+        auto extract = [&](const QString &path, const std::function<bool(const QString &)> &wanted, std::unique_ptr<MpqArchive> &archive, int &errors) {
+            if (!QFileInfo(path).isFile()) {
+                return path;
             }
-            this->statusLabel->setText("Extracting the files of " + QFileInfo(source).fileName() + "...");
-            const bool monsters = this->monstersCheckBox->isChecked();
-            const bool objects = this->objectsCheckBox->isChecked();
-            auto wanted = [this, monsters, objects](const QString &file) {
-                if (this->mode == Mode::AllGraphics) {
+            if (!MpqArchive::isMpqPath(path)) {
+                Convert::fail(QDir::toNativeSeparators(path) + " is not an MPQ archive.");
+            }
+            this->statusLabel->setText("Extracting the files of " + QFileInfo(path).fileName() + "...");
+            int extractedFiles;
+            archive = Convert::extractMpq(path, wanted, log, &extractedFiles, &errors);
+            return archive->extractFolder();
+        };
+        const QString sourceName = QDir::toNativeSeparators(source);
+        const QString folder = extract(
+            source, [&](const QString &file) {
+                if (!tiled) {
                     return Convert::isExportAllFile(file);
                 }
-                return (monsters && file.startsWith("monsters/", Qt::CaseInsensitive)) || (objects && file.startsWith("objects/", Qt::CaseInsensitive));
-            };
-            int extractedFiles;
-            mpq = Convert::extractMpq(source, wanted, log, &extractedFiles, &readErrors);
-            folder = mpq->extractFolder();
+                return Convert::isTiledKitFile(file, false, parts);
+            },
+            mpq, readErrors);
+        const QString hellfireName = QDir::toNativeSeparators(hellfire);
+        QString hellfireFolder;
+        if (tiled && parts.levels && !hellfire.isEmpty()) {
+            hellfireFolder = extract(
+                hellfire, [&parts](const QString &file) { return Convert::isTiledKitFile(file, true, parts); }, hellfireMpq, hellfireReadErrors);
         }
 
-        if (this->mode == Mode::AllGraphics) {
-            this->exportAll(folder, sourceName, output);
+        if (tiled) {
+            this->statusLabel->setText("Exporting the tilesets...");
+            Convert::writeTiledKit(folder, sourceName, hellfireFolder, hellfireName, output, parts, *this->gameData, log);
         } else {
-            this->exportTiledTilesets(folder, sourceName, output);
+            this->exportAll(folder, sourceName, output);
         }
         if (readErrors != 0) {
             log.warn(QString("%1 file(s) could not be read from %2.").arg(readErrors).arg(sourceName));
+        }
+        if (hellfireReadErrors != 0) {
+            log.warn(QString("%1 file(s) could not be read from %2.").arg(hellfireReadErrors).arg(hellfireName));
         }
         this->statusLabel->setText("Export finished.");
         finished = true;
@@ -305,45 +387,5 @@ void BatchExportDialog::exportAll(const QString &folder, const QString &sourceNa
     this->appendLog(QString("Wrote %1 sheet(s) and %2 folder(s) of frames to %3.").arg(result.sheets).arg(result.folders).arg(QDir::toNativeSeparators(output)));
     if (result.failed != 0) {
         Convert::fail(QString("%1 of %2 file(s) could not be exported.").arg(result.failed).arg(result.files));
-    }
-}
-
-void BatchExportDialog::exportTiledTilesets(const QString &folder, const QString &sourceName, const QString &output)
-{
-    D1Pal pal;
-    pal.load(D1Pal::DEFAULT_PATH);
-    if (!QDir().mkpath(output)) {
-        Convert::fail("Failed to create folder " + QDir::toNativeSeparators(output));
-    }
-    const QString usage = "Select DIABDAT.MPQ or the folder it is extracted to as the source.";
-
-    DialogLog log(this);
-    if (this->monstersCheckBox->isChecked()) {
-        this->statusLabel->setText("Exporting the monster tileset...");
-        const QString probe = Convert::monstersProbe(*this->gameData);
-        if (probe.isEmpty()) {
-            Convert::fail(QString("The game data (%1) has no monster tiles.").arg(this->gameData->name));
-        }
-        const QString gameFolder = Convert::findGameFolder(folder, probe);
-        if (gameFolder.isEmpty()) {
-            Convert::fail(QString("No monster graphics found in %1. %2").arg(sourceName, usage));
-        }
-        const QString outputPath = output + "/" + TiledTilesets::MONSTERS_NAME + ".png";
-        const Convert::TiledTilesetResult result = Convert::writeMonsterTileset(gameFolder, sourceName, outputPath, *this->gameData, &pal, 0, log);
-        this->appendLog(QString("Wrote %1: %2 monster(s), and the Tiled tileset %3.").arg(QDir::toNativeSeparators(outputPath)).arg(result.drawn).arg(QDir::toNativeSeparators(result.tsxPath)));
-    }
-    if (this->objectsCheckBox->isChecked()) {
-        this->statusLabel->setText("Exporting the object tileset...");
-        const QString probe = Convert::objectsProbe(*this->gameData);
-        if (probe.isEmpty()) {
-            Convert::fail(QString("The game data (%1) has no object tiles.").arg(this->gameData->name));
-        }
-        const QString gameFolder = Convert::findGameFolder(folder, probe);
-        if (gameFolder.isEmpty()) {
-            Convert::fail(QString("No object graphics found in %1. %2").arg(sourceName, usage));
-        }
-        const QString outputPath = output + "/" + TiledTilesets::OBJECTS_NAME + ".png";
-        const Convert::TiledTilesetResult result = Convert::writeObjectTileset(gameFolder, sourceName, outputPath, *this->gameData, &pal, 0, log);
-        this->appendLog(QString("Wrote %1: %2 object(s), and the Tiled tileset %3.").arg(QDir::toNativeSeparators(outputPath)).arg(result.drawn).arg(QDir::toNativeSeparators(result.tsxPath)));
     }
 }

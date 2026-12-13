@@ -7,11 +7,13 @@ on:
     paths-ignore:
       - '*.md'
       - 'docs/**'
+      - 'tiled/**'
   pull_request:
     types: [ opened, synchronize ]
     paths-ignore:
       - '*.md'
       - 'docs/**'
+      - 'tiled/**'
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

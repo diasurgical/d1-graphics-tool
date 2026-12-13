@@ -335,7 +335,7 @@
     <string>Export Tiled Tilesets...</string>
    </property>
    <property name="toolTip">
-    <string>Export the monsters and objects of the game as tilesets for the Tiled setup of diasurgical/modding-tools</string>
+    <string>Export the levels, monsters and objects of the game as tilesets for the Tiled level editing kit</string>
    </property>
   </action>
   <action name="actionUpdateFromSheet_Tileset">

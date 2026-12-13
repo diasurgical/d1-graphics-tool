@@ -3,8 +3,16 @@ name: Windows
 on:
   push:
     branches: [ "master" ]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'tiled/**'
   pull_request:
     branches: [ "master" ]
+    paths-ignore:
+      - '*.md'
+      - 'docs/**'
+      - 'tiled/**'
 
 jobs:
   build:

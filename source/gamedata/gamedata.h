@@ -80,7 +80,7 @@ public:
     QList<Monster> monsters;
     QList<UniqueMonster> uniqueMonsters;
     QList<Specials> specials;
-    // the tiles of the monster and object tilesets of the Tiled setup in diasurgical/modding-tools, in the order of
+    // the tiles of the monster and object tilesets of the Tiled setup in tiled/, in the order of
     // the tilesets
     QList<TiledMonster> tiledMonsters;
     QList<TiledObject> tiledObjects;

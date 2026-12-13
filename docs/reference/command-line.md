@@ -15,11 +15,13 @@ D1GraphicsTool convert -p town.pal town.cel tiles.png
 D1GraphicsTool convert -p town.pal tiles.png new/town.cel --til town.til
 # sheet of flat tiles to a new tileset with deduplicated frames and subtiles
 D1GraphicsTool convert -p town.pal tiles.png new/town.cel --tiles 128
-# tileset to a sheet of 2.5D tiles with the arches drawn in, e.g. for the Tiled tilesets of modding-tools
+# tileset to a sheet of 2.5D tiles with the arches drawn in, e.g. for a tileset in Tiled
 D1GraphicsTool convert -p l1.pal l1.cel l1_til.png --isometric --specials l1s.cel --columns 16
-# the monster tileset of modding-tools' Tiled setup (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ
+# every tileset of the Tiled kit, written into its tilesets folder (see Editing Levels with Tiled)
+D1GraphicsTool convert --tiled DIABDAT.MPQ hellfire.mpq tiled/
+# only the monster tileset of the Tiled kit (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ
 D1GraphicsTool convert -p l1.pal --monsters diabdat/ monsters.png
-# the object tileset of modding-tools' Tiled setup (objects.png and objects.tsx), from the extracted DIABDAT.MPQ
+# only the object tileset of the Tiled kit (objects.png and objects.tsx), from the extracted DIABDAT.MPQ
 D1GraphicsTool convert -p l1.pal --objects diabdat/ objects.png
 # every graphic of the extracted DIABDAT.MPQ as images, each with the palette the game uses for it
 D1GraphicsTool convert --all diabdat/ images/

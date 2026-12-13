@@ -174,9 +174,33 @@ jobs:
           name: D1GraphicsTool-macOS
           path: D1GraphicsTool-macOS.dmg
 
+  tiled-kit:
+    name: Package the Tiled kit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      # The kit holds no game art, the tilesets are exported from the game
+      # with the tool (Tools > Export Tiled Tilesets).
+      - name: Package
+        run: |
+          mkdir dist
+          cp -r tiled dist/D1GraphicsTool-Tiled-Kit
+          rm dist/D1GraphicsTool-Tiled-Kit/.gitignore
+          cd dist
+          zip -r ../D1GraphicsTool-Tiled-Kit.zip D1GraphicsTool-Tiled-Kit
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: D1GraphicsTool-Tiled-Kit
+          path: D1GraphicsTool-Tiled-Kit.zip
+
   release:
     name: Attach assets to draft
-    needs: [linux, windows, macos]
+    needs: [linux, windows, macos, tiled-kit]
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts

@@ -10,6 +10,7 @@
 #include <QPlainTextEdit>
 #include <QProgressBar>
 #include <QPushButton>
+#include <QWidget>
 
 class GameData;
 
@@ -21,7 +22,7 @@ public:
     enum class Mode {
         // every graphic as images
         AllGraphics,
-        // the monster and object tilesets for Tiled
+        // the tilesets of the Tiled setup in tiled/
         TiledTilesets,
     };
 
@@ -41,10 +42,13 @@ protected:
 private:
     void browseSourceFolder();
     void browseSourceMpq();
+    void browseHellfireFolder();
+    void browseHellfireMpq();
+    // offer the HELLFIRE.MPQ next to the DIABDAT.MPQ of the source, if no Hellfire source is selected yet
+    void suggestHellfireSource();
     void browseOutput();
     void run();
     void exportAll(const QString &folder, const QString &sourceName, const QString &output);
-    void exportTiledTilesets(const QString &folder, const QString &sourceName, const QString &output);
     void setRunning(bool running);
 
     Mode mode = Mode::AllGraphics;
@@ -55,11 +59,15 @@ private:
     QLineEdit *sourceEdit;
     QPushButton *sourceFolderButton;
     QPushButton *sourceMpqButton;
+    QLabel *hellfireLabel;
+    QWidget *hellfireWidget;
+    QLineEdit *hellfireEdit;
     QLineEdit *outputEdit;
     QPushButton *outputButton;
     QGroupBox *settingsGroupBox;
     QLabel *formatLabel;
     QComboBox *formatComboBox;
+    QCheckBox *levelsCheckBox;
     QCheckBox *monstersCheckBox;
     QCheckBox *objectsCheckBox;
     QLabel *statusLabel;

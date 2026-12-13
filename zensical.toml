@@ -9,6 +9,7 @@ nav = [
   { "Home" = "index.md" },
   { "Installation" = "installation.md" },
   { "Guides" = [
+    { "Editing Levels with Tiled" = "guides/level-editing-with-tiled.md" },
     { "Restoring the Original Menu Fonts" = "guides/restoring-original-fonts.md" },
   ]},
   { "Reference" = [

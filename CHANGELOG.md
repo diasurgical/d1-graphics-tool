@@ -13,7 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Importing sprite sheets
 - Conversion of tile sheets to tilesets, including updating the open tileset
 - Export of tilesets for Tiled, including arches and tree tops
-- Export of monsters and objects as Tiled tilesets
+- Tiled level editing kit, previously diasurgical/modding-tools
+- Export of every tileset of the Tiled kit at once, including monsters and objects
 - Export of all graphics of a game folder or MPQ at once
 - Opening graphics directly from MPQ archives
 - Default zoom setting
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resizing all frames of a sprite
 - Applying translations to the colors of a sprite
 - Guide to restoring the original menu fonts in DevilutionX
+- Guide to editing levels with Tiled
 - Documentation website
 - AppImage for Linux and MSI installer for Windows
 - macOS builds
