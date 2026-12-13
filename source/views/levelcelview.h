@@ -96,7 +96,8 @@ public:
     void cleanupFrames();
     void cleanupSubtiles();
     void cleanupTileset();
-    void compressTileset();
+    void deduplicateFrames();
+    void deduplicateSubtiles();
     void sortFrames();
     void sortSubtiles();
 

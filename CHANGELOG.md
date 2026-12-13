@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - Smaller CLX files
+- Split Deduplicate Tileset into separate Deduplicate Frames and Deduplicate Tiles actions
 
 ### Fixed
 - Corrupted level CEL files when saving complex transparent frames

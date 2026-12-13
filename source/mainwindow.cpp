@@ -1346,12 +1346,23 @@ void MainWindow::on_actionCleanupSubtiles_Tileset_triggered()
     this->ui->statusBar->clearMessage();
 }
 
-void MainWindow::on_actionCompressTileset_Tileset_triggered()
+void MainWindow::on_actionDeduplicateFrames_Tileset_triggered()
 {
     this->ui->statusBar->showMessage("Processing...");
     this->ui->statusBar->repaint();
 
-    this->levelCelView->compressTileset();
+    this->levelCelView->deduplicateFrames();
+
+    // Clear loading message from status bar
+    this->ui->statusBar->clearMessage();
+}
+
+void MainWindow::on_actionDeduplicateSubtiles_Tileset_triggered()
+{
+    this->ui->statusBar->showMessage("Processing...");
+    this->ui->statusBar->repaint();
+
+    this->levelCelView->deduplicateSubtiles();
 
     // Clear loading message from status bar
     this->ui->statusBar->clearMessage();

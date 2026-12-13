@@ -152,8 +152,10 @@
     </property>
     <addaction name="actionReportUse_Tileset"/>
     <addaction name="separator"/>
-    <addaction name="actionCompressTileset_Tileset"/>
     <addaction name="actionResetFrameTypes_Tileset"/>
+    <addaction name="separator"/>
+    <addaction name="actionDeduplicateSubtiles_Tileset"/>
+    <addaction name="actionDeduplicateFrames_Tileset"/>
     <addaction name="separator"/>
     <addaction name="actionCleanupSubtiles_Tileset"/>
     <addaction name="actionCleanupFrames_Tileset"/>
@@ -348,12 +350,20 @@
     <string>Delete tiles not used by any megatile</string>
    </property>
   </action>
-  <action name="actionCompressTileset_Tileset">
+  <action name="actionDeduplicateFrames_Tileset">
    <property name="text">
-    <string>Deduplicate Tileset</string>
+    <string>Deduplicate Frames</string>
    </property>
    <property name="toolTip">
-    <string>Deduplicate frames and tiles</string>
+    <string>Merge identical frames</string>
+   </property>
+  </action>
+  <action name="actionDeduplicateSubtiles_Tileset">
+   <property name="text">
+    <string>Deduplicate Tiles</string>
+   </property>
+   <property name="toolTip">
+    <string>Merge tiles that use the same frames (the game logic relies on tile numbers, so this can break levels)</string>
    </property>
   </action>
   <action name="actionSortFrames_Tileset">

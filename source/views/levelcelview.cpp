@@ -1471,30 +1471,34 @@ void LevelCelView::reuseSubtiles(QString &report)
     report += ".";
 }
 
-void LevelCelView::compressTileset()
+void LevelCelView::deduplicateFrames()
 {
-    QString framesReport;
-    this->reuseFrames(framesReport);
+    QString report;
+    this->reuseFrames(report);
 
-    QString subtilesReport;
-    this->reuseSubtiles(subtilesReport);
-
-    if (framesReport.isEmpty() && subtilesReport.isEmpty()) {
-        framesReport = "Every subtile and frame are unique.";
+    if (report.isEmpty()) {
+        report = "Every frame is unique.";
     } else {
         // update the view
         this->update();
         this->displayFrame();
-
-        if (!subtilesReport.isEmpty()) {
-            if (!framesReport.isEmpty()) {
-                framesReport += "\n\n";
-            }
-            framesReport += subtilesReport;
-        }
     }
+    QMessageBox::information(this, "Information", report);
+}
 
-    QMessageBox::information(this, "Information", framesReport);
+void LevelCelView::deduplicateSubtiles()
+{
+    QString report;
+    this->reuseSubtiles(report);
+
+    if (report.isEmpty()) {
+        report = "Every subtile is unique.";
+    } else {
+        // update the view
+        this->update();
+        this->displayFrame();
+    }
+    QMessageBox::information(this, "Information", report);
 }
 
 bool LevelCelView::sortFrames_impl()

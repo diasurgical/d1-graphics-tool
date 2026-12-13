@@ -156,7 +156,8 @@ private slots:
     void on_actionResetFrameTypes_Tileset_triggered();
     void on_actionCleanupFrames_Tileset_triggered();
     void on_actionCleanupSubtiles_Tileset_triggered();
-    void on_actionCompressTileset_Tileset_triggered();
+    void on_actionDeduplicateFrames_Tileset_triggered();
+    void on_actionDeduplicateSubtiles_Tileset_triggered();
     void on_actionSortFrames_Tileset_triggered();
     void on_actionSortSubtiles_Tileset_triggered();
 
