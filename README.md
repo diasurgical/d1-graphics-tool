@@ -27,6 +27,10 @@ Go to the [releases page](https://github.com/diasurgical/d1-graphics-tool/releas
 - Exporting every graphic of the game, or the monster and object tilesets for Tiled, at once (Tools menu or command line).
 - Browsing and opening the graphics of the game's MPQ archives (DIABDAT.MPQ, hellfire.mpq, spawn.mpq, ...), read-only.
 
+## Guides
+
+- [Restoring the original menu fonts in DevilutionX](docs/restoring-original-fonts.md)
+
 ## Building
 
 The tool needs CMake, a C++20 compiler and Qt 5.15 or Qt 6 (only the Widgets module).

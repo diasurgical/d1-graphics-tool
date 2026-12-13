@@ -179,6 +179,8 @@ private slots:
     void on_actionRegroupFrames_triggered();
     void on_actionInsertFrameGroup_triggered();
     void on_actionAppendFrameGroup_triggered();
+    void on_actionResizeFrames_triggered();
+    void on_actionApplyTranslation_triggered();
 
     void on_actionUpdateFromSheet_Tileset_triggered();
     void on_actionReportUse_Tileset_triggered();

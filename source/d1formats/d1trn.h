@@ -33,6 +33,8 @@ public:
     [[nodiscard]] QString getDefaultName() const override;
 
     quint8 getTranslation(quint8);
+    // The color index a pixel is drawn with, as in the resulting palette (see baseMonsterTrn)
+    quint8 getResultingIndex(quint8);
     void setTranslation(quint8, quint8);
     void setPalette(D1Pal *pal);
     D1Pal *getResultingPalette();

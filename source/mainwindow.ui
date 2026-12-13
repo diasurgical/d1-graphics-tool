@@ -228,6 +228,9 @@
     <addaction name="actionRegroupFrames"/>
     <addaction name="actionInsertFrameGroup"/>
     <addaction name="actionAppendFrameGroup"/>
+    <addaction name="separator"/>
+    <addaction name="actionResizeFrames"/>
+    <addaction name="actionApplyTranslation"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuEdit"/>
@@ -577,6 +580,22 @@
    </property>
    <property name="toolTip">
     <string>Add a new group of frames at the end</string>
+   </property>
+  </action>
+  <action name="actionResizeFrames">
+   <property name="text">
+    <string>Resize Frames...</string>
+   </property>
+   <property name="toolTip">
+    <string>Add or remove transparent space at the sides of every frame</string>
+   </property>
+  </action>
+  <action name="actionApplyTranslation">
+   <property name="text">
+    <string>Apply Translation</string>
+   </property>
+   <property name="toolTip">
+    <string>Recolor every frame with the selected translations, then reset the translations</string>
    </property>
   </action>
  </widget>

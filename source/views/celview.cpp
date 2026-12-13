@@ -352,6 +352,23 @@ void CelView::regroupFrames(int numGroups)
     this->on_firstFrameButton_clicked();
 }
 
+void CelView::sendReplaceAllFramesCmd(const QList<D1GfxFrame> &frames)
+{
+    std::unique_ptr<ReplaceAllFramesCommand> command = std::make_unique<ReplaceAllFramesCommand>(frames, this->gfx->getFrames());
+    QObject::connect(command.get(), &ReplaceAllFramesCommand::replaced, this, &CelView::replaceAllFrames);
+
+    this->undoStack->push(std::move(command));
+}
+
+void CelView::replaceAllFrames(const QList<D1GfxFrame> &frames)
+{
+    this->gfx->setFrames(frames);
+
+    // update the view
+    this->initialize(this->gfx);
+    this->displayFrame();
+}
+
 void CelView::sendAddGroupCmd(const QStringList &imagefilePaths, bool append)
 {
     QList<QImage> images;

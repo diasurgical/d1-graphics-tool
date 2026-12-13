@@ -40,6 +40,22 @@ void ReplaceFrameCommand::redo()
     emit this->replaced(frameIndexToReplace, imgToReplace);
 }
 
+ReplaceAllFramesCommand::ReplaceAllFramesCommand(QList<D1GfxFrame> newFrames, QList<D1GfxFrame> oldFrames)
+    : newFrames(std::move(newFrames))
+    , oldFrames(std::move(oldFrames))
+{
+}
+
+void ReplaceAllFramesCommand::undo()
+{
+    emit this->replaced(oldFrames);
+}
+
+void ReplaceAllFramesCommand::redo()
+{
+    emit this->replaced(newFrames);
+}
+
 AddFrameCommand::AddFrameCommand(int index, QImage &img)
     : m_index(index)
     , m_image(std::move(img))

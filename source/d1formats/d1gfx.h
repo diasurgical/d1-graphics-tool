@@ -5,6 +5,7 @@
 #include <QMap>
 #include <QtEndian>
 
+#include <array>
 #include <optional>
 
 #include "d1celtilesetframe.h"
@@ -45,6 +46,7 @@ class D1GfxFrame {
     friend class D1CelTileset;
     friend class D1CelTilesetFrame;
     friend class D1ImageFrame;
+    friend class D1Gfx;
 
 public:
     D1GfxFrame() = default;
@@ -87,6 +89,13 @@ public:
     void remapFrames(const QMap<unsigned, unsigned> &remap);
     // Replace the frames and groups with the ones of source, the file and its type are kept
     void replaceFrames(const D1Gfx &source);
+    const QList<D1GfxFrame> &getFrames() const;
+    // Replace the frames with the same number of (edited) frames, the groups are kept
+    void setFrames(const QList<D1GfxFrame> &frames);
+    // The frames with the color index of every pixel replaced by its entry in the map
+    QList<D1GfxFrame> remappedColors(const std::array<quint8, D1PAL_COLORS> &map) const;
+    // The frames with transparent margins added (positive) or removed (negative) at each side, at least 1x1
+    QList<D1GfxFrame> resizedFrames(int left, int top, int right, int bottom) const;
 
     bool isModified() const;
     void setModified(bool isModified);

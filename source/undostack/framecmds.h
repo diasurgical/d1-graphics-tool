@@ -44,6 +44,25 @@ private:
     int frameIndexToReplace = 0;
 };
 
+// Replaces every frame at once, e.g. after recoloring or resizing them all
+class ReplaceAllFramesCommand : public QObject, public Command {
+    Q_OBJECT
+
+public:
+    explicit ReplaceAllFramesCommand(QList<D1GfxFrame> newFrames, QList<D1GfxFrame> oldFrames);
+    ~ReplaceAllFramesCommand() = default;
+
+    void undo() override;
+    void redo() override;
+
+signals:
+    void replaced(const QList<D1GfxFrame> &frames);
+
+private:
+    QList<D1GfxFrame> newFrames;
+    QList<D1GfxFrame> oldFrames;
+};
+
 class AddFrameCommand : public QObject, public Command {
     Q_OBJECT
 

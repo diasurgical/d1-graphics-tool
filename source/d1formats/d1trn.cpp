@@ -59,10 +59,7 @@ bool D1Trn::isModified() const
 void D1Trn::refreshResultingPalette()
 {
     for (int i = 0; i < D1TRN_TRANSLATIONS; i++) {
-        quint8 translation = this->translations[i];
-        if (this->baseMonsterTrn && translation == 255)
-            translation = 0;
-        this->resultingPalette.setColor(i, this->palette->getColor(translation));
+        this->resultingPalette.setColor(i, this->palette->getColor(this->getResultingIndex(i)));
     }
 }
 
@@ -89,6 +86,12 @@ QString D1Trn::getDefaultName() const
 quint8 D1Trn::getTranslation(quint8 index)
 {
     return this->translations[index];
+}
+
+quint8 D1Trn::getResultingIndex(quint8 index)
+{
+    const quint8 translation = this->translations[index];
+    return this->baseMonsterTrn && translation == 255 ? 0 : translation;
 }
 
 void D1Trn::setTranslation(quint8 index, quint8 translation)

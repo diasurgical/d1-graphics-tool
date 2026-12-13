@@ -1,8 +1,10 @@
 #include "d1gfx.h"
 
 #include <QGuiApplication>
+
 #include <QPainter>
 #include <QVector>
+#include <algorithm>
 
 #include "d1image.h"
 
@@ -301,6 +303,57 @@ void D1Gfx::replaceFrames(const D1Gfx &source)
     this->frames = source.frames;
     this->groupFrameIndices = source.groupFrameIndices;
     this->modified = true;
+}
+
+const QList<D1GfxFrame> &D1Gfx::getFrames() const
+{
+    return this->frames;
+}
+
+void D1Gfx::setFrames(const QList<D1GfxFrame> &frames)
+{
+    this->frames = frames;
+    this->modified = true;
+}
+
+QList<D1GfxFrame> D1Gfx::remappedColors(const std::array<quint8, D1PAL_COLORS> &map) const
+{
+    QList<D1GfxFrame> result = this->frames;
+    for (D1GfxFrame &frame : result) {
+        for (QList<D1GfxPixel> &line : frame.pixels) {
+            for (D1GfxPixel &pixel : line) {
+                if (!pixel.isTransparent()) {
+                    pixel = D1GfxPixel::colorPixel(map[pixel.getPaletteIndex()]);
+                }
+            }
+        }
+    }
+    return result;
+}
+
+QList<D1GfxFrame> D1Gfx::resizedFrames(int left, int top, int right, int bottom) const
+{
+    QList<D1GfxFrame> result;
+    for (const D1GfxFrame &frame : this->frames) {
+        if (frame.width == 0 || frame.height == 0) {
+            result.append(frame);
+            continue;
+        }
+        D1GfxFrame resized = frame;
+        resized.width = std::max(1, frame.width + left + right);
+        resized.height = std::max(1, frame.height + top + bottom);
+        resized.pixels.clear();
+        for (int y = 0; y < resized.height; y++) {
+            QList<D1GfxPixel> line;
+            line.reserve(resized.width);
+            for (int x = 0; x < resized.width; x++) {
+                line.append(frame.getPixel(x - left, y - top));
+            }
+            resized.pixels.append(line);
+        }
+        result.append(resized);
+    }
+    return result;
 }
 
 bool D1Gfx::isModified() const

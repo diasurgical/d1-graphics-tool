@@ -352,6 +352,61 @@ void MainWindow::on_actionAppendFrameGroup_triggered()
     this->addFrameGroup(true);
 }
 
+void MainWindow::on_actionResizeFrames_triggered()
+{
+    QDialog dialog(this);
+    dialog.setWindowTitle("Resize Frames");
+    QFormLayout *layout = new QFormLayout(&dialog);
+    QLabel *description = new QLabel("Transparent pixels to add at each side of every frame, negative values remove pixels.");
+    description->setWordWrap(true);
+    layout->addRow(description);
+    QSpinBox *margins[4];
+    const char *labels[4] = { "Left:", "Top:", "Right:", "Bottom:" };
+    for (int i = 0; i < 4; i++) {
+        margins[i] = new QSpinBox();
+        margins[i]->setRange(-1000, 1000);
+        layout->addRow(labels[i], margins[i]);
+    }
+    QDialogButtonBox *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    layout->addRow(buttons);
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+
+    const int left = margins[0]->value();
+    const int top = margins[1]->value();
+    const int right = margins[2]->value();
+    const int bottom = margins[3]->value();
+    if (left == 0 && top == 0 && right == 0 && bottom == 0)
+        return;
+
+    this->celView->sendReplaceAllFramesCmd(this->gfx->resizedFrames(left, top, right, bottom));
+    this->updateWindow();
+}
+
+void MainWindow::on_actionApplyTranslation_triggered()
+{
+    // A pixel is drawn with the color of the unique translation for its entry in the translation (see setTrn)
+    std::array<quint8, D1PAL_COLORS> map;
+    bool identity = true;
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        map[i] = this->m_trnUniqueWidget->trn()->getResultingIndex(this->m_trnWidget->trn()->getResultingIndex(i));
+        identity &= map[i] == i;
+    }
+    if (identity) {
+        QMessageBox::information(this, "Apply Translation", "The selected translations do not change any colors. Select or edit a translation in the Translation or Unique translation panel first.");
+        return;
+    }
+
+    this->celView->sendReplaceAllFramesCmd(this->gfx->remappedColors(map));
+
+    // The colors are now in the frames, so stop translating them again
+    this->m_trnWidget->selectPath(this->m_trnWidget->getWidgetsDefaultPath());
+    this->m_trnUniqueWidget->selectPath(this->m_trnUniqueWidget->getWidgetsDefaultPath());
+    this->updateWindow();
+}
+
 void MainWindow::on_actionOpen_triggered()
 {
     QString openFilePath = this->fileDialog(FILE_DIALOG_MODE::OPEN, "Open Graphics", "CEL/CL2/CLX/PCX Files (*.cel *.CEL *.cl2 *.CL2 *.clx *.CLX *.pcx *.PCX)");
