@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Smaller CLX files
 - Split "Deduplicate Tileset" into "Deduplicate Frames" and "Deduplicate Tiles"
+- Renamed the "Palette" menu to "Color"
 
 ### Fixed
 - Corrupted level CEL files when saving complex transparent frames
@@ -37,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sub-tile properties reset when replacing a sub-tile
 - Freeze when entering a very large sub-tile height
 - Saving or closing a palette/translation affecting another file with the same name
+- Misspelled "Save Translation As..." menu item
 - Windows: Menus opening on the wrong monitor
 
 ## 1.1.0 - 2024-12-14
