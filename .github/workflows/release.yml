@@ -75,9 +75,11 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          # Qt 6.2 menus stay on the screen the window was first shown on
+          # (QTBUG-97533), so use a newer release.
           - arch: x64
-            qt_version: '6.2.4'
-            qt_arch: 'win64_msvc2019_64'
+            qt_version: '6.8.3'
+            qt_arch: 'win64_msvc2022_64'
             cmake_arch: x64
           # Qt 6 has no 32-bit Windows builds, so x86 stays on Qt 5.
           - arch: x86
@@ -90,7 +92,7 @@ jobs:
           ref: ${{ env.RELEASE_TAG }}
 
       - name: Install Qt
-        uses: jurplel/install-qt-action@v3
+        uses: jurplel/install-qt-action@v4
         with:
           version: ${{ matrix.qt_version }}
           arch: ${{ matrix.qt_arch }}

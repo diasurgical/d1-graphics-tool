@@ -19,13 +19,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Automatic palette and translation selection for Diablo and Hellfire files
 - Support for custom game data for mods (`--game-data`)
 - Display color index and selection length when hovering palettes and translations
-- Shadow selection matching the translated colors when picking a translation
+- Selection preview when picking translation colors
 - AppImage for Linux and MSI installer for Windows
 - macOS builds
 
 ### Changed
 - Smaller CLX files
-- Split Deduplicate Tileset into separate Deduplicate Frames and Deduplicate Tiles actions
+- Split "Deduplicate Tileset" into "Deduplicate Frames" and "Deduplicate Tiles"
 
 ### Fixed
 - Corrupted level CEL files when saving complex transparent frames
@@ -37,6 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Sub-tile properties reset when replacing a sub-tile
 - Freeze when entering a very large sub-tile height
 - Saving or closing a palette/translation affecting another file with the same name
+- Windows: Menus opening on the wrong monitor
 
 ## 1.1.0 - 2024-12-14
 ### Fixed
