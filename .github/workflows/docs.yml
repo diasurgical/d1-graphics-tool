@@ -1,0 +1,69 @@
+name: Docs
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'docs/**'
+      - 'zensical.toml'
+      - 'pyproject.toml'
+      - 'CHANGELOG.md'
+      - 'CONTRIBUTING.md'
+      - '.github/workflows/docs.yml'
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Both jobs push to the shared gh-pages branch via mike. Serialize runs so a
+# second deploy never builds on a gh-pages tip the first has already moved
+# past (which mike's push would then reject as non-fast-forward).
+concurrency:
+  group: docs-deploy
+  cancel-in-progress: false
+
+jobs:
+  # Only deploy from the upstream repo, not from forks (forks don't
+  # have write access to gh-pages and would fail).
+  deploy-prerelease:
+    if: github.repository_owner == 'diasurgical' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Deploy prerelease docs
+        run: uv run -- mike deploy --push --update-aliases prerelease
+
+  deploy-release:
+    if: github.repository_owner == 'diasurgical' && github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v6
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Deploy versioned docs
+        run: |
+          version="${GITHUB_REF_NAME}"
+          uv run -- mike deploy --push --update-aliases "$version" latest
+          uv run -- mike set-default --push latest

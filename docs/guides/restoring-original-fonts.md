@@ -20,16 +20,32 @@ which store no glyph widths, so they can't be converted this way.
 ## Converting a font
 
 1. **Open the gold font.** Use File > Open MPQ to open `ui_art/font24g.pcx` from DIABDAT.MPQ (or open it from an
-   extracted copy, with `font24.bin` next to it). It opens as 256 frames, one per character, cropped to their widths.
-   You don't need the silver font, as the game makes the silver text from the gold one.
+    extracted copy, with `font24.bin` next to it). It opens as 256 frames, one per character, cropped to their widths.
+    You don't need the silver font, as the game makes the silver text from the gold one. Use the Frames field to go to
+    a letter, e.g. frame 66 for "A", and the Zoom buttons to get a better look.
+
+    ![font24g.pcx opened, showing the letter A](../assets/images/fonts/opened.png)
+
 2. **Move the colors to the ones DevilutionX recolors.** The gold glyphs use colors 176–191, DevilutionX expects
-   192–207:
-   1. Color > New Translation, and save it anywhere (e.g. `gold-to-base.trn`).
-   2. In the Translation panel, click color 176 and drag to 191 to select the gold colors.
-   3. Click Pick next to Index, then click color 192 in the Unique translation panel. 176–191 are now drawn as 192–207.
-   4. Sprite > Apply Translation. The colors are now written into the frames, and the translations are reset.
+    192–207:
+    1. Color > New Translation, and save it anywhere (e.g. `gold-to-base.trn`).
+    2. In the Translation panel, click color 176 and drag to 191 to select the gold colors (the 12th row).
+    3. Click Pick next to Index, then click color 192 in the Palette panel (the first color of the 13th row). 176–191
+        are now drawn as 192–207.
+
+        ![The gold colors of the Translation panel translated to colors 192–207 of the Palette panel](../assets/images/fonts/translation.png)
+
+    4. Sprite > Apply Translation. The colors are now written into the frames, and the translations are reset.
+
 3. **Make room for DevilutionX's line height.** Sprite > Resize Frames, and enter the Top and Bottom from the table
-   above. This puts the glyphs on the line where DevilutionX draws text.
+    above. This puts the glyphs on the line where DevilutionX draws text.
+
+    ![The Resize Frames dialog with 3 pixels added at the top and bottom](../assets/images/fonts/resize-frames.png)
+
+    The frames are now taller (26 to 32 pixels for `font24g.pcx`), and the glyph is drawn in the new colors:
+
+    ![The letter A after the conversion](../assets/images/fonts/resized.png)
+
 4. **Save the font.** File > Save As, and save it as `24-00.clx`.
 
 Repeat this for the other sizes. Only the first 256 characters are replaced. Any other characters (e.g. Cyrillic or

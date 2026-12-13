@@ -704,10 +704,12 @@ void PaletteWidget::newOrSaveAsFile(const PWIDGET_CALLBACK_TYPE action)
         return;
     }
 
-    // For new operation we need to load first and then save, as the file has to be
-    // propagated with default information first
-    if (action == PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_NEW) {
-        performSave(path, fileInfo);
+    // For new operation the defaults are written to the new file, which is then
+    // loaded so it becomes the file that is selected and edited
+    if (action == PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_NEW && (!newPal->save(path) || !newPal->load(path))) {
+        delete newPal;
+        QMessageBox::critical(this, "Error", QString("Could not save %1 file.").arg(fileInfo.suffix.toUpper()));
+        return;
     }
 
     if (this->m_palettes_map.contains(name))

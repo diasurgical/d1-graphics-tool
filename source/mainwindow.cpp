@@ -21,6 +21,9 @@
 #include <QTime>
 #include <QtWidgets>
 
+#include <initializer_list>
+#include <utility>
+
 #include "config/config.h"
 #include "convert/convert.h"
 #include "d1formats/d1cel.h"
@@ -103,6 +106,34 @@ MainWindow::MainWindow()
     this->tileMenu.addAction("Replace", this, SLOT(actionReplaceTile_triggered()))->setToolTip("Replace the current megatile");
     this->tileMenu.addAction("Delete", this, SLOT(actionDelTile_triggered()))->setToolTip("Delete the current megatile");
     this->ui->menuEdit->addMenu(&this->tileMenu);
+
+    // Bind the 'Color' menu to the palette widgets, which are only created when a file is opened
+    const auto bindColorActions = [this](PaletteWidget *MainWindow::*widget, std::initializer_list<std::pair<QAction *, PWIDGET_CALLBACK_TYPE>> actions) {
+        for (const auto &[action, type] : actions) {
+            QObject::connect(action, &QAction::triggered, this, [this, widget, type = type]() {
+                if (this->*widget != nullptr)
+                    this->paletteWidget_callback(this->*widget, type);
+            });
+        }
+    };
+    bindColorActions(&MainWindow::m_palWidget,
+        { { this->ui->actionNew_PAL, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_NEW },
+            { this->ui->actionOpen_PAL, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_OPEN },
+            { this->ui->actionSave_PAL, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_SAVE },
+            { this->ui->actionSave_PAL_as, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_SAVEAS },
+            { this->ui->actionClose_PAL, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_CLOSE } });
+    bindColorActions(&MainWindow::m_trnWidget,
+        { { this->ui->actionNew_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_NEW },
+            { this->ui->actionOpen_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_OPEN },
+            { this->ui->actionSave_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_SAVE },
+            { this->ui->actionSave_Translation_as, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_SAVEAS },
+            { this->ui->actionClose_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_CLOSE } });
+    bindColorActions(&MainWindow::m_trnUniqueWidget,
+        { { this->ui->actionNew_Unique_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_NEW },
+            { this->ui->actionOpen_Unique_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_OPEN },
+            { this->ui->actionSave_Unique_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_SAVE },
+            { this->ui->actionSave_Unique_Translation_as, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_SAVEAS },
+            { this->ui->actionClose_Unique_Translation, PWIDGET_CALLBACK_TYPE::PWIDGET_CALLBACK_CLOSE } });
 
     this->buildRecentFilesMenu();
 

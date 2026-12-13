@@ -1,0 +1,82 @@
+[project]
+site_name = "D1 Graphics Tool"
+site_url = "https://diasurgical.github.io/d1-graphics-tool/"
+repo_url = "https://github.com/diasurgical/d1-graphics-tool"
+repo_name = "diasurgical/d1-graphics-tool"
+edit_uri = "edit/master/docs/"
+
+nav = [
+  { "Home" = "index.md" },
+  { "Installation" = "installation.md" },
+  { "Guides" = [
+    { "Restoring the Original Menu Fonts" = "guides/restoring-original-fonts.md" },
+  ]},
+  { "Reference" = [
+    { "Command Line" = "reference/command-line.md" },
+    { "Game Data" = "reference/game-data.md" },
+  ]},
+  { "Development" = [
+    { "Building from Source" = "building.md" },
+    { "Contributing" = "contributing.md" },
+  ]},
+  { "Changelog" = "changelog.md" },
+]
+
+[project.theme]
+logo = "assets/icon.svg"
+favicon = "assets/icon.svg"
+features = [
+  "content.action.edit",
+  "content.code.copy",
+  "content.tabs.link",
+  "navigation.instant",
+  "navigation.top",
+  "search.highlight",
+  "search.suggest",
+  "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme)"
+toggle.icon = "material/brightness-auto"
+toggle.name = "Switch to light mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+primary = "red"
+accent = "deep orange"
+toggle.icon = "material/brightness-7"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+primary = "red"
+accent = "deep orange"
+toggle.icon = "material/brightness-4"
+toggle.name = "Switch to system preference"
+
+[project.extra.version]
+provider = "mike"
+alias = true
+
+[project.markdown_extensions.admonition]
+[project.markdown_extensions.attr_list]
+[project.markdown_extensions.def_list]
+[project.markdown_extensions.md_in_html]
+[project.markdown_extensions.toc]
+permalink = true
+[project.markdown_extensions.pymdownx.details]
+[project.markdown_extensions.pymdownx.highlight]
+anchor_linenums = true
+[project.markdown_extensions.pymdownx.inlinehilite]
+[project.markdown_extensions.pymdownx.superfences]
+[project.markdown_extensions.pymdownx.tabbed]
+alternate_style = true
+[project.markdown_extensions.pymdownx.snippets]
+# Lets docs pages include files from the repository root (CHANGELOG.md, ...)
+# so they are kept in one place.
+base_path = ["."]
+check_paths = true
+[project.markdown_extensions.tables]

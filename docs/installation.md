@@ -1,0 +1,20 @@
+# Installation
+
+Download the latest build from the [releases page](https://github.com/diasurgical/d1-graphics-tool/releases).
+
+| Platform | Download | Notes |
+|----------|----------|-------|
+| Windows (64-bit) | `D1GraphicsTool-Windows-x64.msi` | Installer, adds a Start menu entry |
+| Windows (64-bit) | `D1GraphicsTool-Windows-x64.zip` | Portable, extract and run `D1GraphicsTool.exe` |
+| Windows (32-bit) | `D1GraphicsTool-Windows-x86.msi` / `.zip` | For older 32-bit Windows |
+| Linux | `D1GraphicsTool-Linux-x64.AppImage` | Runs on most distributions, make it executable and run it |
+| Debian / Ubuntu | `D1GraphicsTool-Linux-x64.deb` | Needs Ubuntu 22.04 or newer |
+| macOS | `D1GraphicsTool-macOS.dmg` | Universal build for Apple Silicon and Intel, macOS 12 or newer |
+
+To build the tool yourself, see [Building from Source](building.md).
+
+## Game files
+
+The tool does not come with any of the game's files. To work with the original graphics, open the game's MPQ archives
+(`DIABDAT.MPQ`, `hellfire.mpq`, `spawn.mpq`, ...) with File > Open MPQ, or extract them with an MPQ tool and open the
+files from the extracted folder.

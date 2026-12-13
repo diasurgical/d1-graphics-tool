@@ -61,3 +61,7 @@ releases/temp/*
 /source/D1GraphicsTool.config.json
 
 /build
+
+# Documentation site
+/site/
+/.venv/
