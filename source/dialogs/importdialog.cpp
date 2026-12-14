@@ -145,7 +145,7 @@ void ImportDialog::on_importButton_clicked()
         switch (this->type()) {
         case IMPORT_TYPE::Font: {
             int pointSize = ui->fontSizeEdit->text().toInt();
-            uint symbolPrefix = ui->fontSymbolsEdit->text().toUInt() << 8;
+            uint symbolPrefix = ui->fontSymbolsEdit->text().toUInt(nullptr, 16) << 8;
             mainWindow->openFontFile(filePath, this->renderColor, pointSize, symbolPrefix);
             imported = true;
         } break;

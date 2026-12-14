@@ -34,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guide to editing levels with Tiled
 - Guides to the main window, opening MPQs, opening files, exporting and setting up a mod
 - Guides to how tilesets work and creating a tileset
+- Guides to importing a font and creating a load screen
 - Reference of the game's file formats
 - Documentation website
 - AppImage for Linux and MSI installer for Windows
@@ -53,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Base monster TRNs not displayed as in game
 - Wrong frames assigned to sub-tiles when replacing a tile
 - Imported fonts added to the open sprite when keeping its unsaved changes
+- Wrong characters when importing a font's symbols above U+09FF
 - Sub-tile properties reset when replacing a sub-tile
 - Wrong frame encoding for frames of inserted or appended sub-tiles and tiles
 - Images one frame wide or high added to a tileset as a single frame

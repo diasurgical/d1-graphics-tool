@@ -17,7 +17,9 @@ nav = [
   ]},
   { "Guides" = [
     { "Fonts and UI" = [
+      { "Importing a Font" = "guides/fonts/importing-a-font.md" },
       { "Restoring the Original Menu Fonts" = "guides/fonts/restoring-original-fonts.md" },
+      { "Creating a Load Screen" = "guides/fonts/creating-a-load-screen.md" },
     ]},
     { "Tilesets" = [
       { "How Tilesets Work" = "guides/tilesets/how-tilesets-work.md" },

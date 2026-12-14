@@ -3,6 +3,8 @@
 DevilutionX ships its own fonts, which cover far more characters than Diablo's. If you'd rather have the original menu
 fonts and can do without the extra characters, you can convert them with this tool and load them as a DevilutionX mod.
 
+To make a font from a TrueType or OpenType font instead, see [Importing a Font](importing-a-font.md).
+
 Diablo's menu fonts are in `ui_art` in DIABDAT.MPQ: `fontNN.bin` holds the glyph widths and `fontNNg.pcx` (gold) and
 `fontNNs.pcx` (silver) the glyphs. DevilutionX expects a single CLX per size and range of characters, named
 `fonts/NN-00.clx` for the first 256 characters. The glyphs are drawn in one set of colors that the game recolors to gold,

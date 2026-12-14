@@ -41,13 +41,6 @@ group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Pa
 - Items and player graphics: `objcurs.cel` (cursor/inventory), item drop animations, the many `plrgfx` files per class,
   armour and weapon.
 
-#### Fonts and UI
-
-- Importing a font: Import > Font, symbol ranges, render settings, `NN-XX.clx` naming and the glyph width file; link
-  `guides/fonts/restoring-original-fonts.md` as a worked example.
-- Creating a load screen: the size the game expects, picking/making its palette, saving as PCX/CEL/CLX, the progress
-  bar.
-
 #### Palettes
 
 - The palette: 256 colours, the lower 128 belong to the level (or town/load screen) and change with it, the upper 128 are
