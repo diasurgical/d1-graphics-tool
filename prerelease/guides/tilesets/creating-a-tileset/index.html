@@ -1367,9 +1367,14 @@ can light it (see <a href="../how-tilesets-work/#colors">Colors</a>). There are 
     save the sheet as an 8 bit image with it. You choose every color, and they light up as in the game.</li>
 <li><strong>Use an existing palette.</strong> Paint in any colors and select the palette when you import the sheet: each color is
     replaced by the nearest color of the palette. This is how you keep the palette of the level you replace.</li>
+<li><strong>Adjust an existing palette.</strong> Color &gt; Export Palette as Image writes the palette as a 16×16 image. Put it next to
+    a screenshot of the level, adjust both with the color tools of the paint program, cut the 16×16 square back out
+    and use Color &gt; Import Palette from Image (see <a href="../../../getting-started/main-window/#palette-translations-and-palette-hits">The Main Window</a>).
+    As long as the tools change each color the same way wherever it is, the ramps stay ramps.</li>
 <li><strong>Let the tool make a palette.</strong> Paint in any colors, save the sheet as a 24 or 32 bit image, and import it on the
     command line without a palette. The tool groups the colors of the sheet by hue into 8 ramps of 16 shades, the most
-    used hues first, and keeps the upper 128 colors of the game. Each color is replaced by the nearest shade, so a
+    used hues first, each from the brightest color of the hue down in even steps as in the palettes of the game, and
+    keeps the upper 128 colors of the game. Each color is replaced by the nearest shade, so a
     sheet with many different hues loses some of them; paint with a few hues in many shades for the best result.</li>
 </ul>
 <p>On the command line, an 8 bit sheet imported without a palette brings its own: the tool uses the palette saved in the
