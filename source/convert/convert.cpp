@@ -1,7 +1,10 @@
 #include "convert.h"
 
 #include <algorithm>
+#include <array>
+#include <climits>
 #include <cstring>
+#include <limits>
 #include <optional>
 #include <vector>
 
@@ -644,6 +647,281 @@ void applyTileset(const SheetTileset &tileset, D1Min &min, D1Til &til, D1Sol &so
     for (auto it = tileset.splitSubtiles.cbegin(); it != tileset.splitSubtiles.cend(); ++it) {
         sol.setSubtileProperties(it.key(), sol.getSubtileProperties(it.value()));
     }
+}
+
+namespace {
+
+// A color of a sheet and how many pixels have it
+struct SheetColor {
+    QRgb rgb;
+    double weight;
+    double luma;
+    // chromaticity, the share of red and green, which is the same for every shade of a color
+    double red;
+    double green;
+};
+
+double colorLuma(QRgb rgb)
+{
+    return 0.299 * qRed(rgb) + 0.587 * qGreen(rgb) + 0.114 * qBlue(rgb);
+}
+
+double chromaDistance(const SheetColor &color, double red, double green)
+{
+    const double dr = color.red - red;
+    const double dg = color.green - green;
+    return dr * dr + dg * dg;
+}
+
+// Group the colors by hue (k-means on their chromaticity), so each group can become a ramp of shades
+QList<QList<SheetColor>> clusterByHue(const QList<SheetColor> &colors, int count)
+{
+    // start from the most used color, then repeatedly the one furthest from the picked ones, weighted by its use
+    QList<std::pair<double, double>> centers;
+    const SheetColor *heaviest = &colors[0];
+    for (const SheetColor &color : colors) {
+        if (color.weight > heaviest->weight) {
+            heaviest = &color;
+        }
+    }
+    centers.append({ heaviest->red, heaviest->green });
+    while (centers.count() < count) {
+        const SheetColor *furthest = nullptr;
+        double furthestScore = 0;
+        for (const SheetColor &color : colors) {
+            double nearest = std::numeric_limits<double>::max();
+            for (const auto &center : centers) {
+                nearest = std::min(nearest, chromaDistance(color, center.first, center.second));
+            }
+            const double score = nearest * color.weight;
+            if (score > furthestScore) {
+                furthestScore = score;
+                furthest = &color;
+            }
+        }
+        if (furthest == nullptr) {
+            break; // fewer hues than ramps
+        }
+        centers.append({ furthest->red, furthest->green });
+    }
+
+    std::vector<int> assignment(colors.count(), -1);
+    for (int iteration = 0; iteration < 50; iteration++) {
+        bool changed = false;
+        for (int i = 0; i < colors.count(); i++) {
+            int best = 0;
+            double bestDistance = std::numeric_limits<double>::max();
+            for (int c = 0; c < centers.count(); c++) {
+                const double distance = chromaDistance(colors[i], centers[c].first, centers[c].second);
+                if (distance < bestDistance) {
+                    bestDistance = distance;
+                    best = c;
+                }
+            }
+            if (assignment[i] != best) {
+                assignment[i] = best;
+                changed = true;
+            }
+        }
+        if (!changed) {
+            break;
+        }
+        for (int c = 0; c < centers.count(); c++) {
+            double red = 0, green = 0, weight = 0;
+            for (int i = 0; i < colors.count(); i++) {
+                if (assignment[i] == c) {
+                    red += colors[i].red * colors[i].weight;
+                    green += colors[i].green * colors[i].weight;
+                    weight += colors[i].weight;
+                }
+            }
+            if (weight != 0) {
+                centers[c] = { red / weight, green / weight };
+            }
+        }
+    }
+
+    QList<QList<SheetColor>> clusters;
+    for (int c = 0; c < centers.count(); c++) {
+        QList<SheetColor> cluster;
+        for (int i = 0; i < colors.count(); i++) {
+            if (assignment[i] == c) {
+                cluster.append(colors[i]);
+            }
+        }
+        if (!cluster.isEmpty()) {
+            clusters.append(cluster);
+        }
+    }
+    return clusters;
+}
+
+double clusterWeight(const QList<SheetColor> &cluster)
+{
+    double weight = 0;
+    for (const SheetColor &color : cluster) {
+        weight += color.weight;
+    }
+    return weight;
+}
+
+// With fewer hues than ramps, give the most used hues more ramps by splitting them into their brighter and darker half
+void splitByBrightness(QList<QList<SheetColor>> &clusters, int count)
+{
+    while (clusters.count() < count) {
+        int best = -1;
+        for (int c = 0; c < clusters.count(); c++) {
+            if (clusters[c].count() >= 2 && (best == -1 || clusterWeight(clusters[c]) > clusterWeight(clusters[best]))) {
+                best = c;
+            }
+        }
+        if (best == -1) {
+            return;
+        }
+        QList<SheetColor> cluster = clusters.takeAt(best);
+        std::sort(cluster.begin(), cluster.end(), [](const SheetColor &a, const SheetColor &b) { return a.luma > b.luma; });
+        const double half = clusterWeight(cluster) / 2;
+        double weight = 0;
+        int split = 1;
+        while (split < cluster.count() - 1 && weight + cluster[split - 1].weight < half) {
+            weight += cluster[split - 1].weight;
+            split++;
+        }
+        clusters.append(cluster.mid(0, split));
+        clusters.append(cluster.mid(split));
+    }
+}
+
+// A ramp of shades from the brightest color of the cluster down to almost black, in even steps of brightness so that
+// each light level of the game darkens it by the same amount. The hue of each shade comes from the colors of the
+// cluster with about that brightness.
+std::array<QRgb, LEVEL_PALETTE_RAMP> makeRamp(const QList<SheetColor> &cluster)
+{
+    double maxLuma = 0;
+    for (const SheetColor &color : cluster) {
+        maxLuma = std::max(maxLuma, color.luma);
+    }
+
+    // the mean color of the colors that fall on each shade
+    struct Band {
+        double red = 0, green = 0, blue = 0, luma = 0, weight = 0;
+    };
+    std::array<Band, LEVEL_PALETTE_RAMP> bands;
+    for (const SheetColor &color : cluster) {
+        const int shade = maxLuma == 0 ? LEVEL_PALETTE_RAMP - 1 : std::clamp(qRound(LEVEL_PALETTE_RAMP * (1 - color.luma / maxLuma)), 0, LEVEL_PALETTE_RAMP - 1);
+        Band &band = bands[shade];
+        band.red += qRed(color.rgb) * color.weight;
+        band.green += qGreen(color.rgb) * color.weight;
+        band.blue += qBlue(color.rgb) * color.weight;
+        band.luma += color.luma * color.weight;
+        band.weight += color.weight;
+    }
+
+    std::array<QRgb, LEVEL_PALETTE_RAMP> ramp;
+    for (int shade = 0; shade < LEVEL_PALETTE_RAMP; shade++) {
+        // a shade without colors takes the hue of the nearest one with colors, preferring the brighter one
+        const Band *band = nullptr;
+        for (int distance = 0; band == nullptr; distance++) {
+            for (const int other : { shade - distance, shade + distance }) {
+                if (band == nullptr && other >= 0 && other < LEVEL_PALETTE_RAMP && bands[other].weight != 0) {
+                    band = &bands[other];
+                }
+            }
+        }
+        const double luma = band->luma / band->weight;
+        const double target = maxLuma * (LEVEL_PALETTE_RAMP - shade) / LEVEL_PALETTE_RAMP;
+        const double scale = luma == 0 ? 0 : target / luma / band->weight;
+        const auto channel = [scale](double value) { return std::clamp(qRound(value * scale), 0, 255); };
+        ramp[shade] = qRgb(channel(band->red), channel(band->green), channel(band->blue));
+    }
+    return ramp;
+}
+
+} // namespace
+
+QImage makeLevelPalette(const QImage &sheet, D1Pal &pal)
+{
+    D1Pal defaultPal;
+    defaultPal.load(D1Pal::DEFAULT_PATH);
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        pal.setColor(i, i < LEVEL_PALETTE_COLORS ? QColor(0, 0, 0) : defaultPal.getColor(i));
+    }
+
+    const QImage source = sheet.convertToFormat(QImage::Format_ARGB32);
+    QHash<QRgb, int> usage;
+    for (int y = 0; y < source.height(); y++) {
+        const QRgb *line = reinterpret_cast<const QRgb *>(source.constScanLine(y));
+        for (int x = 0; x < source.width(); x++) {
+            if (qAlpha(line[x]) >= COLOR_ALPHA_LIMIT) {
+                usage[line[x] | 0xFF000000]++;
+            }
+        }
+    }
+
+    // the level colors: one ramp per hue, the most used hues first, color 0 is always black (the first shade of the
+    // first ramp), so that ramp goes to the least used hue
+    const int rampCount = LEVEL_PALETTE_COLORS / LEVEL_PALETTE_RAMP;
+    if (!usage.isEmpty()) {
+        QList<SheetColor> colors;
+        for (auto it = usage.cbegin(); it != usage.cend(); ++it) {
+            const QRgb rgb = it.key();
+            const double sum = qRed(rgb) + qGreen(rgb) + qBlue(rgb);
+            colors.append({ rgb, static_cast<double>(it.value()), colorLuma(rgb), sum == 0 ? 1.0 / 3 : qRed(rgb) / sum, sum == 0 ? 1.0 / 3 : qGreen(rgb) / sum });
+        }
+        // the same colors give the same palette
+        std::sort(colors.begin(), colors.end(), [](const SheetColor &a, const SheetColor &b) { return a.rgb < b.rgb; });
+
+        QList<QList<SheetColor>> clusters = clusterByHue(colors, rampCount);
+        splitByBrightness(clusters, rampCount);
+        std::stable_sort(clusters.begin(), clusters.end(), [](const QList<SheetColor> &a, const QList<SheetColor> &b) { return clusterWeight(a) > clusterWeight(b); });
+        for (int c = 0; c < clusters.count(); c++) {
+            const int rampIndex = (c + 1) % rampCount;
+            const std::array<QRgb, LEVEL_PALETTE_RAMP> ramp = makeRamp(clusters[c]);
+            for (int shade = rampIndex == 0 ? 1 : 0; shade < LEVEL_PALETTE_RAMP; shade++) {
+                pal.setColor(rampIndex * LEVEL_PALETTE_RAMP + shade, QColor(ramp[shade]));
+            }
+        }
+    }
+
+    // map the sheet to the level colors
+    QVector<QRgb> colorTable;
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        colorTable.append(pal.getColor(i).rgb());
+    }
+    const quint8 transparentIndex = D1PAL_COLORS - 1;
+    colorTable[transparentIndex] = qRgba(0, 0, 0, 0);
+    QImage result(source.width(), source.height(), QImage::Format_Indexed8);
+    result.setColorTable(colorTable);
+    QHash<QRgb, quint8> mapped;
+    for (int y = 0; y < source.height(); y++) {
+        const QRgb *src = reinterpret_cast<const QRgb *>(source.constScanLine(y));
+        uchar *dst = result.scanLine(y);
+        for (int x = 0; x < source.width(); x++) {
+            if (qAlpha(src[x]) < COLOR_ALPHA_LIMIT) {
+                dst[x] = transparentIndex;
+                continue;
+            }
+            const QRgb rgb = src[x] | 0xFF000000;
+            auto it = mapped.constFind(rgb);
+            if (it == mapped.constEnd()) {
+                int best = 0;
+                int bestDistance = INT_MAX;
+                for (int i = 0; i < LEVEL_PALETTE_COLORS; i++) {
+                    const int dr = qRed(rgb) - qRed(colorTable[i]);
+                    const int dg = qGreen(rgb) - qGreen(colorTable[i]);
+                    const int db = qBlue(rgb) - qBlue(colorTable[i]);
+                    const int distance = dr * dr + dg * dg + db * db;
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = i;
+                    }
+                }
+                it = mapped.insert(rgb, static_cast<quint8>(best));
+            }
+            dst[x] = *it;
+        }
+    }
+    return result;
 }
 
 void writeTiledTileset(const QString &path, const QString &name, const QString &imagePath, const QSize &imageSize, int tileSize, int columns, const QStringList &tileNames)

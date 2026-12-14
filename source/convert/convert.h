@@ -209,6 +209,20 @@ void checkTileHeight(const SheetTileset &tileset, int currentHeight);
 // checkTileHeight). solName names the SOL in messages.
 void applyTileset(const SheetTileset &tileset, D1Min &min, D1Til &til, D1Sol &sol, const QString &solName, Log &log);
 
+// Number of colors of a palette that belong to the level, the rest are shared by the items, monsters and UI
+constexpr int LEVEL_PALETTE_COLORS = 128;
+// Colors of a shading ramp in the level colors, the game darkens a color by stepping down its ramp
+constexpr int LEVEL_PALETTE_RAMP = 16;
+
+/**
+ * Make the palette of a level from the colors of a sheet without a palette of its own (not 8 bit). The level colors
+ * (the lower 128) become 8 ramps of 16 colors from bright to dark, made from the colors of the sheet, so the game can
+ * light the level by stepping down the ramps. Color 0 stays black, the upper 128 are those of the built-in palette.
+ * Returns the sheet mapped to the level colors, with the indices of pal, transparent pixels are index 255 with a
+ * transparent color.
+ */
+QImage makeLevelPalette(const QImage &sheet, D1Pal &pal);
+
 // Write a Tiled tileset (.tsx) for a sheet of equally sized tiles, the tiles are named after tileNames (unnamed if empty)
 void writeTiledTileset(const QString &path, const QString &name, const QString &imagePath, const QSize &imageSize, int tileSize, int columns, const QStringList &tileNames);
 

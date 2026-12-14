@@ -742,14 +742,35 @@ void sheetToTileset(Options &opts)
         fail("--sol requires --til, the subtiles are renumbered otherwise.");
     }
 
-    std::unique_ptr<D1Pal> pal = loadPalette(opts);
+    // without --palette the tileset gets one: that of an 8 bit sheet, or one made from the colors of other sheets
+    QImage sheet = sheets[0];
+    std::unique_ptr<D1Pal> pal;
+    QString newPalettePath;
+    QString newPaletteSource;
+    if (!opts.palettePath.isEmpty()) {
+        pal = loadPalette(opts);
+    } else {
+        pal = std::make_unique<D1Pal>();
+        newPalettePath = siblingPath(opts.output, "pal");
+        if (sheet.colorCount() != 0) {
+            sheet = sheet.convertToFormat(QImage::Format_Indexed8);
+            const QVector<QRgb> colorTable = sheet.colorTable();
+            for (int i = 0; i < D1PAL_COLORS; i++) {
+                pal->setColor(i, i < colorTable.count() ? QColor(colorTable[i] | 0xFF000000) : QColor(0, 0, 0));
+            }
+            newPaletteSource = "the palette of the sheet";
+        } else {
+            sheet = makeLevelPalette(sheet, *pal);
+            newPaletteSource = "the colors of the sheet";
+        }
+    }
     D1Sol sol;
     if (!solPath.isEmpty() && !sol.load(solPath)) {
         fail("Failed to load " + solPath);
     }
     D1Gfx gfx;
     gfx.setPalette(pal.get());
-    const SheetTileset sheetTileset = readTilesetSheet(sheets[0], sheetPath, opts.tiles, keepNumbering ? &refTiles : nullptr, sol.getSubtileCount(), SUBTILE_WIDTH, opts.subtileHeight, gfx, cliLog);
+    const SheetTileset sheetTileset = readTilesetSheet(sheet, sheetPath, opts.tiles, keepNumbering ? &refTiles : nullptr, sol.getSubtileCount(), SUBTILE_WIDTH, opts.subtileHeight, gfx, cliLog);
     const int tileCount = sheetTileset.tiles.count();
 
     // assemble the tileset
@@ -777,8 +798,14 @@ void sheetToTileset(Options &opts)
     for (const char *extension : { "cel", "min", "til", "sol", "amp" }) {
         ensureWritable(basePath + extension);
     }
+    if (!newPalettePath.isEmpty()) {
+        ensureWritable(newPalettePath);
+    }
     if (!D1CelTileset::save(gfx, opts.output) || !min.save(opts.output) || !til.save(opts.output) || !sol.save(opts.output) || !amp.save(opts.output)) {
         fail("Failed to write the tileset to " + opts.output);
+    }
+    if (!newPalettePath.isEmpty() && !pal->save(newPalettePath)) {
+        fail("Failed to write the palette to " + newPalettePath);
     }
 
     info(QString("Wrote %1 with .min/.til/.sol/.amp: %2 tile(s), %3 subtile(s), %4 frame(s) (%5 before deduplication).")
@@ -787,6 +814,9 @@ void sheetToTileset(Options &opts)
              .arg(sheetTileset.subtiles.count())
              .arg(gfx.getFrameCount())
              .arg(sheetTileset.microCount));
+    if (!newPalettePath.isEmpty()) {
+        info(QString("Wrote the palette %1 from %2, use --palette to map the sheet to an existing one.").arg(newPalettePath, newPaletteSource));
+    }
     if (!solPath.isEmpty()) {
         info("Subtile properties from " + solPath);
     }
@@ -954,6 +984,8 @@ int run(int argc, char *argv[])
         "Sheets have one row per group, so a sprite written as a sheet converts back with --frames and --groups.\n"
         "Tileset sheets hold flat tiles (four subtiles side by side) like the 'Tiles' export of the GUI. Frames are\n"
         "deduplicated, and with --tiles the subtiles too. --til keeps the subtile numbering of an existing tileset.\n"
+        "Without --palette the tileset gets a palette next to it: that of an 8 bit sheet, or else one made from the\n"
+        "colors of the sheet, its level colors in ramps of 16 shades the game can darken for lighting.\n"
         "--isometric writes the tiles as they look in game instead (like the '2.5D MegaTile' export of the GUI), for use in\n"
         "map editors like Tiled, and --specials draws the special frames of the level over them (arches, tree tops).\n"
         "Which subtiles get which special frames is known for the tilesets of the game (listed in the game data),\n"
@@ -973,7 +1005,7 @@ int run(int argc, char *argv[])
         "The tables about the game (the special frames, the monsters and objects of the Tiled tilesets) come from the\n"
         "game data: the built-in one of retail Diablo or Hellfire, or a JSON file of a mod, see --game-data.");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette).", "file");
+    const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette, a tileset made from a sheet gets one of its own).", "file");
     const QCommandLineOption groupsOption({ "g", "groups" }, "Split the frames equally into <n> groups (directions).", "n");
     const QCommandLineOption framesOption({ "f", "frames" }, "Number of frames in the input sheet.", "n");
     const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric, 12 with --monsters, 13 with --objects).", "n");

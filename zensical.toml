@@ -19,6 +19,10 @@ nav = [
     { "Fonts and UI" = [
       { "Restoring the Original Menu Fonts" = "guides/fonts/restoring-original-fonts.md" },
     ]},
+    { "Tilesets" = [
+      { "How Tilesets Work" = "guides/tilesets/how-tilesets-work.md" },
+      { "Creating a Tileset" = "guides/tilesets/creating-a-tileset.md" },
+    ]},
     { "Levels" = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },
     ]},

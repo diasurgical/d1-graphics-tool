@@ -15,6 +15,8 @@ D1GraphicsTool convert -p town.pal town.cel tiles.png
 D1GraphicsTool convert -p town.pal tiles.png new/town.cel --til town.til
 # sheet of flat tiles to a new tileset with deduplicated frames and subtiles
 D1GraphicsTool convert -p town.pal tiles.png new/town.cel --tiles 128
+# the same with a palette made from the colors of the sheet (new/town.pal)
+D1GraphicsTool convert tiles.png new/town.cel --tiles 128
 # tileset to a sheet of 2.5D tiles with the arches drawn in, e.g. for a tileset in Tiled
 D1GraphicsTool convert -p l1.pal l1.cel l1_til.png --isometric --specials l1s.cel --columns 16
 # every tileset of the Tiled kit, written into its tilesets folder, and the DUN files of the game copied into the kit

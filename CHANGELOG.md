@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Command line conversion between sprites (CEL/CL2/CLX) and images
 - Importing sprite sheets
 - Conversion of tile sheets to tilesets, including updating the open tileset
+- Command line conversion of tile sheets to tilesets with a palette made from the sheet
 - Export of tilesets for Tiled, including arches and tree tops
 - Tiled level editing kit, previously diasurgical/modding-tools
 - Export of every tileset of the Tiled kit at once, including monsters and objects, along with the game's DUN files, also for mods
@@ -31,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Packing mods into MPQs, compressed for DevilutionX or uncompressed, also from the command line
 - Guide to editing levels with Tiled
 - Guides to the main window, opening MPQs, opening files, exporting and setting up a mod
+- Guides to how tilesets work and creating a tileset
 - Reference of the game's file formats
 - Documentation website
 - AppImage for Linux and MSI installer for Windows
