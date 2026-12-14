@@ -18,7 +18,7 @@
         <link rel="prev" href="../opening-mpq/">
       
       
-        <link rel="next" href="../mod-setup/">
+        <link rel="next" href="../exporting/">
       
       
         
@@ -513,6 +513,33 @@
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exporting
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -1174,7 +1201,8 @@ see <a href="../opening-mpq/">Opening an MPQ</a>.</p>
 <li><strong>PCX files.</strong> A PCX opens with its own palette. A menu font (<code>fontNNg.pcx</code>, <code>fontNNs.pcx</code>) opens as one frame per
     character if its BIN with the glyph widths (<code>fontNN.bin</code>) is next to it.</li>
 </ul>
-<p>To start from scratch instead, File &gt; New &gt; Sprite and Tileset open an empty sprite or tileset.</p>
+<p>To start from scratch instead, File &gt; New &gt; Sprite and Tileset open an empty sprite or tileset. To get the graphics
+out as images, see <a href="../exporting/">Exporting</a>.</p>
 <h2 id="palettes-and-translations">Palettes and translations<a class="headerlink" href="#palettes-and-translations" title="Permanent link">&para;</a></h2>
 <p>The tool also loads the palettes and translations that go with the file, so it looks as it does in the game:</p>
 <ul>
@@ -1192,7 +1220,8 @@ magenta. Load the right palette with Color &gt; Open Palette, or by dropping the
 <h2 id="open-as">Open As<a class="headerlink" href="#open-as" title="Permanent link">&para;</a></h2>
 <p>File &gt; Open As (Ctrl+Shift+O) opens a CEL, CL2 or CLX with the settings you give. Click Browse to select the file.
 The dialog fills in what Open would work out, and you change what is wrong:</p>
-<p><img alt="The Open As dialog with the cathedral tileset selected" src="../../assets/images/getting-started/open-as.png" /></p>
+<p><img alt="The Open As dialog with the cathedral tileset selected" src="../../assets/images/getting-started/open-as.png#only-light" />
+<img alt="The Open As dialog with the cathedral tileset selected" src="../../assets/images/getting-started/open-as-dark.png#only-dark" /></p>
 <p><strong>Tileset</strong> chooses whether the file is opened as a tileset. With Auto detect it is one if Browse found a MIN, TIL
 and SOL of the same name. Choose YES to open a tileset whose files have other names or are in other folders, and
 select them under Tileset Settings. Choose NO to open the CEL as a plain sprite.</p>
