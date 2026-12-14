@@ -25,6 +25,7 @@ nav = [
       { "Updating a Tileset from a Sheet" = "guides/tilesets/updating-from-a-sheet.md" },
       { "Editing a Tileset" = "guides/tilesets/editing-a-tileset.md" },
       { "Tileset Properties" = "guides/tilesets/tileset-properties.md" },
+      { "Special Frames" = "guides/tilesets/special-frames.md" },
     ]},
     { "Levels" = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },

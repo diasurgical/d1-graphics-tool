@@ -46,7 +46,7 @@ square with transparent pixels. The Frame properties tab shows the shape of the 
 
 Some tilesets have a second CEL with special frames (`l1s.cel` for `l1.cel`), which the game draws over some
 subtiles after the characters: the arches of doorways and the tree tops in town. See
-[Exporting](../../getting-started/exporting.md#special-frames).
+[Special Frames](special-frames.md).
 
 ## Colors
 

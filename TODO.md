@@ -32,10 +32,6 @@ its tilesets, so the two should live and be released together. This repository k
 The docs should grow a set of task guides, written one at a time, each with screenshots. Add each to the nav under its
 group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Palettes, Levels, 3D Rendering).
 
-#### Tilesets
-
-- Special frames: arches and tree tops, the special map, drawing them in exports.
-
 #### Sprites
 
 - Creating a sprite: monster, NPC/towner, object, missile, with groups per direction (8 or 16) and the animation
