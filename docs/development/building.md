@@ -1,8 +1,9 @@
 # Building from Source
 
 The tool needs CMake, a C++20 compiler and Qt 5.15 or Qt 6 (only the Widgets module).
-zlib and bzip2 are optional, they are only needed to read MPQs that were repacked with them (the ones of the game don't use them).
-The MPQ library [mpqfs](https://github.com/diasurgical/mpqfs) is downloaded when configuring. To build offline, download its archive (the URL is in `CMakeLists.txt`), extract it and pass `-DFETCHCONTENT_SOURCE_DIR_MPQFS=<folder>`.
+zlib and bzip2 are used to read repacked MPQs and to pack mods for DevilutionX, the system's are used if there are any,
+otherwise they are downloaded.
+The MPQ library [mpqfs](https://github.com/diasurgical/mpqfs) is downloaded when configuring. To build offline, download its archive (the URL is in `CMakeLists.txt`), extract it and pass `-DFETCHCONTENT_SOURCE_DIR_MPQFS=<folder>` (and `-DFETCHCONTENT_SOURCE_DIR_ZLIB=<folder>` / `-DFETCHCONTENT_SOURCE_DIR_BZIP2=<folder>` for the ones the system doesn't have).
 
 Install the dependencies:
 

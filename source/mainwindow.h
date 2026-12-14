@@ -204,6 +204,7 @@ private slots:
 
     void on_actionExportAll_triggered();
     void on_actionExportTiledTilesets_triggered();
+    void on_actionPackMod_triggered();
 
     void on_actionAbout_triggered();
     void on_actionAbout_Qt_triggered();

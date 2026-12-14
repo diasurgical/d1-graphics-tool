@@ -31,6 +31,7 @@
 #include "d1formats/d1celtileset.h"
 #include "d1formats/d1cl2.h"
 #include "d1formats/d1pcx.h"
+#include "mpq/mpqpacker.h"
 #include "palette/monstertrnvariants.h"
 #include "ui_mainwindow.h"
 #include "widgets/palettewidget.h"
@@ -1902,6 +1903,51 @@ void MainWindow::on_actionExportTiledTilesets_triggered()
 {
     this->batchExportDialog.initialize(BatchExportDialog::Mode::TiledTilesets, &this->gameData, QString());
     this->batchExportDialog.show();
+}
+
+void MainWindow::on_actionPackMod_triggered()
+{
+    const QString folder = QFileDialog::getExistingDirectory(this, "Select Mod Folder", this->lastFilePath, QFileDialog::ShowDirsOnly);
+    if (folder.isEmpty()) {
+        return;
+    }
+    const QString output = MpqPacker::defaultOutput(folder);
+    if (QFileInfo::exists(output)
+        && QMessageBox::question(this, "Confirmation", QString("%1 already exists. Do you want to replace it?").arg(QDir::toNativeSeparators(output)), QMessageBox::Yes | QMessageBox::No) != QMessageBox::Yes) {
+        return;
+    }
+
+    QProgressDialog progressDialog("Packing...", "Cancel", 0, 0, this);
+    progressDialog.setWindowTitle("Pack Mod to MPQ");
+    progressDialog.setWindowModality(Qt::WindowModal);
+    progressDialog.setMinimumDuration(0);
+    const MpqPacker::Progress progress = [&progressDialog](int done, int total, const QString &file) {
+        progressDialog.setMaximum(total);
+        progressDialog.setValue(done);
+        progressDialog.setLabelText(file.isEmpty() ? QString("Packing...") : QString("Packing %1").arg(QDir::toNativeSeparators(file)));
+        QApplication::processEvents();
+        return !progressDialog.wasCanceled();
+    };
+
+    MpqPacker::Report report;
+    QString error;
+    const MpqPacker::Profile profile = MpqPacker::profileFromName(Config::value("MpqPacking").toString());
+    const bool packed = MpqPacker::pack(folder, output, profile, progress, report, error);
+    progressDialog.close();
+    if (!packed) {
+        if (!error.isEmpty()) {
+            QMessageBox::critical(this, "Error", error);
+        }
+        return;
+    }
+
+    QMessageBox summary(QMessageBox::Information, "Pack Mod to MPQ", MpqPacker::summary(output, report), QMessageBox::Ok, this);
+    const QStringList details = MpqPacker::details(report);
+    if (!details.isEmpty()) {
+        summary.setIcon(QMessageBox::Warning);
+        summary.setDetailedText(details.join('\n'));
+    }
+    summary.exec();
 }
 
 void MainWindow::on_actionAbout_triggered()

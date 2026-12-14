@@ -5,6 +5,7 @@
 
 #include "config/config.h"
 #include "gamedata/gamedata.h"
+#include "mpq/mpqpacker.h"
 #include "ui_settingsdialog.h"
 
 SettingsDialog::SettingsDialog(QWidget *parent)
@@ -42,6 +43,9 @@ void SettingsDialog::initialize()
     this->ui->gameDataComboBox->setCurrentText(gameData);
 
     this->ui->monsterDataPathLineEdit->setText(Config::value("MonsterDataPath").toString());
+
+    // the items are in the order of the profiles
+    this->ui->mpqPackingComboBox->setCurrentIndex(static_cast<int>(MpqPacker::profileFromName(Config::value("MpqPacking").toString())));
 }
 
 void SettingsDialog::on_defaultPaletteColorPushButton_clicked()
@@ -117,6 +121,10 @@ void SettingsDialog::on_settingsOkButton_clicked()
 
     // MonsterDataPath
     Config::insert("MonsterDataPath", this->ui->monsterDataPathLineEdit->text().trimmed());
+
+    // MpqPacking
+    const bool compatible = this->ui->mpqPackingComboBox->currentIndex() == static_cast<int>(MpqPacker::Profile::Compatible);
+    Config::insert("MpqPacking", compatible ? MpqPacker::COMPATIBLE : MpqPacker::DEVILUTIONX);
 
     Config::storeConfiguration();
 

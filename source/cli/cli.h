@@ -1,6 +1,6 @@
 #pragma once
 
-// Command line interface for batch conversions (D1GraphicsTool convert ...)
+// Command line interface for batch conversions and packing (D1GraphicsTool convert/pack ...)
 namespace Cli {
 
 // Whether the arguments request the command line interface instead of the GUI

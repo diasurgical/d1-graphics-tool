@@ -31,6 +31,16 @@ D1GraphicsTool convert --all diabdat/ images/
 D1GraphicsTool convert --all DIABDAT.MPQ images/
 ```
 
+`pack` packs a mod folder into an MPQ, by default named after the folder and next to it. A `(listfile)` in the folder
+selects the files, otherwise every file under it is packed:
+
+```sh
+# as small as DevilutionX can read
+D1GraphicsTool pack mymod/
+# without compression, for other MPQ tools, to a given file
+D1GraphicsTool pack --compression compatible mymod/ build/mymod.mpq
+```
+
 ## Special frames
 
 The game draws some frames of a separate CEL (`l1s.cel`, `l2s.cel`, `l5s.cel`, `towndata/towns.cel`) over some subtiles: the arches of the doorways in the dungeons and the tree tops in town. `--specials` draws them into the exported tiles. Which subtiles get which frame is listed in the [game data](game-data.md) for the tilesets of the game, picked by the name of the tileset (`town`, `l1`, `l2` or `l5`). For other tilesets, pass a map with `--specials-map`:

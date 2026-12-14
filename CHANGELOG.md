@@ -28,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Resizing all frames of a sprite
 - Applying translations to the colors of a sprite
 - Guide to restoring the original menu fonts in DevilutionX
+- Packing mods into MPQs, compressed for DevilutionX or uncompressed, also from the command line
 - Guide to editing levels with Tiled
 - Guides to the main window, opening MPQs, opening files, exporting and setting up a mod
 - Reference of the game's file formats

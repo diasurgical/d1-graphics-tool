@@ -162,6 +162,8 @@
     </property>
     <addaction name="actionExportAll"/>
     <addaction name="actionExportTiledTilesets"/>
+    <addaction name="separator"/>
+    <addaction name="actionPackMod"/>
    </widget>
    <widget class="QMenu" name="menuTileset">
     <property name="enabled">
@@ -345,6 +347,14 @@
    </property>
    <property name="toolTip">
     <string>Export the levels, monsters and objects of the game as tilesets for the Tiled level editing kit</string>
+   </property>
+  </action>
+  <action name="actionPackMod">
+   <property name="text">
+    <string>Pack Mod to MPQ...</string>
+   </property>
+   <property name="toolTip">
+    <string>Pack the files of a mod folder into an MPQ next to it, with the compression selected in the settings</string>
    </property>
   </action>
   <action name="actionUpdateFromSheet_Tileset">

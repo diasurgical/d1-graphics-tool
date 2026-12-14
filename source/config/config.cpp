@@ -78,6 +78,12 @@ void Config::loadConfiguration()
         configurationModified = true;
     }
 
+    // how mods are packed into MPQs
+    if (!theConfig.contains("MpqPacking")) {
+        theConfig.insert("MpqPacking", "devilutionx");
+        configurationModified = true;
+    }
+
     // the MPQs (or folders) of the game and the mods, the first over the ones after it
     if (!theConfig.contains("GameFiles")) {
         theConfig.insert("GameFiles", QJsonArray());

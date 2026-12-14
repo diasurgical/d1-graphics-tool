@@ -233,5 +233,15 @@ it has a Lua script at `lua/mods/mymod/init.lua`; for a mod without one, add it 
 mymod=1
 ```
 
+To share the mod, pack the folder into an MPQ with Tools > Pack Mod to MPQ...: select the folder, and `mymod.mpq` is
+written next to it. By default it is compressed as small as DevilutionX can read; for other MPQ tools, pick None under
+Settings > Mod packing. A `(listfile)` in the folder selects which files go in, otherwise every file under the folder
+does. Files whose names can't be used in an MPQ (not ASCII, or two files in the folder whose names only differ in upper/lower case) and entries of
+the listfile that aren't in the folder are listed when it's done. On the command line:
+
+```sh
+D1GraphicsTool pack path/to/mymod
+```
+
 New monsters, objects and levels also need DevilutionX to know about them, in its data files (`txtdata`) or Lua; the
 graphics alone only replace what is already there.

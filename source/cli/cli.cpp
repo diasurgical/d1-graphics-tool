@@ -35,6 +35,7 @@
 #include "d1formats/d1til.h"
 #include "gamedata/gamedata.h"
 #include "mpq/mpqarchive.h"
+#include "mpq/mpqpacker.h"
 #include "palette/d1pal.h"
 
 namespace Cli {
@@ -44,6 +45,7 @@ namespace {
 using namespace Convert;
 
 constexpr const char *COMMAND = "convert";
+constexpr const char *PACK_COMMAND = "pack";
 constexpr int DEFAULT_FRAME_DELAY = 50;
 
 void print(FILE *stream, const QString &text)
@@ -831,12 +833,83 @@ int printApplicationHelp(const char *program)
                           "\n"
                           "Commands:\n"
                           "  %2  Convert between Diablo graphics and standard image formats.\n"
+                          "  %3     Pack a mod folder into an MPQ.\n"
                           "\n"
                           "Options:\n"
                           "  -h, --help  Displays this help.\n"
                           "\n"
                           "Run '%1 %2 --help' for the options of a command.")
-                      .arg(name, COMMAND));
+                      .arg(name, COMMAND, PACK_COMMAND));
+    return 0;
+}
+
+int runPack(const QCoreApplication &app)
+{
+    QCommandLineParser parser;
+    parser.setApplicationDescription(
+        "Pack a mod folder into an MPQ.\n"
+        "\n"
+        "A (listfile) in the folder selects the files to pack, otherwise every file under the folder is packed. The\n"
+        "archive gets a (listfile) of the packed files. Files that can not be packed (names that are not ASCII, or only\n"
+        "differ in case from another file) and the entries of the listfile that are not found are reported.");
+    const QCommandLineOption helpOption = parser.addHelpOption();
+    const QCommandLineOption compressionOption("compression",
+        QString("%1: as small as DevilutionX can read (default), or %2: no compression, readable by any MPQ tool.").arg(MpqPacker::DEVILUTIONX, MpqPacker::COMPATIBLE), "profile");
+    const QCommandLineOption verboseOption({ "v", "verbose" }, "List every packed file.");
+    parser.addOption(compressionOption);
+    parser.addOption(verboseOption);
+    parser.addPositionalArgument("folder", "The folder of the mod.", "<folder>");
+    parser.addPositionalArgument("output", "The MPQ to write (default: the folder name with .mpq, next to the folder).", "[<output.mpq>]");
+
+    QStringList arguments = app.arguments();
+    arguments.removeAt(1);
+    const QString usageHint = QString("Run '%1 %2 --help' for usage.").arg(QFileInfo(arguments[0]).fileName(), PACK_COMMAND);
+    if (!parser.parse(arguments)) {
+        print(stderr, parser.errorText());
+        print(stderr, usageHint);
+        return 2;
+    }
+    if (parser.isSet(helpOption)) {
+        QString help = parser.helpText();
+        const int optionsPos = help.indexOf("[options]");
+        if (optionsPos >= 0) {
+            help.insert(optionsPos, QString(PACK_COMMAND) + " ");
+        }
+        fputs(help.toLocal8Bit().constData(), stdout);
+        return 0;
+    }
+    const QStringList positional = parser.positionalArguments();
+    if (positional.isEmpty() || positional.count() > 2) {
+        print(stderr, "Expected a folder and optionally an output.\n" + usageHint);
+        return 2;
+    }
+    const QString compression = parser.value(compressionOption);
+    if (!compression.isEmpty() && compression.compare(MpqPacker::DEVILUTIONX, Qt::CaseInsensitive) != 0 && compression.compare(MpqPacker::COMPATIBLE, Qt::CaseInsensitive) != 0) {
+        print(stderr, QString("Error: --compression expects %1 or %2.").arg(MpqPacker::DEVILUTIONX, MpqPacker::COMPATIBLE));
+        return 2;
+    }
+    verboseOutput = parser.isSet(verboseOption);
+
+    const QString folder = positional[0];
+    const QString output = positional.count() > 1 ? positional[1] : MpqPacker::defaultOutput(folder);
+    const MpqPacker::Progress progress = [](int done, int total, const QString &file) {
+        (void)done;
+        (void)total;
+        if (verboseOutput && !file.isEmpty()) {
+            info(QDir::toNativeSeparators(file));
+        }
+        return true;
+    };
+    MpqPacker::Report report;
+    QString error;
+    if (!MpqPacker::pack(folder, output, MpqPacker::profileFromName(compression), progress, report, error)) {
+        print(stderr, "Error: " + error);
+        return 1;
+    }
+    for (const QString &line : MpqPacker::details(report)) {
+        warn(line);
+    }
+    info(MpqPacker::summary(output, report));
     return 0;
 }
 
@@ -844,7 +917,7 @@ int printApplicationHelp(const char *program)
 
 bool isCliInvocation(int argc, char *argv[])
 {
-    return argc > 1 && (qstrcmp(argv[1], COMMAND) == 0 || isHelpRequest(argv[1]));
+    return argc > 1 && (qstrcmp(argv[1], COMMAND) == 0 || qstrcmp(argv[1], PACK_COMMAND) == 0 || isHelpRequest(argv[1]));
 }
 
 int run(int argc, char *argv[])
@@ -858,6 +931,9 @@ int run(int argc, char *argv[])
 
     QCoreApplication app(argc, argv);
     qInstallMessageHandler(messageHandler);
+    if (qstrcmp(argv[1], PACK_COMMAND) == 0) {
+        return runPack(app);
+    }
 
     QCommandLineParser parser;
     parser.setApplicationDescription(

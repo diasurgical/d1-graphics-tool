@@ -23,22 +23,74 @@ endif()
 
 include_directories(source/)
 
-# MPQ reading. The MPQs of the game only use PKWARE compression, which is built in, zlib and bzip2 are used when
-# available for repacked MPQs. For offline builds, pass the extracted archive with -DFETCHCONTENT_SOURCE_DIR_MPQFS=<dir>.
+# MPQ reading and packing. The MPQs of the game only use PKWARE compression, which is built in. zlib and bzip2 are
+# always built in too, as DevilutionX reads them and packing mods for it uses them, so they are downloaded where the
+# system has none. For offline builds, pass the extracted archives with -DFETCHCONTENT_SOURCE_DIR_MPQFS=<dir>,
+# -DFETCHCONTENT_SOURCE_DIR_ZLIB=<dir> and -DFETCHCONTENT_SOURCE_DIR_BZIP2=<dir>.
 include(FetchContent)
 if(POLICY CMP0135)
     # timestamps of the extracted files from the time of extraction, so changing the URL rebuilds
     cmake_policy(SET CMP0135 NEW)
 endif()
 FetchContent_Declare(mpqfs
-    URL https://github.com/diasurgical/mpqfs/archive/ee29f596bd01822ae0edf01bcf3564cb9e6ea781.tar.gz
-    URL_HASH SHA256=427fa3f544e285f80aa2bbc44b1f86b80c4e9de6bbb00603b49e703598fd0eeb
+    URL https://github.com/diasurgical/mpqfs/archive/5b28b0a50a96ed05bc470948a0c038fc668d7da1.tar.gz
+    URL_HASH SHA256=152475e8058ff1f5e6127f48c6a4d0f4a4a2b77048a3943999614e35a24f3890
 )
 set(BUILD_TESTING OFF)
 find_package(ZLIB QUIET)
 find_package(BZip2 QUIET)
-set(MPQFS_USE_ZLIB ${ZLIB_FOUND})
-set(MPQFS_USE_BZIP2 ${BZIP2_FOUND})
+if(NOT ZLIB_FOUND)
+    FetchContent_Declare(zlib
+        URL https://github.com/madler/zlib/releases/download/v1.3.1/zlib-1.3.1.tar.gz
+        URL_HASH SHA256=9a93b2b7dfdac77ceba5a558a580e74667dd6fede4585b91eefb60f03b72df23
+        # only download it, the library is defined below without zlib's install rules and examples
+        SOURCE_SUBDIR no-cmake-project
+    )
+    FetchContent_MakeAvailable(zlib)
+    enable_language(C)
+    add_library(ZLIB STATIC
+        ${zlib_SOURCE_DIR}/adler32.c
+        ${zlib_SOURCE_DIR}/compress.c
+        ${zlib_SOURCE_DIR}/crc32.c
+        ${zlib_SOURCE_DIR}/deflate.c
+        ${zlib_SOURCE_DIR}/infback.c
+        ${zlib_SOURCE_DIR}/inffast.c
+        ${zlib_SOURCE_DIR}/inflate.c
+        ${zlib_SOURCE_DIR}/inftrees.c
+        ${zlib_SOURCE_DIR}/trees.c
+        ${zlib_SOURCE_DIR}/uncompr.c
+        ${zlib_SOURCE_DIR}/zutil.c
+    )
+    target_include_directories(ZLIB PUBLIC ${zlib_SOURCE_DIR})
+    add_library(ZLIB::ZLIB ALIAS ZLIB)
+endif()
+if(NOT BZIP2_FOUND)
+    FetchContent_Declare(bzip2
+        URL https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz
+        URL_HASH SHA256=ab5a03176ee106d3f0fa90e381da478ddae405918153cca248e682cd0c4a2269
+    )
+    # the archive has no CMake project, so this only downloads it
+    FetchContent_MakeAvailable(bzip2)
+    enable_language(C)
+    # without stdio, bzip2 expects the application to handle its internal errors
+    file(WRITE ${CMAKE_CURRENT_BINARY_DIR}/bz_internal_error.c "#include <stdlib.h>\nvoid bz_internal_error(int errcode) { (void)errcode; abort(); }\n")
+    add_library(BZip2 STATIC
+        ${bzip2_SOURCE_DIR}/blocksort.c
+        ${bzip2_SOURCE_DIR}/bzlib.c
+        ${bzip2_SOURCE_DIR}/compress.c
+        ${bzip2_SOURCE_DIR}/crctable.c
+        ${bzip2_SOURCE_DIR}/decompress.c
+        ${bzip2_SOURCE_DIR}/huffman.c
+        ${bzip2_SOURCE_DIR}/randtable.c
+        ${CMAKE_CURRENT_BINARY_DIR}/bz_internal_error.c
+    )
+    target_compile_definitions(BZip2 PUBLIC BZ_NO_STDIO)
+    target_include_directories(BZip2 PUBLIC ${bzip2_SOURCE_DIR})
+    add_library(BZip2::BZip2 ALIAS BZip2)
+endif()
+set(MPQFS_USE_ZLIB ON)
+set(MPQFS_USE_BZIP2 ON)
+set(MPQFS_WRITER_EX ON)
 FetchContent_MakeAvailable(mpqfs)
 
 set(PROJECT_SOURCES
@@ -64,6 +116,7 @@ set(PROJECT_SOURCES
         source/gamedata/gamedata.cpp
         source/mpq/gamefiles.cpp
         source/mpq/mpqarchive.cpp
+        source/mpq/mpqpacker.cpp
         source/d1formats/d1sol.cpp
         source/d1formats/d1specials.cpp
         source/d1formats/d1til.cpp

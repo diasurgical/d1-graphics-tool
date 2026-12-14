@@ -253,6 +253,45 @@
     </widget>
    </item>
    <item>
+    <widget class="QGroupBox" name="mpqPackingGroupBox">
+     <property name="title">
+      <string>Mod packing</string>
+     </property>
+     <layout class="QGridLayout" name="mpqPackingGridLayout">
+      <item row="0" column="0">
+       <widget class="QLabel" name="mpqPackingLabel">
+        <property name="text">
+         <string>Compression:</string>
+        </property>
+       </widget>
+      </item>
+      <item row="0" column="1">
+       <widget class="QComboBox" name="mpqPackingComboBox">
+        <property name="minimumSize">
+         <size>
+          <width>200</width>
+          <height>0</height>
+         </size>
+        </property>
+        <property name="toolTip">
+         <string>How Tools &gt; Pack Mod to MPQ compresses the files: as small as DevilutionX can read, or not at all, which any MPQ tool can read</string>
+        </property>
+        <item>
+         <property name="text">
+          <string>DevilutionX (smallest)</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>None (most compatible)</string>
+         </property>
+        </item>
+       </widget>
+      </item>
+     </layout>
+    </widget>
+   </item>
+   <item>
     <widget class="QGroupBox" name="monsterDataGroupBox">
      <property name="title">
       <string>Monster variants</string>

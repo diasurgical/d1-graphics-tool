@@ -99,6 +99,7 @@ File > Settings:
 | Default zoom | The zoom that graphics open with |
 | Zoom out when opening graphics that don't fit | Opens large graphics, like load screens, at a zoom that fits the window |
 | Game data | Which palettes, translations and monsters go with the files of the game: the built-in ones of Diablo or Hellfire, or a JSON file of your mod, see [Setting Up for Modding](mod-setup.md) |
+| Mod packing | How Tools > Pack Mod to MPQ... compresses: as small as DevilutionX can read, or None for other MPQ tools |
 | Monster variants | DevilutionX's monster data folder, used for the Variant dropdown instead of the game data |
 
 The game data applies to the files opened after it is changed.
