@@ -14,6 +14,7 @@
 #include <QImageReader>
 #include <QImageWriter>
 #include <QPainter>
+#include <QTemporaryDir>
 #include <QXmlStreamWriter>
 
 #include "d1formats/d1cel.h"
@@ -1234,6 +1235,77 @@ std::unique_ptr<MpqArchive> extractMpq(const QString &mpqPath, const std::functi
     *extractedFiles = files.count();
     *readErrors = allReadErrors.count();
     return archive;
+}
+
+std::unique_ptr<QTemporaryDir> mergeSources(const QStringList &sources, const std::function<bool(const QString &)> &wanted, Log &log, int *readErrors)
+{
+    auto merged = std::make_unique<QTemporaryDir>();
+    if (!merged->isValid()) {
+        fail("Failed to create a temporary folder: " + merged->errorString());
+    }
+    auto isWanted = [&wanted](const QString &file) {
+        const QString suffix = QFileInfo(file).suffix().toLower();
+        // the palettes and translations are needed to draw the graphics
+        return suffix == "pal" || suffix == "trn" || wanted(file);
+    };
+    auto targetOf = [&merged](const QString &file) {
+        const QString target = merged->path() + "/" + file.toLower();
+        if (!QDir().mkpath(QFileInfo(target).absolutePath())) {
+            fail(QString("Failed to create the folder of %1.").arg(QDir::toNativeSeparators(target)));
+        }
+        // the file of a source before is replaced
+        QFile::remove(target);
+        return target;
+    };
+
+    *readErrors = 0;
+    for (const QString &source : sources) {
+        step(log, 0, 1);
+        if (QFileInfo(source).isDir()) {
+            const QDir root(QDir::cleanPath(QFileInfo(source).absoluteFilePath()));
+            QDirIterator it(root.path(), QDir::Files, QDirIterator::Subdirectories);
+            while (it.hasNext()) {
+                const QString path = it.next();
+                const QString file = root.relativeFilePath(path);
+                if (isWanted(file) && !QFile::copy(path, targetOf(file))) {
+                    fail(QString("Failed to copy %1.").arg(QDir::toNativeSeparators(path)));
+                }
+            }
+            continue;
+        }
+        if (!QFileInfo(source).isFile()) {
+            fail("Input not found: " + QDir::toNativeSeparators(source));
+        }
+        if (!MpqArchive::isMpqPath(source)) {
+            fail(QDir::toNativeSeparators(source) + " is not an MPQ archive.");
+        }
+        MpqArchive archive;
+        QString error;
+        if (!archive.open(source, error)) {
+            fail(error);
+        }
+        QStringList files;
+        for (const QString &file : archive.files()) {
+            if (isWanted(file)) {
+                files.append(file);
+            }
+        }
+        for (int j = 0; j < files.count(); j++) {
+            step(log, j, files.count());
+            QByteArray data;
+            if (!archive.readFile(files[j], data, error)) {
+                log.warn(error);
+                (*readErrors)++;
+                continue;
+            }
+            const QString target = targetOf(files[j]);
+            QFile output(target);
+            if (!output.open(QIODevice::WriteOnly) || output.write(data) != data.size()) {
+                fail(QString("Failed to write %1: %2").arg(QDir::toNativeSeparators(target), output.errorString()));
+            }
+        }
+    }
+    return merged;
 }
 
 } // namespace Convert

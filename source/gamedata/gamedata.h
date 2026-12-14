@@ -6,6 +6,8 @@
 
 #include "d1formats/d1specials.h"
 
+class GameFiles;
+
 /**
  * The tables about the files of a game that mods might change: which palettes and translations a graphics file is
  * shown with, the monster types and unique monsters with their translations, the special frames of the tilesets and
@@ -93,8 +95,9 @@ public:
     // The folders under which relativePath matches the end of filePath by a pattern of files, closest first
     static QStringList findRoots(const QString &filePath, const QStringList &patterns);
 
-    // The palettes and translations of the first file mapping that matches filePath and whose files exist
-    FileAssets assetsFor(const QString &filePath) const;
+    // The palettes and translations of the first file mapping that matches filePath and whose files exist. The files
+    // are looked up next to filePath, and else in gameFiles if given (see GameFiles::resolve).
+    FileAssets assetsFor(const QString &filePath, GameFiles *gameFiles = nullptr) const;
     // The special frames the game draws on a tileset. Returns false if there are none.
     bool specialsFor(const QString &celFilePath, D1Specials &result) const;
     const Monster *findMonster(const QString &id) const;

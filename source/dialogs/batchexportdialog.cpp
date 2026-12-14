@@ -9,10 +9,14 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QImageWriter>
+#include <QJsonArray>
+#include <QTemporaryDir>
 #include <QVBoxLayout>
 
+#include "config/config.h"
 #include "convert/convert.h"
 #include "gamedata/gamedata.h"
+#include "mpq/gamefiles.h"
 #include "mpq/mpqarchive.h"
 #include "palette/d1pal.h"
 
@@ -78,6 +82,19 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
     hellfireLayout->addWidget(hellfireMpqButton);
     this->hellfireLabel = new QLabel("Hellfire:");
     pathsLayout->addRow(this->hellfireLabel, this->hellfireWidget);
+    this->modWidget = new QWidget();
+    auto *modLayout = new QHBoxLayout(this->modWidget);
+    modLayout->setContentsMargins(0, 0, 0, 0);
+    this->modEdit = new QLineEdit();
+    this->modEdit->setPlaceholderText("The folder or MPQ of a mod (optional)");
+    this->modEdit->setToolTip("The files of the mod are used over the ones of the game, as the game does");
+    auto *modFolderButton = new QPushButton("Folder...");
+    auto *modMpqButton = new QPushButton("MPQ...");
+    modLayout->addWidget(this->modEdit);
+    modLayout->addWidget(modFolderButton);
+    modLayout->addWidget(modMpqButton);
+    this->modLabel = new QLabel("Mod:");
+    pathsLayout->addRow(this->modLabel, this->modWidget);
     auto *outputLayout = new QHBoxLayout();
     this->outputEdit = new QLineEdit();
     this->outputButton = new QPushButton("Browse...");
@@ -140,6 +157,8 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
     QObject::connect(this->sourceEdit, &QLineEdit::editingFinished, this, &BatchExportDialog::suggestHellfireSource);
     QObject::connect(hellfireFolderButton, &QPushButton::clicked, this, &BatchExportDialog::browseHellfireFolder);
     QObject::connect(hellfireMpqButton, &QPushButton::clicked, this, &BatchExportDialog::browseHellfireMpq);
+    QObject::connect(modFolderButton, &QPushButton::clicked, this, &BatchExportDialog::browseModFolder);
+    QObject::connect(modMpqButton, &QPushButton::clicked, this, &BatchExportDialog::browseModMpq);
     QObject::connect(this->outputButton, &QPushButton::clicked, this, &BatchExportDialog::browseOutput);
     QObject::connect(this->exportButton, &QPushButton::clicked, this, &BatchExportDialog::run);
     QObject::connect(this->buttons, &QDialogButtonBox::rejected, this, &BatchExportDialog::reject);
@@ -152,8 +171,30 @@ void BatchExportDialog::initialize(Mode m, const GameData *gd, const QString &de
     }
     this->mode = m;
     this->gameData = gd;
+    // the MPQs of Manage MPQs: the game, Hellfire, and the mod over them
+    QString diablo;
+    QString hellfire;
+    QString mod;
+    const QJsonArray sources = Config::value("GameFiles").toArray();
+    for (int i = 0; i < sources.count(); i++) {
+        const QString source = sources[i].toString();
+        const int order = GameFiles::loadOrder(source);
+        if (order == 0 && diablo.isEmpty()) {
+            diablo = source;
+        } else if (QFileInfo(source).fileName().compare("hellfire.mpq", Qt::CaseInsensitive) == 0 && hellfire.isEmpty()) {
+            hellfire = source;
+        } else if (order == 2 && i == 0) {
+            mod = source;
+        }
+    }
     if (this->sourceEdit->text().isEmpty()) {
-        this->sourceEdit->setText(QDir::toNativeSeparators(defaultSource));
+        this->sourceEdit->setText(QDir::toNativeSeparators(!diablo.isEmpty() ? diablo : defaultSource));
+    }
+    if (this->hellfireEdit->text().isEmpty()) {
+        this->hellfireEdit->setText(QDir::toNativeSeparators(hellfire));
+    }
+    if (this->modEdit->text().isEmpty()) {
+        this->modEdit->setText(QDir::toNativeSeparators(mod));
     }
     this->suggestHellfireSource();
 
@@ -163,6 +204,8 @@ void BatchExportDialog::initialize(Mode m, const GameData *gd, const QString &de
     this->formatComboBox->setVisible(allGraphics);
     this->hellfireLabel->setVisible(!allGraphics);
     this->hellfireWidget->setVisible(!allGraphics);
+    this->modLabel->setVisible(!allGraphics);
+    this->modWidget->setVisible(!allGraphics);
     this->levelsCheckBox->setVisible(!allGraphics);
     this->monstersCheckBox->setVisible(!allGraphics);
     this->objectsCheckBox->setVisible(!allGraphics);
@@ -235,6 +278,22 @@ void BatchExportDialog::browseHellfireMpq()
     }
 }
 
+void BatchExportDialog::browseModFolder()
+{
+    const QString path = QFileDialog::getExistingDirectory(this, "Select Mod Folder", this->modEdit->text(), QFileDialog::ShowDirsOnly);
+    if (!path.isEmpty()) {
+        this->modEdit->setText(QDir::toNativeSeparators(path));
+    }
+}
+
+void BatchExportDialog::browseModMpq()
+{
+    const QString path = QFileDialog::getOpenFileName(this, "Select the MPQ of the Mod", this->modEdit->text(), "MPQ Files (*.mpq *.MPQ)");
+    if (!path.isEmpty()) {
+        this->modEdit->setText(QDir::toNativeSeparators(path));
+    }
+}
+
 void BatchExportDialog::suggestHellfireSource()
 {
     const QString source = QDir::fromNativeSeparators(this->sourceEdit->text().trimmed());
@@ -263,7 +322,7 @@ void BatchExportDialog::setRunning(bool r)
     this->running = r;
     this->canceled = false;
     for (QWidget *widget : { static_cast<QWidget *>(this->sourceEdit), static_cast<QWidget *>(this->sourceFolderButton),
-             static_cast<QWidget *>(this->sourceMpqButton), static_cast<QWidget *>(this->hellfireWidget), static_cast<QWidget *>(this->outputEdit),
+             static_cast<QWidget *>(this->sourceMpqButton), static_cast<QWidget *>(this->hellfireWidget), static_cast<QWidget *>(this->modWidget), static_cast<QWidget *>(this->outputEdit),
              static_cast<QWidget *>(this->outputButton), static_cast<QWidget *>(this->settingsGroupBox),
              static_cast<QWidget *>(this->exportButton) }) {
         widget->setEnabled(!r);
@@ -277,6 +336,7 @@ void BatchExportDialog::run()
     const QString output = QDir::fromNativeSeparators(this->outputEdit->text().trimmed());
     const bool tiled = this->mode == Mode::TiledTilesets;
     const QString hellfire = tiled ? QDir::fromNativeSeparators(this->hellfireEdit->text().trimmed()) : QString();
+    const QString mod = tiled ? QDir::fromNativeSeparators(this->modEdit->text().trimmed()) : QString();
     Convert::TiledKitParts parts;
     parts.levels = this->levelsCheckBox->isChecked();
     parts.monsters = this->monstersCheckBox->isChecked();
@@ -304,6 +364,9 @@ void BatchExportDialog::run()
         if (!hellfire.isEmpty() && !QFileInfo::exists(hellfire)) {
             Convert::fail(QDir::toNativeSeparators(hellfire) + " does not exist, select HELLFIRE.MPQ or the folder it is extracted to.");
         }
+        if (!mod.isEmpty() && !QFileInfo::exists(mod)) {
+            Convert::fail(QDir::toNativeSeparators(mod) + " does not exist, select the folder or the MPQ of the mod.");
+        }
 
         // an MPQ is extracted to a temporary folder, the files the export needs only
         std::unique_ptr<MpqArchive> mpq;
@@ -322,20 +385,39 @@ void BatchExportDialog::run()
             archive = Convert::extractMpq(path, wanted, log, &extractedFiles, &errors);
             return archive->extractFolder();
         };
-        const QString sourceName = QDir::toNativeSeparators(source);
-        const QString folder = extract(
-            source, [&](const QString &file) {
-                if (!tiled) {
-                    return Convert::isExportAllFile(file);
-                }
-                return Convert::isTiledKitFile(file, false, parts);
-            },
-            mpq, readErrors);
-        const QString hellfireName = QDir::toNativeSeparators(hellfire);
+        QString sourceName = QDir::toNativeSeparators(source);
+        QString hellfireName = QDir::toNativeSeparators(hellfire);
+        QString folder;
         QString hellfireFolder;
-        if (tiled && (parts.levels || parts.dunFiles) && !hellfire.isEmpty()) {
-            hellfireFolder = extract(
-                hellfire, [&parts](const QString &file) { return Convert::isTiledKitFile(file, true, parts); }, hellfireMpq, hellfireReadErrors);
+        // with a mod, the files of the game and the mod are merged, as the game sees them
+        std::unique_ptr<QTemporaryDir> merged;
+        if (!mod.isEmpty()) {
+            this->statusLabel->setText("Merging the files of the mod with the ones of the game...");
+            QStringList sources = { source };
+            if (!hellfire.isEmpty()) {
+                sources.append(hellfire);
+            }
+            sources.append(mod);
+            merged = Convert::mergeSources(
+                sources, [&parts](const QString &file) { return Convert::isTiledKitFile(file, false, parts) || Convert::isTiledKitFile(file, true, parts); }, log, &readErrors);
+            folder = merged->path();
+            hellfireFolder = hellfire.isEmpty() ? QString() : folder;
+            const QString modName = QDir::toNativeSeparators(mod);
+            sourceName = QString("%1 with %2").arg(sourceName, modName);
+            hellfireName = QString("%1 with %2").arg(hellfireName, modName);
+        } else {
+            folder = extract(
+                source, [&](const QString &file) {
+                    if (!tiled) {
+                        return Convert::isExportAllFile(file);
+                    }
+                    return Convert::isTiledKitFile(file, false, parts);
+                },
+                mpq, readErrors);
+            if (tiled && (parts.levels || parts.dunFiles) && !hellfire.isEmpty()) {
+                hellfireFolder = extract(
+                    hellfire, [&parts](const QString &file) { return Convert::isTiledKitFile(file, true, parts); }, hellfireMpq, hellfireReadErrors);
+            }
         }
 
         if (tiled) {

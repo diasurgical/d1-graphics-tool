@@ -4,6 +4,7 @@
 #include <QDebug>
 #include <QDir>
 #include <QFile>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
@@ -74,6 +75,12 @@ void Config::loadConfiguration()
 
     if (!theConfig.contains("MonsterDataPath")) {
         theConfig.insert("MonsterDataPath", "");
+        configurationModified = true;
+    }
+
+    // the MPQs (or folders) of the game and the mods, the first over the ones after it
+    if (!theConfig.contains("GameFiles")) {
+        theConfig.insert("GameFiles", QJsonArray());
         configurationModified = true;
     }
 

@@ -62,6 +62,7 @@ set(PROJECT_SOURCES
         source/palette/d1palhits.cpp
         source/palette/monstertrnvariants.cpp
         source/gamedata/gamedata.cpp
+        source/mpq/gamefiles.cpp
         source/mpq/mpqarchive.cpp
         source/d1formats/d1sol.cpp
         source/d1formats/d1specials.cpp
@@ -71,6 +72,7 @@ set(PROJECT_SOURCES
         source/dialogs/exportdialog.cpp
         source/dialogs/importdialog.cpp
         source/dialogs/mpqdialog.cpp
+        source/dialogs/mpqmanagerdialog.cpp
         source/views/view.cpp
         source/views/levelcelview.cpp
         source/widgets/leveltabframewidget.cpp

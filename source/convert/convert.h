@@ -22,6 +22,7 @@
 
 class D1Pal;
 class MpqArchive;
+class QTemporaryDir;
 
 // Conversions between Diablo graphics and standard image formats, shared by the command line and the GUI
 namespace Convert {
@@ -307,5 +308,14 @@ ExportAllResult exportAll(const QString &inputFolder, const QString &inputName, 
 // graphics, to a temporary folder that is removed with the returned archive. The files that can not be read are
 // reported to the log and counted in readErrors.
 std::unique_ptr<MpqArchive> extractMpq(const QString &mpqPath, const std::function<bool(const QString &)> &wanted, Log &log, int *extractedFiles, int *readErrors);
+
+/**
+ * Copy the files of the sources (MPQs or folders, lowest priority first) that wanted accepts, and their palettes and
+ * translations, to one temporary folder, each over the ones of the sources before it, like the game reads a mod over
+ * hellfire.mpq over DIABDAT.MPQ. The paths are in lower case, as the game looks them up case-insensitively. The folder
+ * is removed with the returned object. The files that can not be read are reported to the log and counted in
+ * readErrors.
+ */
+std::unique_ptr<QTemporaryDir> mergeSources(const QStringList &sources, const std::function<bool(const QString &)> &wanted, Log &log, int *readErrors);
 
 } // namespace Convert

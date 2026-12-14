@@ -132,7 +132,8 @@
     </widget>
     <addaction name="actionOpen"/>
     <addaction name="actionOpenAs"/>
-    <addaction name="actionOpenMpq"/>
+    <addaction name="actionOpenFromMpq"/>
+    <addaction name="actionManageMpqs"/>
     <addaction name="menuOpen_Recent"/>
     <addaction name="menuImport"/>
     <addaction name="separator"/>
@@ -279,12 +280,20 @@
     <string>Ctrl+O</string>
    </property>
   </action>
-  <action name="actionOpenMpq">
+  <action name="actionOpenFromMpq">
    <property name="text">
-    <string>Open MPQ...</string>
+    <string>Open from MPQ...</string>
    </property>
    <property name="toolTip">
-    <string>Browse the graphics of an MPQ archive of the game (read-only)</string>
+    <string>Browse the graphics of the MPQs of the game (read-only)</string>
+   </property>
+  </action>
+  <action name="actionManageMpqs">
+   <property name="text">
+    <string>Manage MPQs...</string>
+   </property>
+   <property name="toolTip">
+    <string>The MPQs of the game and the mod, which files are opened from and palettes looked up in</string>
    </property>
   </action>
   <action name="actionOpenAs">

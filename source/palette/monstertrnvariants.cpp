@@ -8,6 +8,8 @@
 #include <QHash>
 #include <QTextStream>
 
+#include "mpq/gamefiles.h"
+
 namespace {
 
 /** Maps from monster action to monster animation letter (see DevilutionX Animletter). */
@@ -119,8 +121,11 @@ bool readMonsterTsv(const QString &dataFolder, QList<GameData::Monster> &monster
     return true;
 }
 
-QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QList<GameData::Monster> &monsters, const QList<GameData::UniqueMonster> &uniqueMonsters)
+QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QList<GameData::Monster> &monsters, const QList<GameData::UniqueMonster> &uniqueMonsters, GameFiles *gameFiles)
 {
+    auto resolve = [gameFiles](const QString &root, const QString &relativePath) {
+        return gameFiles != nullptr ? gameFiles->resolve(root, relativePath) : resolvePath(root, relativePath);
+    };
     QList<MonsterTrnVariant> variants;
     if (graphicsFilePath.isEmpty())
         return variants;
@@ -156,7 +161,7 @@ QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath,
 
         QString trnPath;
         if (!monster.trn.isEmpty()) {
-            trnPath = resolvePath(root, normalizeAssetPath(monster.trn));
+            trnPath = resolve(root, normalizeAssetPath(monster.trn));
             if (trnPath.isEmpty())
                 continue;
         }
@@ -175,7 +180,7 @@ QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath,
 
         QString uniqueTrnPath;
         if (!unique.trn.isEmpty()) {
-            uniqueTrnPath = resolvePath(assetRoot, normalizeAssetPath(unique.trn));
+            uniqueTrnPath = resolve(assetRoot, normalizeAssetPath(unique.trn));
             if (uniqueTrnPath.isEmpty())
                 continue;
         }

@@ -5,6 +5,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
+#include <QSet>
 
 #include <algorithm>
 #include <cstdlib>
@@ -118,6 +119,7 @@ bool MpqArchive::open(const QString &path, QString &error)
         seen.insert(file.toLower());
         if (mpqfs_has_file(this->archive, archiveName(file).constData())) {
             this->fileList.append(file);
+            this->spellings.insert(file.toLower(), file);
         }
     }
     QCollator collator;
@@ -141,15 +143,51 @@ bool MpqArchive::isExtractedPath(const QString &path) const
     return QDir::cleanPath(QFileInfo(path).absoluteFilePath()).startsWith(root);
 }
 
+QString MpqArchive::spelling(const QString &file) const
+{
+    return this->spellings.value(file.toLower(), file);
+}
+
+bool MpqArchive::hasFile(const QString &file) const
+{
+    // the names of the files are hashed case-insensitively
+    return this->archive != nullptr && normalizeEntry(file) == file && mpqfs_has_file(this->archive, archiveName(file).constData());
+}
+
+bool MpqArchive::readFile(const QString &file, QByteArray &data, QString &error) const
+{
+    if (!this->hasFile(file)) {
+        error = QString("Failed to read %1 from %2: not in the archive.").arg(QDir::toNativeSeparators(file), QFileInfo(this->path).fileName());
+        return false;
+    }
+    const QByteArray name = archiveName(file);
+    size_t size = 0;
+    void *buffer = nullptr;
+    mpqfs_error_code result = mpqfs_file_size(this->archive, name.constData(), &size);
+    if (result == MPQFS_OK && size != 0) {
+        result = mpqfs_read_file(this->archive, name.constData(), &buffer, &size);
+    }
+    if (result != MPQFS_OK) {
+        error = QString("Failed to read %1 from %2: %3").arg(QDir::toNativeSeparators(file), QFileInfo(this->path).fileName(), errorMessage(result));
+        return false;
+    }
+    data = QByteArray(static_cast<const char *>(buffer), static_cast<int>(size));
+    free(buffer);
+    return true;
+}
+
 bool MpqArchive::extract(const QStringList &files, QStringList &readErrors, QString &error)
 {
-    for (const QString &file : files) {
-        if (this->extracted.contains(file.toLower())) {
+    for (const QString &requested : files) {
+        if (this->extracted.contains(requested.toLower())) {
             continue;
         }
-        const QByteArray name = archiveName(file);
-        if (!mpqfs_has_file(this->archive, name.constData())) {
-            readErrors.append(QString("Failed to read %1 from %2: not in the archive.").arg(QDir::toNativeSeparators(file), QFileInfo(this->path).fileName()));
+        // a file is extracted under one spelling, the one of the listfiles
+        const QString file = this->spelling(requested);
+        QByteArray data;
+        QString readError;
+        if (!this->readFile(file, data, readError)) {
+            readErrors.append(readError);
             continue;
         }
         const QString target = this->localPath(file);
@@ -157,36 +195,39 @@ bool MpqArchive::extract(const QStringList &files, QStringList &readErrors, QStr
             error = QString("Failed to create the folder of %1.").arg(QDir::toNativeSeparators(target));
             return false;
         }
-        size_t size = 0;
-        void *data = nullptr;
-        mpqfs_error_code result = mpqfs_file_size(this->archive, name.constData(), &size);
-        if (result == MPQFS_OK && size != 0) {
-            result = mpqfs_read_file(this->archive, name.constData(), &data, &size);
-        }
-        if (result != MPQFS_OK) {
-            readErrors.append(QString("Failed to read %1 from %2: %3").arg(QDir::toNativeSeparators(file), QFileInfo(this->path).fileName(), errorMessage(result)));
-            continue;
-        }
         QFile output(target);
-        const bool written = output.open(QIODevice::WriteOnly) && output.write(static_cast<const char *>(data), static_cast<qint64>(size)) == static_cast<qint64>(size);
-        free(data);
-        if (!written) {
+        if (!output.open(QIODevice::WriteOnly) || output.write(data) != data.size()) {
             error = QString("Failed to write %1: %2").arg(QDir::toNativeSeparators(target), output.errorString());
             return false;
         }
-        this->extracted.insert(file.toLower());
+        this->extracted.insert(file.toLower(), target);
     }
     return true;
 }
 
-QString MpqArchive::extractForOpening(const QString &file, QString &error)
+QString MpqArchive::extractFile(const QString &file, QString &error)
 {
+    if (!this->hasFile(file)) {
+        return QString();
+    }
     QStringList readErrors;
     if (!this->extract({ file }, readErrors, error)) {
         return QString();
     }
     if (!readErrors.isEmpty()) {
         error = readErrors.first();
+        return QString();
+    }
+    return this->extracted.value(file.toLower());
+}
+
+QString MpqArchive::extractForOpening(const QString &file, QString &error)
+{
+    const QString path = this->extractFile(file, error);
+    if (path.isEmpty()) {
+        if (error.isEmpty()) {
+            error = QString("Failed to read %1 from %2: not in the archive.").arg(QDir::toNativeSeparators(file), QFileInfo(this->path).fileName());
+        }
         return QString();
     }
 
@@ -200,8 +241,9 @@ QString MpqArchive::extractForOpening(const QString &file, QString &error)
             files.append(entry);
         }
     }
+    QStringList readErrors;
     if (!this->extract(files, readErrors, error)) {
         return QString();
     }
-    return this->localPath(file);
+    return path;
 }

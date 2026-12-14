@@ -6,11 +6,9 @@
 #include <QHeaderView>
 #include <QVBoxLayout>
 
-#include "mpq/mpqarchive.h"
-
 namespace {
 
-// the path of a file in the archive, empty for a folder
+// the path of a file in the MPQs, empty for a folder
 constexpr int FILE_ROLE = Qt::UserRole;
 
 bool isGraphicsFile(const QString &file)
@@ -41,6 +39,7 @@ MpqDialog::MpqDialog(QWidget *parent)
     : QDialog(parent)
 {
     this->resize(420, 560);
+    this->setWindowTitle("Open from MPQ");
 
     auto *layout = new QVBoxLayout(this);
     this->filterEdit = new QLineEdit();
@@ -69,14 +68,12 @@ MpqDialog::MpqDialog(QWidget *parent)
     QObject::connect(buttons, &QDialogButtonBox::rejected, this, &MpqDialog::close);
 }
 
-void MpqDialog::setArchive(const MpqArchive *archive)
+void MpqDialog::setFiles(const QStringList &files)
 {
-    this->setWindowTitle(QFileInfo(archive->filePath()).fileName());
-    this->filterEdit->clear();
     this->tree->clear();
 
     QHash<QString, QTreeWidgetItem *> folders;
-    for (const QString &file : archive->files()) {
+    for (const QString &file : files) {
         if (!isGraphicsFile(file)) {
             continue;
         }
@@ -96,6 +93,7 @@ void MpqDialog::setArchive(const MpqArchive *archive)
         item->setText(0, parts.last());
         item->setData(0, FILE_ROLE, file);
     }
+    this->applyFilter(this->filterEdit->text());
     this->updateOpenButton();
 }
 

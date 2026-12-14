@@ -14,13 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conversion of tile sheets to tilesets, including updating the open tileset
 - Export of tilesets for Tiled, including arches and tree tops
 - Tiled level editing kit, previously diasurgical/modding-tools
-- Export of every tileset of the Tiled kit at once, including monsters and objects, along with the game's DUN files
+- Export of every tileset of the Tiled kit at once, including monsters and objects, along with the game's DUN files, also for mods
 - Export of all graphics of a game folder or MPQ at once
-- Opening graphics directly from MPQ archives
+- Opening graphics directly from MPQ archives, loaded together with mods in the order of the game
 - Default zoom setting
 - Configurable background color
 - Monster variant selector for CL2/CLX, with automatic TRN loading
-- Automatic palette and translation selection for Diablo and Hellfire files
+- Automatic palette and translation selection for Diablo and Hellfire files, also for the files of mods
 - Support for custom game data for mods (`--game-data`)
 - Display color index and selection length when hovering palettes and translations
 - Selection preview when picking translation colors
@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Applying translations to the colors of a sprite
 - Guide to restoring the original menu fonts in DevilutionX
 - Guide to editing levels with Tiled
-- Guides to the main window, opening MPQs, opening files and exporting
+- Guides to the main window, opening MPQs, opening files, exporting and setting up a mod
 - Reference of the game's file formats
 - Documentation website
 - AppImage for Linux and MSI installer for Windows
@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving or closing a palette/translation affecting another file with the same name
 - Misspelled "Save Translation As..." menu item
 - Cut-off content types in the Export dialog
+- Unreadable read-only fields with a dark theme
 - Windows: Menus opening on the wrong monitor
 
 ## 1.1.0 - 2024-12-14

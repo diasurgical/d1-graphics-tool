@@ -8,6 +8,7 @@
 #include <QGraphicsScene>
 #include <QImageReader>
 #include <QInputDialog>
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QMessageBox>
@@ -138,6 +139,14 @@ MainWindow::MainWindow()
     this->buildRecentFilesMenu();
 
     QObject::connect(&this->mpqDialog, &MpqDialog::fileActivated, this, &MainWindow::openMpqFile);
+    QObject::connect(&this->mpqManagerDialog, &MpqManagerDialog::sourcesChanged, this, &MainWindow::setGameSources);
+    // the MPQs of the last session
+    QStringList sources;
+    for (const QJsonValue &source : Config::value("GameFiles").toArray()) {
+        sources.append(source.toString());
+    }
+    this->mpqManagerDialog.setSources(sources);
+    this->setGameSources(sources);
 
     this->closeAllElements();
     setAcceptDrops(true);
@@ -456,68 +465,120 @@ void MainWindow::on_actionOpen_triggered()
     // QMessageBox::information( this, "time", QString::number(timer.elapsed()) );
 }
 
-void MainWindow::on_actionOpenMpq_triggered()
+void MainWindow::on_actionOpenFromMpq_triggered()
 {
-    const QString mpqPath = this->fileDialog(FILE_DIALOG_MODE::OPEN, "Open MPQ", "MPQ Files (*.mpq *.MPQ)");
-    if (!mpqPath.isEmpty()) {
-        this->openMpq(mpqPath);
+    if (!this->gameFiles.hasSources()) {
+        QMessageBox::information(this, "Open from MPQ", "No MPQs are loaded yet, add the MPQs of the game (e.g. DIABDAT.MPQ) first.");
+        this->on_actionManageMpqs_triggered();
+        return;
     }
-}
-
-void MainWindow::openMpq(const QString &mpqPath)
-{
-    const QFileInfo mpqInfo(mpqPath);
-    auto it = std::find_if(this->mpqArchives.begin(), this->mpqArchives.end(), [&mpqInfo](const std::unique_ptr<MpqArchive> &archive) {
-        return QFileInfo(archive->filePath()) == mpqInfo;
-    });
-    if (it == this->mpqArchives.end()) {
-        auto archive = std::make_unique<MpqArchive>();
-        QString error;
-        QApplication::setOverrideCursor(Qt::WaitCursor);
-        const bool opened = archive->open(mpqPath, error);
-        QApplication::restoreOverrideCursor();
-        if (!opened) {
-            QMessageBox::critical(this, "Error", error);
-            return;
-        }
-        this->mpqArchives.push_back(std::move(archive));
-        it = std::prev(this->mpqArchives.end());
-    }
-    this->addRecentFile(mpqPath);
-    this->currentMpq = it->get();
-
-    this->mpqDialog.setArchive(this->currentMpq);
     this->mpqDialog.show();
     this->mpqDialog.raise();
     this->mpqDialog.activateWindow();
 }
 
+void MainWindow::on_actionManageMpqs_triggered()
+{
+    this->mpqManagerDialog.show();
+    this->mpqManagerDialog.raise();
+    this->mpqManagerDialog.activateWindow();
+}
+
+void MainWindow::openMpq(const QString &mpqPath)
+{
+    this->addRecentFile(mpqPath);
+    // the list of MPQs changes through setGameSources
+    this->mpqManagerDialog.addSources({ mpqPath });
+    this->on_actionOpenFromMpq_triggered();
+}
+
+void MainWindow::setGameSources(const QStringList &sources)
+{
+    QJsonArray array;
+    for (const QString &source : sources) {
+        array.append(source);
+    }
+    Config::insert("GameFiles", array);
+    Config::storeConfiguration();
+
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const QStringList errors = this->gameFiles.setSources(sources);
+    this->mpqDialog.setFiles(this->gameFiles.files());
+    QApplication::restoreOverrideCursor();
+    if (!errors.isEmpty()) {
+        QMessageBox::warning(this, "Warning", QString("%1\n\nThe files of the game are used without it, see File > Manage MPQs.").arg(errors.join("\n")));
+    }
+}
+
 void MainWindow::openMpqFile(const QString &file)
 {
-    if (this->currentMpq == nullptr) {
-        return;
-    }
     QString error;
     QApplication::setOverrideCursor(Qt::WaitCursor);
-    const QString path = this->currentMpq->extractForOpening(file, error);
+    const QString path = this->gameFiles.findForOpening(file, error);
+    OpenAsParam params;
+    params.celFilePath = path;
+    // a tileset of a mod can replace only some of its files, the others are the ones of the game
+    if (!path.isEmpty() && QFileInfo(file).suffix().compare("cel", Qt::CaseInsensitive) == 0) {
+        const QString base = file.left(file.length() - QFileInfo(file).suffix().length());
+        params.minFilePath = this->gameFiles.find(base + "min");
+        params.tilFilePath = this->gameFiles.find(base + "til");
+        params.solFilePath = this->gameFiles.find(base + "sol");
+        params.ampFilePath = this->gameFiles.find(base + "amp");
+    }
     QApplication::restoreOverrideCursor();
     if (path.isEmpty()) {
         QMessageBox::critical(this, "Error", error);
         return;
     }
-    OpenAsParam params;
-    params.celFilePath = path;
     this->openFile(params);
 }
 
 const MpqArchive *MainWindow::mpqOfPath(const QString &path) const
 {
-    for (const std::unique_ptr<MpqArchive> &archive : this->mpqArchives) {
-        if (archive->isExtractedPath(path)) {
-            return archive.get();
+    return this->gameFiles.archiveOfPath(path);
+}
+
+QStringList MainWindow::folderFiles(const QString &path, const QString &suffix)
+{
+    QStringList files;
+    if (path.isEmpty()) {
+        return files;
+    }
+    // a file of the sources gets the ones of its folder in the order of the sources
+    if (this->gameFiles.relativePath(path).isEmpty()) {
+        QDirIterator it(QFileInfo(path).absolutePath(), QStringList() << "*." + suffix, QDir::Files);
+        while (it.hasNext()) {
+            files.append(it.next());
         }
     }
-    return nullptr;
+    const QString folder = this->gameFolderOf(path);
+    if (!folder.isEmpty()) {
+        for (const QString &file : this->gameFiles.list(folder, suffix)) {
+            const QString name = QFileInfo(file).fileName();
+            const bool listed = std::any_of(files.begin(), files.end(), [&name](const QString &other) { return QFileInfo(other).fileName().compare(name, Qt::CaseInsensitive) == 0; });
+            if (!listed) {
+                files.append(file);
+            }
+        }
+    }
+    return files;
+}
+
+QString MainWindow::gameFolderOf(const QString &path)
+{
+    QString relativePath = this->gameFiles.relativePath(path);
+    if (relativePath.isEmpty()) {
+        // the paths of the game data are relative to the folder of the game
+        for (const GameData::FileMapping &mapping : this->gameData.fileMappings) {
+            const QStringList roots = GameData::findRoots(path, mapping.files);
+            if (!roots.isEmpty()) {
+                relativePath = QDir(roots.first()).relativeFilePath(QFileInfo(path).absoluteFilePath());
+                break;
+            }
+        }
+    }
+    const int slash = relativePath.lastIndexOf('/');
+    return slash < 0 ? QString() : relativePath.left(slash);
 }
 
 void MainWindow::on_actionImportFont_triggered()
@@ -804,8 +865,9 @@ bool MainWindow::openFile(const OpenAsParam &params)
         this->celView->displayFrame();
     }
 
-    // The palettes and translations the game data lists for the file, the first palette is the one to show it with
-    const GameData::FileAssets assets = this->gameData.assetsFor(openFilePath);
+    // The palettes and translations the game data lists for the file, the first palette is the one to show it with.
+    // They are looked up next to the file, and in the files of the game (e.g. for a file of a mod).
+    const GameData::FileAssets assets = this->gameData.assetsFor(openFilePath, &this->gameFiles);
     auto isGameDataAsset = [&assets](const QString &path) {
         return std::any_of(assets.palettes.begin(), assets.palettes.end(), [&path](const QString &asset) { return QFileInfo(asset) == QFileInfo(path); });
     };
@@ -817,9 +879,7 @@ bool MainWindow::openFile(const OpenAsParam &params)
     }
 
     // Look for all palettes in the same folder as the CEL/CL2 file
-    QDirIterator it(celFileInfo.absolutePath(), QStringList() << "*.pal", QDir::Files);
-    while (it.hasNext()) {
-        QString sPath = it.next();
+    for (const QString &sPath : this->folderFiles(openFilePath, "pal")) {
         if (isGameDataAsset(sPath)) {
             continue;
         }
@@ -847,9 +907,8 @@ bool MainWindow::openFile(const OpenAsParam &params)
 
     if (!isTileset && (openFilePath.toLower().endsWith(".cl2") || openFilePath.toLower().endsWith(".clx"))) {
         // Offer the translations in the same folder as the CL2 file
-        QDirIterator trnIt(celFileInfo.absolutePath(), QStringList() << "*.trn", QDir::Files);
-        while (trnIt.hasNext()) {
-            this->m_trnWidget->loadPalette(trnIt.next());
+        for (const QString &trnPath : this->folderFiles(openFilePath, "trn")) {
+            this->m_trnWidget->loadPalette(trnPath);
         }
 
         // Offer the monster variants that the game builds from this file, from the monster data of DevilutionX if it
@@ -860,7 +919,7 @@ bool MainWindow::openFile(const OpenAsParam &params)
             monsters = this->gameData.monsters;
             uniqueMonsters = this->gameData.uniqueMonsters;
         }
-        this->m_trnVariants = findMonsterTrnVariants(openFilePath, monsters, uniqueMonsters);
+        this->m_trnVariants = findMonsterTrnVariants(openFilePath, monsters, uniqueMonsters, &this->gameFiles);
         if (!this->m_trnVariants.isEmpty()) {
             this->m_trnVariants.prepend({ "Original colors", QString(), QString() });
 
@@ -1835,13 +1894,13 @@ void MainWindow::updateUndoMacroWidget(bool &result)
 
 void MainWindow::on_actionExportAll_triggered()
 {
-    this->batchExportDialog.initialize(BatchExportDialog::Mode::AllGraphics, &this->gameData, this->currentMpq != nullptr ? this->currentMpq->filePath() : QString());
+    this->batchExportDialog.initialize(BatchExportDialog::Mode::AllGraphics, &this->gameData, QString());
     this->batchExportDialog.show();
 }
 
 void MainWindow::on_actionExportTiledTilesets_triggered()
 {
-    this->batchExportDialog.initialize(BatchExportDialog::Mode::TiledTilesets, &this->gameData, this->currentMpq != nullptr ? this->currentMpq->filePath() : QString());
+    this->batchExportDialog.initialize(BatchExportDialog::Mode::TiledTilesets, &this->gameData, QString());
     this->batchExportDialog.show();
 }
 

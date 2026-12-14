@@ -39,6 +39,10 @@ The tool also loads the palettes and translations that go with the file, so it l
 - For sprites, the translations the game applies to them when drawing, such as the stone curse, in the Unique
     translation panel.
 
+The files the game data lists are looked up next to the file, and in the MPQs loaded with File > Manage MPQs (see
+[Opening an MPQ](opening-mpq.md#loading-the-mpqs)), and so are the PAL and TRN files of the same folder of the game. So
+with the game's MPQs loaded, a graphic of a mod folder shows with the palettes of the game.
+
 If none of these is found, the file is shown with the built-in palette (`_default.pal`), whose level colors are
 magenta. Load the right palette with Color > Open Palette, or by dropping the PAL on the Palette panel.
 

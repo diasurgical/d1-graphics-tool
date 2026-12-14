@@ -28,7 +28,7 @@ public:
 
     explicit BatchExportDialog(QWidget *parent = nullptr);
 
-    // defaultSource is offered if no source is selected yet (e.g. the open MPQ)
+    // The MPQs of Manage MPQs are offered if no source is selected yet, or else defaultSource
     void initialize(Mode mode, const GameData *gameData, const QString &defaultSource);
 
     // messages of the running export
@@ -44,6 +44,8 @@ private:
     void browseSourceMpq();
     void browseHellfireFolder();
     void browseHellfireMpq();
+    void browseModFolder();
+    void browseModMpq();
     // offer the HELLFIRE.MPQ next to the DIABDAT.MPQ of the source, if no Hellfire source is selected yet
     void suggestHellfireSource();
     void browseOutput();
@@ -62,6 +64,9 @@ private:
     QLabel *hellfireLabel;
     QWidget *hellfireWidget;
     QLineEdit *hellfireEdit;
+    QLabel *modLabel;
+    QWidget *modWidget;
+    QLineEdit *modEdit;
     QLineEdit *outputEdit;
     QPushButton *outputButton;
     QGroupBox *settingsGroupBox;

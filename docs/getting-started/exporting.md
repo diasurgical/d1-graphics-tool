@@ -84,7 +84,7 @@ text file that lists them, see [Special frames](../reference/command-line.md#spe
 ## Exporting every graphic
 
 Tools > Export All Graphics writes every CEL, CL2, CLX and PCX file of the game as an image, to browse the graphics or
-use them as a reference. If an MPQ is open, it's filled in as the source.
+use them as a reference. The `DIABDAT.MPQ` of File > Manage MPQs is filled in as the source.
 
 ![The Export All Graphics dialog](../assets/images/getting-started/export-all.png#only-light)
 ![The Export All Graphics dialog](../assets/images/getting-started/export-all-dark.png#only-dark)

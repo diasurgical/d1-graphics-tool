@@ -17,5 +17,5 @@ To build the tool yourself, see [Building from Source](../development/building.m
 ## Game files
 
 The tool does not come with any of the game's files. To work with the original graphics, open the game's MPQ archives
-(`DIABDAT.MPQ`, `hellfire.mpq`, `spawn.mpq`, ...) with File > Open MPQ, or extract them with an MPQ tool and open the
-files from the extracted folder.
+(`DIABDAT.MPQ`, `hellfire.mpq`, `spawn.mpq`, ...) with File > Manage MPQs and open their files with File > Open from
+MPQ, or extract them with an MPQ tool and open the files from the extracted folder.

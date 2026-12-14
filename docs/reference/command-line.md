@@ -19,6 +19,8 @@ D1GraphicsTool convert -p town.pal tiles.png new/town.cel --tiles 128
 D1GraphicsTool convert -p l1.pal l1.cel l1_til.png --isometric --specials l1s.cel --columns 16
 # every tileset of the Tiled kit, written into its tilesets folder, and the DUN files of the game copied into the kit
 D1GraphicsTool convert --tiled DIABDAT.MPQ hellfire.mpq tiled/
+# the same for a mod (a folder or an MPQ), whose files are used over the ones of the game
+D1GraphicsTool convert --tiled --mod mymod/ DIABDAT.MPQ hellfire.mpq tiled/
 # only the monster tileset of the Tiled kit (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ
 D1GraphicsTool convert -p l1.pal --monsters diabdat/ monsters.png
 # only the object tileset of the Tiled kit (objects.png and objects.tsx), from the extracted DIABDAT.MPQ

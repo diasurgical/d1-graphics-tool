@@ -19,10 +19,10 @@ which store no glyph widths, so they can't be converted this way.
 
 ## Converting a font
 
-1. **Open the gold font.** Use File > Open MPQ to open `ui_art/font24g.pcx` from DIABDAT.MPQ (or open it from an
-    extracted copy, with `font24.bin` next to it). It opens as 256 frames, one per character, cropped to their widths.
-    You don't need the silver font, as the game makes the silver text from the gold one. Use the Frames field to go to
-    a letter, e.g. frame 66 for "A", and the Zoom buttons to get a better look.
+1. **Open the gold font.** Load DIABDAT.MPQ with File > Manage MPQs and use File > Open from MPQ to open
+    `ui_art/font24g.pcx` (or open it from an extracted copy, with `font24.bin` next to it). It opens as 256 frames, one
+    per character, cropped to their widths. You don't need the silver font, as the game makes the silver text from the
+    gold one. Use the Frames field to go to a letter, e.g. frame 66 for "A", and the Zoom buttons to get a better look.
 
     ![font24g.pcx opened, showing the letter A](../../assets/images/fonts/opened.png#only-light)
     ![font24g.pcx opened, showing the letter A](../../assets/images/fonts/opened-dark.png#only-dark)

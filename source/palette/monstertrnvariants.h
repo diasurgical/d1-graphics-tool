@@ -5,6 +5,8 @@
 
 #include "gamedata/gamedata.h"
 
+class GameFiles;
+
 struct MonsterTrnVariant {
     QString name;
     QString baseTrnPath;   // empty = identity
@@ -28,6 +30,7 @@ bool readMonsterTsv(const QString &dataFolder, QList<GameData::Monster> &monster
  * Look up the TRN variants that the game applies to the given monster graphics file.
  *
  * TRN paths are resolved relative to the folder the sprite paths of the monsters are relative to (the folder of the
- * extracted MPQ), variants whose TRN files are missing are skipped.
+ * extracted MPQ), or else in gameFiles if given (see GameFiles::resolve). Variants whose TRN files are missing are
+ * skipped.
  */
-QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QList<GameData::Monster> &monsters, const QList<GameData::UniqueMonster> &uniqueMonsters);
+QList<MonsterTrnVariant> findMonsterTrnVariants(const QString &graphicsFilePath, const QList<GameData::Monster> &monsters, const QList<GameData::UniqueMonster> &uniqueMonsters, GameFiles *gameFiles = nullptr);

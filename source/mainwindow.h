@@ -18,9 +18,11 @@
 #include "dialogs/exportdialog.h"
 #include "dialogs/importdialog.h"
 #include "dialogs/mpqdialog.h"
+#include "dialogs/mpqmanagerdialog.h"
 #include "dialogs/openasdialog.h"
 #include "dialogs/settingsdialog.h"
 #include "gamedata/gamedata.h"
+#include "mpq/gamefiles.h"
 #include "mpq/mpqarchive.h"
 #include "palette/d1pal.h"
 #include "palette/d1palhits.h"
@@ -69,6 +71,7 @@ public:
 
     // Returns false if the file is not opened (e.g. the changes of the open file are to be kept)
     bool openFile(const OpenAsParam &params);
+    // Add an MPQ to the MPQs of the game and browse their files
     void openMpq(const QString &mpqPath);
     void openMpqFile(const QString &file);
     void openImageFiles(IMAGE_FILE_MODE mode, QStringList filePaths, bool append);
@@ -116,6 +119,12 @@ private:
     void updateWindow();
     // The archive the file at path is extracted from, null if it is not from an MPQ
     const MpqArchive *mpqOfPath(const QString &path) const;
+    // Use the MPQs (or folders) of the game, the first over the ones after it
+    void setGameSources(const QStringList &sources);
+    // The folder of the file at path in the game (e.g. levels/l1data), empty if it is not known
+    QString gameFolderOf(const QString &path);
+    // The files with the suffix (e.g. pal) in the folder of the file at path, and in the same folder of the game files
+    QStringList folderFiles(const QString &path, const QString &suffix);
 
     // Show the palette an imported sheet was mapped to
     void selectImportPalette(const QString &palettePath);
@@ -163,7 +172,8 @@ private slots:
 
     void on_actionOpen_triggered();
     void on_actionOpenAs_triggered();
-    void on_actionOpenMpq_triggered();
+    void on_actionOpenFromMpq_triggered();
+    void on_actionManageMpqs_triggered();
     void on_actionImportFont_triggered();
     void on_actionImportSpriteSheet_triggered();
     void on_actionImportTilesetSheet_triggered();
@@ -230,12 +240,12 @@ private:
     ImportDialog importDialog = ImportDialog(this);
     ExportDialog exportDialog = ExportDialog(this);
     MpqDialog mpqDialog = MpqDialog(this);
+    MpqManagerDialog mpqManagerDialog = MpqManagerDialog(this);
     BatchExportDialog batchExportDialog = BatchExportDialog(this);
 
-    // the MPQs opened in this session, kept open as the files opened from them are in their extract folders
-    std::vector<std::unique_ptr<MpqArchive>> mpqArchives;
-    // the archive shown in the MPQ dialog
-    MpqArchive *currentMpq = nullptr;
+    // the files of the game, with the MPQs opened in this session, kept open as the files opened from them are in
+    // their extract folders
+    GameFiles gameFiles;
 
     QPointer<D1Gfx> gfx;
     QPointer<D1Min> min;

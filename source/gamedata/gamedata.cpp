@@ -8,6 +8,7 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 
+#include "mpq/gamefiles.h"
 #include "palette/monstertrnvariants.h"
 
 namespace {
@@ -96,11 +97,11 @@ QRegularExpression patternExpression(const QString &pattern)
     return QRegularExpression(QRegularExpression::anchoredPattern(expression), QRegularExpression::CaseInsensitiveOption);
 }
 
-QStringList resolveAll(const QString &root, const QStringList &paths)
+QStringList resolveAll(const QString &root, const QStringList &paths, GameFiles *gameFiles)
 {
     QStringList result;
     for (const QString &path : paths) {
-        const QString resolved = resolvePath(root, path);
+        const QString resolved = gameFiles != nullptr ? gameFiles->resolve(root, path) : resolvePath(root, path);
         if (!resolved.isEmpty()) {
             result.append(resolved);
         }
@@ -281,11 +282,11 @@ QStringList GameData::findRoots(const QString &filePath, const QStringList &patt
     return roots;
 }
 
-GameData::FileAssets GameData::assetsFor(const QString &filePath) const
+GameData::FileAssets GameData::assetsFor(const QString &filePath, GameFiles *gameFiles) const
 {
     for (const FileMapping &mapping : this->fileMappings) {
         for (const QString &root : GameData::findRoots(filePath, mapping.files)) {
-            FileAssets assets = { resolveAll(root, mapping.palettes), resolveAll(root, mapping.translations) };
+            FileAssets assets = { resolveAll(root, mapping.palettes, gameFiles), resolveAll(root, mapping.translations, gameFiles) };
             if (!assets.palettes.isEmpty() || !assets.translations.isEmpty()) {
                 return assets;
             }
