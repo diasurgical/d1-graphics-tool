@@ -22,6 +22,8 @@ nav = [
     { "Tilesets" = [
       { "How Tilesets Work" = "guides/tilesets/how-tilesets-work.md" },
       { "Creating a Tileset" = "guides/tilesets/creating-a-tileset.md" },
+      { "Updating a Tileset from a Sheet" = "guides/tilesets/updating-from-a-sheet.md" },
+      { "Editing a Tileset" = "guides/tilesets/editing-a-tileset.md" },
       { "Tileset Properties" = "guides/tilesets/tileset-properties.md" },
     ]},
     { "Levels" = [

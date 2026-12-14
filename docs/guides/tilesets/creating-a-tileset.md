@@ -94,7 +94,8 @@ then the palette (Color > Open Palette).
 
 Importing a sheet as a new tileset numbers the subtiles anew, in the order they appear in the sheet, and the
 subtiles and megatiles start without properties. That is fine for a tileset of your own, but the game refers to the
-subtiles of its tilesets by number. To replace a tileset of the game, keep its numbers and properties:
+subtiles of its tilesets by number. To replace a tileset of the game, keep its numbers and properties (see
+[Updating a Tileset from a Sheet](updating-from-a-sheet.md) for the details):
 
 - In the tool, open the tileset, select the palette to use, and use Tileset > Update from Sheet with your sheet.
 - On the command line, pass the TIL of the tileset with `--til`. The SOL and AMP next to it are used too:

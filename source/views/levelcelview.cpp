@@ -466,7 +466,7 @@ void LevelCelView::sendAddFrameCmd(IMAGE_FILE_MODE mode, int index, const QStrin
 
     // If the image is not exactly 32x32, then we have subimages. So extract them and pass them as a macro
     // Otherwise insert them as a normal UndoStack command.
-    if (image.width() != MICRO_WIDTH && image.height() != MICRO_HEIGHT) {
+    if (image.width() != MICRO_WIDTH || image.height() != MICRO_HEIGHT) {
         QObject::connect(this->undoStack.get(), &UndoStack::initializeWidget, dynamic_cast<MainWindow *>(this->window()), &MainWindow::setupUndoMacroWidget, Qt::UniqueConnection);
         QObject::connect(this->undoStack.get(), &UndoStack::updateWidget, dynamic_cast<MainWindow *>(this->window()), &MainWindow::updateUndoMacroWidget, Qt::UniqueConnection);
 
@@ -568,6 +568,9 @@ void LevelCelView::insertSubtiles(IMAGE_FILE_MODE mode, int index, const QImage 
     unsigned subtileHeight = this->min->getSubtileHeight() * MICRO_HEIGHT;
 
     if ((image.width() % subtileWidth) != 0 || (image.height() % subtileHeight) != 0) {
+        if (mode == IMAGE_FILE_MODE::AUTO) {
+            return; // not a subtile (or subtiles) -> ignore
+        }
         QMessageBox::critical(this, tr("Error!"), tr("Wrong tile dimensions!\n"
                                                      "Image should have dimensions %1x%2px (w x h).\n"
                                                      "Image that you wanted to insert has %3x%4px dimensions.")
@@ -678,7 +681,8 @@ void LevelCelView::insertSubtile(int subtileIndex, const QImage &image)
                 continue;
             }
 
-            this->gfx->insertFrame(frameIndex, subImage);
+            D1GfxFrame *frame = this->gfx->insertFrame(frameIndex, subImage);
+            LevelTabFrameWidget::selectFrameType(frame);
             frameIndex++;
         }
     }
@@ -716,6 +720,7 @@ void LevelCelView::insertTile(int tileIndex, const QImage &image)
     }
 
     this->til->insertTile(tileIndex, subtileIndices);
+    this->amp->insertTile(tileIndex);
 }
 
 void LevelCelView::insertTiles(IMAGE_FILE_MODE mode, int index, const QImage &image)
@@ -724,6 +729,9 @@ void LevelCelView::insertTiles(IMAGE_FILE_MODE mode, int index, const QImage &im
     unsigned tileHeight = this->min->getSubtileHeight() * MICRO_HEIGHT;
 
     if ((image.width() % tileWidth) != 0 || (image.height() % tileHeight) != 0) {
+        if (mode == IMAGE_FILE_MODE::AUTO) {
+            return; // not a megatile (or megatiles) -> ignore
+        }
         QMessageBox::critical(this, tr("Error!"), tr("Wrong MegaTile dimensions!\n"
                                                      "Image should have dimensions %1x%2px (w x h).\n"
                                                      "Image that you wanted to insert has %3x%4px dimensions.")

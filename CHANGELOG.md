@@ -54,6 +54,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Wrong frames assigned to sub-tiles when replacing a tile
 - Imported fonts added to the open sprite when keeping its unsaved changes
 - Sub-tile properties reset when replacing a sub-tile
+- Wrong frame encoding for frames of inserted or appended sub-tiles and tiles
+- Images one frame wide or high added to a tileset as a single frame
+- Error message when dropping a frame or sub-tile image on a tileset
+- Automap properties lost or shifted after inserting or appending tiles from images
 - Freeze when entering a very large sub-tile height
 - Command line crash when exporting a tileset that refers to missing frames
 - Saving or closing a palette/translation affecting another file with the same name

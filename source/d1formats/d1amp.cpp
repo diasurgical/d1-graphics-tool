@@ -141,6 +141,13 @@ void D1Amp::createTile()
     this->modified = true;
 }
 
+void D1Amp::insertTile(int tileIndex)
+{
+    this->types.insert(tileIndex, 0);
+    this->properties.insert(tileIndex, 0);
+    this->modified = true;
+}
+
 void D1Amp::removeTile(int tileIndex)
 {
     this->types.removeAt(tileIndex);

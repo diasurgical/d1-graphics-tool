@@ -22,6 +22,7 @@ public:
     void setTileType(quint16 tileIndex, quint8 value);
     void setTileProperties(quint16 tileIndex, quint8 value);
     void createTile();
+    void insertTile(int tileIndex);
     void removeTile(int tileIndex);
 
 private:

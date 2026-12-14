@@ -136,7 +136,7 @@ turn see-through with the rest of it.
 
 A tileset imported from a sheet as a new tileset starts without any properties, and you set them as above. Tileset >
 Update from Sheet, and `--til` on the command line, keep the properties of the tileset they update, as they keep its
-numbers (see [Creating a Tileset](creating-a-tileset.md#replacing-a-tileset-of-the-game)).
+numbers (see [Updating a Tileset from a Sheet](updating-from-a-sheet.md)).
 
 The game expects its own subtiles and megatiles at their numbers, and DevilutionX even corrects a few flags of the
 tilesets of the game by subtile number when it loads them, such as arches of the cathedral that didn't block light.
