@@ -202,6 +202,9 @@ private slots:
     void on_actionSortFrames_Tileset_triggered();
     void on_actionSortSubtiles_Tileset_triggered();
 
+    void on_actionImportPAL_Image_triggered();
+    void on_actionExportPAL_Image_triggered();
+
     void on_actionExportAll_triggered();
     void on_actionExportTiledTilesets_triggered();
     void on_actionPackMod_triggered();

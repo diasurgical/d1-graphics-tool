@@ -5,8 +5,11 @@
 
 #include <QColorDialog>
 #include <QDebug>
+#include <QDir>
+#include <QFileInfo>
 #include <QMessageBox>
 #include <QMimeData>
+#include <QPushButton>
 
 #include "config/config.h"
 #include "mainwindow.h"
@@ -68,6 +71,40 @@ void EditColorsCommand::redo()
 
         this->pal->setColor(i, color);
     }
+
+    emit this->modified();
+}
+
+SetColorsCommand::SetColorsCommand(D1Pal *p, const QList<QColor> &colors)
+    : pal(p)
+    , newColors(colors)
+{
+    for (int i = 0; i < D1PAL_COLORS; i++)
+        initialColors.append(this->pal->getColor(i));
+}
+
+void SetColorsCommand::undo()
+{
+    if (this->pal.isNull()) {
+        this->setObsolete(true);
+        return;
+    }
+
+    for (int i = 0; i < D1PAL_COLORS; i++)
+        this->pal->setColor(i, this->initialColors.at(i));
+
+    emit this->modified();
+}
+
+void SetColorsCommand::redo()
+{
+    if (this->pal.isNull()) {
+        this->setObsolete(true);
+        return;
+    }
+
+    for (int i = 0; i < D1PAL_COLORS; i++)
+        this->pal->setColor(i, this->newColors.at(i));
 
     emit this->modified();
 }
@@ -785,6 +822,69 @@ void PaletteWidget::openPalette()
     if (!paletteFilePath.isEmpty() && loadPalette(paletteFilePath)) {
         selectPath(paletteFilePath);
     }
+}
+
+void PaletteWidget::exportImage()
+{
+    auto *mw = dynamic_cast<MainWindow *>(this->window());
+    QString path = mw->fileDialog(FILE_DIALOG_MODE::SAVE_CONF, "Export Palette as Image", "PNG Files (*.png *.PNG)");
+    if (path.isEmpty()) {
+        return;
+    }
+    if (QFileInfo(path).suffix().isEmpty()) {
+        path += ".png";
+    }
+    if (!this->m_pal->toImage().save(path)) {
+        QMessageBox::critical(this, "Error", "Could not write " + QDir::toNativeSeparators(path));
+    }
+}
+
+void PaletteWidget::importImage()
+{
+    auto *mw = dynamic_cast<MainWindow *>(this->window());
+    const QString path = mw->fileDialog(FILE_DIALOG_MODE::OPEN, "Import Palette from Image", MainWindow::imageNameFilter().toLatin1().data());
+    if (path.isEmpty()) {
+        return;
+    }
+    QImage image(path);
+    QList<QColor> colors;
+    if (image.isNull()) {
+        QMessageBox::critical(this, "Error", "Could not read " + QDir::toNativeSeparators(path));
+        return;
+    }
+    if (!D1Pal::colorsFromImage(image, colors)) {
+        QMessageBox::critical(this, "Error", QString("The image is %1x%2 pixels, a palette image is 16x16 pixels (one per color) or a multiple of that.").arg(image.width()).arg(image.height()));
+        return;
+    }
+
+    // the upper half is shared by the items, monsters and UI, so a change to them is most likely a side effect of
+    // adjusting the colors of the whole image
+    bool sharedChanged = false;
+    for (int i = D1PAL_COLORS / 2; i < D1PAL_COLORS; i++) {
+        sharedChanged |= colors[i].rgb() != this->m_pal->getColor(i).rgb();
+    }
+    if (sharedChanged) {
+        QMessageBox box(QMessageBox::Question, "Import Palette from Image",
+            "The image also changes the shared colors (128-255), which the items, monsters and UI use on every level.",
+            QMessageBox::NoButton, this);
+        box.setInformativeText("Keep the current shared colors and only import the level colors (0-127)?");
+        QPushButton *keepButton = box.addButton("Keep Shared Colors", QMessageBox::AcceptRole);
+        QPushButton *importAllButton = box.addButton("Import All Colors", QMessageBox::DestructiveRole);
+        box.addButton(QMessageBox::Cancel);
+        box.setDefaultButton(keepButton);
+        box.exec();
+        if (box.clickedButton() == keepButton) {
+            for (int i = D1PAL_COLORS / 2; i < D1PAL_COLORS; i++) {
+                colors[i] = this->m_pal->getColor(i);
+            }
+        } else if (box.clickedButton() != importAllButton) {
+            return;
+        }
+    }
+
+    std::unique_ptr<SetColorsCommand> command = std::make_unique<SetColorsCommand>(this->m_pal, colors);
+    QObject::connect(command.get(), &SetColorsCommand::modified, this, &PaletteWidget::modify);
+    this->undoStack->push(std::move(command));
 }
 
 bool PaletteWidget::isOkToQuit()

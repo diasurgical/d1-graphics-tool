@@ -198,6 +198,8 @@
     <addaction name="actionOpen_PAL"/>
     <addaction name="actionSave_PAL"/>
     <addaction name="actionSave_PAL_as"/>
+    <addaction name="actionImportPAL_Image"/>
+    <addaction name="actionExportPAL_Image"/>
     <addaction name="actionClose_PAL"/>
     <addaction name="separator"/>
     <addaction name="actionNew_Translation"/>
@@ -513,6 +515,22 @@
   <action name="actionSave_Unique_Translation_as">
    <property name="text">
     <string>Save Unique Translation As...</string>
+   </property>
+  </action>
+  <action name="actionImportPAL_Image">
+   <property name="text">
+    <string>Import Palette from Image...</string>
+   </property>
+   <property name="toolTip">
+    <string>Replace the colors of the palette with the ones of a 16x16 image</string>
+   </property>
+  </action>
+  <action name="actionExportPAL_Image">
+   <property name="text">
+    <string>Export Palette as Image...</string>
+   </property>
+   <property name="toolTip">
+    <string>Write the palette as a 16x16 image, one pixel per color, to edit it in a paint program</string>
    </property>
   </action>
   <action name="actionNew_PAL">

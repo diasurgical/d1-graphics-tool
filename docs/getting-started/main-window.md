@@ -64,6 +64,13 @@ is opened, the tool loads the palettes the game uses for it, see
 top create, open, save, save as and close a palette or translation, as does the Color menu, and you can drop PAL and
 TRN files on a panel to load them.
 
+Color > Export Palette as Image writes the palette as a 16×16 PNG, one pixel per color, and Color > Import Palette
+from Image reads such an image back into the selected palette. This is a quick way to adjust colors in a paint program:
+put the palette image next to a screenshot, adjust both together with the color tools of the paint program, cut the
+16×16 square back out and import it. If the image also changed the colors from 128 up, which the items, monsters and
+UI share on every level, the tool asks whether to keep the current ones. Undo reverts the import. The command line
+takes such an image as a palette too.
+
 Click a color to see its index and RGB value, or drag to select a range. Click a pixel of the frame to select its
 color in all three panels.
 

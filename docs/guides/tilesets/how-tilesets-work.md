@@ -62,6 +62,11 @@ palette, one color per light level, and to black once it runs past the end of a 
 8 ramps of 16 colors, each going from a bright color to almost black, and color 0 is black. A tileset that uses colors
 in the wrong order lights up in odd colors as the player walks around.
 
+In the palettes of the game, the brightness of a ramp drops by the same amount with each color, so that every light
+level darkens it by the same step, and the color after the last one would be black. The ramps start at about half
+brightness, which keeps the levels darker than the items and monsters drawn on them. The first ramp has only 15 colors,
+as color 0 is black. The town has no lighting, so its colors don't need ramps.
+
 Some levels animate some of their first 32 colors by cycling them, such as the water and lava of the caves and hell,
 and the Hellfire levels. Colors that cycle change all the time, so keep them out of anything that isn't meant to
 move.

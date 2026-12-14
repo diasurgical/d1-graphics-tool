@@ -1005,7 +1005,7 @@ int run(int argc, char *argv[])
         "The tables about the game (the special frames, the monsters and objects of the Tiled tilesets) come from the\n"
         "game data: the built-in one of retail Diablo or Hellfire, or a JSON file of a mod, see --game-data.");
     const QCommandLineOption helpOption = parser.addHelpOption();
-    const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal or JASC) for mapping between colors and palette indices (default: the built-in palette, a tileset made from a sheet gets one of its own).", "file");
+    const QCommandLineOption paletteOption({ "p", "palette" }, "Palette (.pal, JASC, PCX or a 16x16 image) for mapping between colors and palette indices (default: the built-in palette, a tileset made from a sheet gets one of its own).", "file");
     const QCommandLineOption groupsOption({ "g", "groups" }, "Split the frames equally into <n> groups (directions).", "n");
     const QCommandLineOption framesOption({ "f", "frames" }, "Number of frames in the input sheet.", "n");
     const QCommandLineOption columnsOption("columns", "Frames per row of the input sheet (default: frames / groups, so one row per group), or tiles per row of the output sheet of a tileset (default: 4, 8 with --isometric, 12 with --monsters, 13 with --objects).", "n");

@@ -55,6 +55,26 @@ private:
     QColor endColor;
 };
 
+// Replace every color of a palette (e.g. with the colors of an image)
+class SetColorsCommand : public QObject, public Command {
+    Q_OBJECT
+
+public:
+    explicit SetColorsCommand(D1Pal *, const QList<QColor> &);
+    ~SetColorsCommand() = default;
+
+    void undo() override;
+    void redo() override;
+
+signals:
+    void modified();
+
+private:
+    QPointer<D1Pal> pal;
+    QList<QColor> initialColors;
+    QList<QColor> newColors;
+};
+
 class EditTranslationsCommand : public QObject, public Command {
     Q_OBJECT
 
@@ -181,6 +201,9 @@ public:
     bool loadPalette(const QString &filepath);
     bool selectOrLoadPath(const QString &path); // empty path selects the default
     void openPalette();
+    // Write the palette as a 16x16 image, and replace its colors with the ones of such an image
+    void exportImage();
+    void importImage();
 
     bool isOkToQuit();
 

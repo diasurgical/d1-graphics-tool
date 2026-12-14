@@ -18,6 +18,15 @@ its tilesets, so the two should live and be released together. This repository k
   would fix them, then update the Opening Files guide.
 - The palette hits of a tileset say "tile" and "sub-tile" while the view says "MegaTiles" and "Tiles".
 
+### Palettes
+
+- Lighting preview: a light level (0-15) for the view of a tileset, drawn as the game darkens the level colors down
+  their ramps (and with the blood walls of hell, the bright lava of the crypt and nest), to check a palette before
+  trying it in the game.
+- Ramp tools in the palette panel: select one or more ramps and adjust their hue, saturation and brightness with a
+  live preview, or fill a ramp from its brightest color in even steps to black. A quick option for simple mods, not a
+  paint program, so pick the few tools that matter.
+
 ### Documentation
 
 The docs should grow a set of task guides, written one at a time, each with screenshots. Add each to the nav under its

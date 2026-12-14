@@ -259,6 +259,16 @@ void MainWindow::paletteWidget_callback(PaletteWidget *widget, PWIDGET_CALLBACK_
     }
 }
 
+void MainWindow::on_actionImportPAL_Image_triggered()
+{
+    this->m_palWidget->importImage();
+}
+
+void MainWindow::on_actionExportPAL_Image_triggered()
+{
+    this->m_palWidget->exportImage();
+}
+
 void MainWindow::resetPaletteCycle()
 {
     // this->pal->resetColors();
@@ -799,6 +809,16 @@ bool MainWindow::openFile(const OpenAsParam &params)
     QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::clearRootInformation, this->m_trnWidget, &PaletteWidget::clearInfo);
     QObject::connect(this->m_trnWidget, &PaletteWidget::clearRootBorder, this->m_palWidget, &PaletteWidget::clearBorder);
     QObject::connect(this->m_trnUniqueWidget, &PaletteWidget::clearRootBorder, this->m_trnWidget, &PaletteWidget::clearBorder);
+
+    // Color edits go on the undo stack too, queued as the stack is updated after the edit is done
+    for (PaletteWidget *widget : { this->m_palWidget, this->m_trnUniqueWidget, this->m_trnWidget }) {
+        QObject::connect(
+            widget, &PaletteWidget::modified, this, [this]() {
+                this->undoAction->setEnabled(this->undoStack->canUndo());
+                this->redoAction->setEnabled(this->undoStack->canRedo());
+            },
+            Qt::QueuedConnection);
+    }
 
     if (isTileset) {
         this->levelCelView = new LevelCelView(this->undoStack, this);

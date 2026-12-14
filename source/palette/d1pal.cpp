@@ -3,6 +3,7 @@
 #include <QDataStream>
 #include <QFileInfo>
 #include <QImage>
+#include <QImageReader>
 #include <QTextStream>
 
 #include "d1formats/d1pcx.h"
@@ -12,8 +13,25 @@ static bool isPcxPath(const QString &filePath)
     return QFileInfo(filePath).suffix().compare("pcx", Qt::CaseInsensitive) == 0;
 }
 
+bool D1Pal::isImagePath(const QString &filePath)
+{
+    const QString suffix = QFileInfo(filePath).suffix().toLower();
+    return suffix != "pal" && suffix != "pcx" && QImageReader::supportedImageFormats().contains(suffix.toLatin1());
+}
+
 bool D1Pal::load(QString filePath)
 {
+    if (isImagePath(filePath)) {
+        if (!this->loadImagePalette(filePath)) {
+            return false;
+        }
+        for (int i = 0; i < 32; i++)
+            this->origCyclePalette[i] = this->colors[i];
+        this->palFilePath = filePath;
+        this->modified = false;
+        return true;
+    }
+
     QFile file = QFile(filePath);
 
     if (!file.open(QIODevice::ReadOnly))
@@ -66,6 +84,40 @@ bool D1Pal::loadPcxPalette(QFile &file)
     const QVector<QRgb> colorTable = image.colorTable();
     for (int i = 0; i < D1PAL_COLORS; i++) {
         this->colors[i] = i < colorTable.size() ? QColor(colorTable[i]) : QColor(0, 0, 0);
+    }
+    return true;
+}
+
+bool D1Pal::loadImagePalette(const QString &filePath)
+{
+    QList<QColor> colors;
+    if (!colorsFromImage(QImage(filePath), colors)) {
+        return false;
+    }
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        this->colors[i] = colors[i];
+    }
+    return true;
+}
+
+QImage D1Pal::toImage() const
+{
+    QImage image(16, 16, QImage::Format_RGB32);
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        image.setPixel(i % 16, i / 16, this->colors[i].rgb());
+    }
+    return image;
+}
+
+bool D1Pal::colorsFromImage(const QImage &image, QList<QColor> &colors)
+{
+    if (image.isNull() || image.width() != image.height() || image.width() % 16 != 0) {
+        return false;
+    }
+    const int cell = image.width() / 16;
+    colors.clear();
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        colors.append(QColor(image.pixel((i % 16) * cell + cell / 2, (i / 16) * cell + cell / 2) | 0xFF000000));
     }
     return true;
 }
@@ -129,6 +181,15 @@ bool D1Pal::save(QString filePath)
 {
     if (isPcxPath(filePath)) {
         if (!this->savePcxPalette(filePath)) {
+            return false;
+        }
+        if (this->palFilePath == filePath) {
+            this->modified = false;
+        }
+        return true;
+    }
+    if (isImagePath(filePath)) {
+        if (!this->toImage().save(filePath)) {
             return false;
         }
         if (this->palFilePath == filePath) {

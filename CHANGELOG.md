@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Importing sprite sheets
 - Conversion of tile sheets to tilesets, including updating the open tileset
 - Command line conversion of tile sheets to tilesets with a palette made from the sheet
+- Importing and exporting palettes as 16x16 images
 - Export of tilesets for Tiled, including arches and tree tops
 - Tiled level editing kit, previously diasurgical/modding-tools
 - Export of every tileset of the Tiled kit at once, including monsters and objects, along with the game's DUN files, also for mods
@@ -44,6 +45,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Renamed the "Palette" menu to "Color"
 
 ### Fixed
+- Undo staying disabled after editing colors
 - Corrupted level CEL files when saving complex transparent frames
 - Incorrect CEL header for frames taller than 160 pixels
 - Saving CL2 files on big-endian systems

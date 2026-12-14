@@ -793,10 +793,12 @@ void splitByBrightness(QList<QList<SheetColor>> &clusters, int count)
 }
 
 // A ramp of shades from the brightest color of the cluster down to almost black, in even steps of brightness so that
-// each light level of the game darkens it by the same amount. The hue of each shade comes from the colors of the
-// cluster with about that brightness.
-std::array<QRgb, LEVEL_PALETTE_RAMP> makeRamp(const QList<SheetColor> &cluster)
+// each light level of the game darkens it by the same amount: the step after the last shade would be black, as in the
+// palettes of the game. The shades start at firstShade (the first ramp starts at 1, color 0 is black). The hue of each
+// shade comes from the colors of the cluster with about that brightness.
+std::array<QRgb, LEVEL_PALETTE_RAMP> makeRamp(const QList<SheetColor> &cluster, int firstShade)
 {
+    const int steps = LEVEL_PALETTE_RAMP - firstShade;
     double maxLuma = 0;
     for (const SheetColor &color : cluster) {
         maxLuma = std::max(maxLuma, color.luma);
@@ -808,7 +810,7 @@ std::array<QRgb, LEVEL_PALETTE_RAMP> makeRamp(const QList<SheetColor> &cluster)
     };
     std::array<Band, LEVEL_PALETTE_RAMP> bands;
     for (const SheetColor &color : cluster) {
-        const int shade = maxLuma == 0 ? LEVEL_PALETTE_RAMP - 1 : std::clamp(qRound(LEVEL_PALETTE_RAMP * (1 - color.luma / maxLuma)), 0, LEVEL_PALETTE_RAMP - 1);
+        const int shade = maxLuma == 0 ? LEVEL_PALETTE_RAMP - 1 : std::clamp(firstShade + qRound(steps * (1 - color.luma / maxLuma)), firstShade, LEVEL_PALETTE_RAMP - 1);
         Band &band = bands[shade];
         band.red += qRed(color.rgb) * color.weight;
         band.green += qGreen(color.rgb) * color.weight;
@@ -817,8 +819,8 @@ std::array<QRgb, LEVEL_PALETTE_RAMP> makeRamp(const QList<SheetColor> &cluster)
         band.weight += color.weight;
     }
 
-    std::array<QRgb, LEVEL_PALETTE_RAMP> ramp;
-    for (int shade = 0; shade < LEVEL_PALETTE_RAMP; shade++) {
+    std::array<QRgb, LEVEL_PALETTE_RAMP> ramp = {};
+    for (int shade = firstShade; shade < LEVEL_PALETTE_RAMP; shade++) {
         // a shade without colors takes the hue of the nearest one with colors, preferring the brighter one
         const Band *band = nullptr;
         for (int distance = 0; band == nullptr; distance++) {
@@ -829,7 +831,7 @@ std::array<QRgb, LEVEL_PALETTE_RAMP> makeRamp(const QList<SheetColor> &cluster)
             }
         }
         const double luma = band->luma / band->weight;
-        const double target = maxLuma * (LEVEL_PALETTE_RAMP - shade) / LEVEL_PALETTE_RAMP;
+        const double target = maxLuma * (LEVEL_PALETTE_RAMP - shade) / steps;
         const double scale = luma == 0 ? 0 : target / luma / band->weight;
         const auto channel = [scale](double value) { return std::clamp(qRound(value * scale), 0, 255); };
         ramp[shade] = qRgb(channel(band->red), channel(band->green), channel(band->blue));
@@ -876,8 +878,9 @@ QImage makeLevelPalette(const QImage &sheet, D1Pal &pal)
         std::stable_sort(clusters.begin(), clusters.end(), [](const QList<SheetColor> &a, const QList<SheetColor> &b) { return clusterWeight(a) > clusterWeight(b); });
         for (int c = 0; c < clusters.count(); c++) {
             const int rampIndex = (c + 1) % rampCount;
-            const std::array<QRgb, LEVEL_PALETTE_RAMP> ramp = makeRamp(clusters[c]);
-            for (int shade = rampIndex == 0 ? 1 : 0; shade < LEVEL_PALETTE_RAMP; shade++) {
+            const int firstShade = rampIndex == 0 ? 1 : 0;
+            const std::array<QRgb, LEVEL_PALETTE_RAMP> ramp = makeRamp(clusters[c], firstShade);
+            for (int shade = firstShade; shade < LEVEL_PALETTE_RAMP; shade++) {
                 pal.setColor(rampIndex * LEVEL_PALETTE_RAMP + shade, QColor(ramp[shade]));
             }
         }
