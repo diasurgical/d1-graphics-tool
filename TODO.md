@@ -36,8 +36,6 @@ group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Pa
 
 - Editing a tileset: replacing frames, building subtiles from frames, tiles from subtiles, clone/insert/delete, the
   Cleanup/Deduplicate/Sort tools, Usage Report, and why tile numbers must stay put (game logic and DUN files).
-- Tileset properties: subtile flags (solid, block light, block missile, transparent, allow trap, left/right masked),
-  automap type and flags, frame encoding (square, triangles, trapezoids) and how the game uses each.
 - Updating a tileset from a sheet: export a flat megatile sheet, edit it, Tileset > Update from Sheet (keeps numbers and
   properties), the same on the command line with `--til`.
 - Special frames: arches and tree tops, the special map, drawing them in exports.

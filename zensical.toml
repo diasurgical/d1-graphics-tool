@@ -22,6 +22,7 @@ nav = [
     { "Tilesets" = [
       { "How Tilesets Work" = "guides/tilesets/how-tilesets-work.md" },
       { "Creating a Tileset" = "guides/tilesets/creating-a-tileset.md" },
+      { "Tileset Properties" = "guides/tilesets/tileset-properties.md" },
     ]},
     { "Levels" = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },

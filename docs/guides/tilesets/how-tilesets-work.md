@@ -39,7 +39,8 @@ The game draws the frames of a tileset with a few fixed shapes: a square, a tria
 edges of the floor diamond), or a trapezoid (a triangle with a square on top, where a wall meets the floor). Pixels
 outside the shape are transparent, which is how the floor diamond and the walls get their slanted edges. The tool
 picks the shape of each frame from its pixels when it imports a sheet; a frame that fits none of them is stored as a
-square with transparent pixels. The Frame properties tab shows the shape of the current frame.
+square with transparent pixels. The Frame properties tab shows the shape of the current frame, see
+[Frame encoding](tileset-properties.md#frame-encoding) for how the game uses each.
 
 ## Special frames
 

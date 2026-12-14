@@ -115,4 +115,5 @@ it four times or make four variants), or `levels/towndata/town.pal` for the town
 [Setting Up for Modding](../../getting-started/mod-setup.md) for where the files of a mod go.
 
 The new tileset has no special frames yet, and the subtiles and megatiles have no properties: walls don't block the
-player and the automap is empty. Set them in the Tile properties and MegaTile properties tabs of the main window.
+player and the automap is empty. Set them in the Tile properties and MegaTile properties tabs of the main window, see
+[Tileset Properties](tileset-properties.md).
