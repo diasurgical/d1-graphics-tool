@@ -640,7 +640,7 @@
   <span class="md-ellipsis">
     
   
-  Levels
+  Tilesets
 
     
   </span>
@@ -653,6 +653,115 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tilesets
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/tilesets/how-tilesets-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How Tilesets Work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/tilesets/creating-a-tileset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Tileset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1127,20 +1236,22 @@
 <a id="__codelineno-0-10" name="__codelineno-0-10" href="#__codelineno-0-10"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>town.pal<span class="w"> </span>tiles.png<span class="w"> </span>new/town.cel<span class="w"> </span>--til<span class="w"> </span>town.til
 <a id="__codelineno-0-11" name="__codelineno-0-11" href="#__codelineno-0-11"></a><span class="c1"># sheet of flat tiles to a new tileset with deduplicated frames and subtiles</span>
 <a id="__codelineno-0-12" name="__codelineno-0-12" href="#__codelineno-0-12"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>town.pal<span class="w"> </span>tiles.png<span class="w"> </span>new/town.cel<span class="w"> </span>--tiles<span class="w"> </span><span class="m">128</span>
-<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># tileset to a sheet of 2.5D tiles with the arches drawn in, e.g. for a tileset in Tiled</span>
-<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>l1.cel<span class="w"> </span>l1_til.png<span class="w"> </span>--isometric<span class="w"> </span>--specials<span class="w"> </span>l1s.cel<span class="w"> </span>--columns<span class="w"> </span><span class="m">16</span>
-<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># every tileset of the Tiled kit, written into its tilesets folder, and the DUN files of the game copied into the kit</span>
-<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--tiled<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>hellfire.mpq<span class="w"> </span>tiled/
-<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># the same for a mod (a folder or an MPQ), whose files are used over the ones of the game</span>
-<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--tiled<span class="w"> </span>--mod<span class="w"> </span>mymod/<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>hellfire.mpq<span class="w"> </span>tiled/
-<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># only the monster tileset of the Tiled kit (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ</span>
-<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--monsters<span class="w"> </span>diabdat/<span class="w"> </span>monsters.png
-<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># only the object tileset of the Tiled kit (objects.png and objects.tsx), from the extracted DIABDAT.MPQ</span>
-<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--objects<span class="w"> </span>diabdat/<span class="w"> </span>objects.png
-<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># every graphic of the extracted DIABDAT.MPQ as images, each with the palette the game uses for it</span>
-<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>diabdat/<span class="w"> </span>images/
-<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># the same straight from the MPQ (also works for --monsters and --objects)</span>
-<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>images/
+<a id="__codelineno-0-13" name="__codelineno-0-13" href="#__codelineno-0-13"></a><span class="c1"># the same with a palette made from the colors of the sheet (new/town.pal)</span>
+<a id="__codelineno-0-14" name="__codelineno-0-14" href="#__codelineno-0-14"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>tiles.png<span class="w"> </span>new/town.cel<span class="w"> </span>--tiles<span class="w"> </span><span class="m">128</span>
+<a id="__codelineno-0-15" name="__codelineno-0-15" href="#__codelineno-0-15"></a><span class="c1"># tileset to a sheet of 2.5D tiles with the arches drawn in, e.g. for a tileset in Tiled</span>
+<a id="__codelineno-0-16" name="__codelineno-0-16" href="#__codelineno-0-16"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>l1.cel<span class="w"> </span>l1_til.png<span class="w"> </span>--isometric<span class="w"> </span>--specials<span class="w"> </span>l1s.cel<span class="w"> </span>--columns<span class="w"> </span><span class="m">16</span>
+<a id="__codelineno-0-17" name="__codelineno-0-17" href="#__codelineno-0-17"></a><span class="c1"># every tileset of the Tiled kit, written into its tilesets folder, and the DUN files of the game copied into the kit</span>
+<a id="__codelineno-0-18" name="__codelineno-0-18" href="#__codelineno-0-18"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--tiled<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>hellfire.mpq<span class="w"> </span>tiled/
+<a id="__codelineno-0-19" name="__codelineno-0-19" href="#__codelineno-0-19"></a><span class="c1"># the same for a mod (a folder or an MPQ), whose files are used over the ones of the game</span>
+<a id="__codelineno-0-20" name="__codelineno-0-20" href="#__codelineno-0-20"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--tiled<span class="w"> </span>--mod<span class="w"> </span>mymod/<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>hellfire.mpq<span class="w"> </span>tiled/
+<a id="__codelineno-0-21" name="__codelineno-0-21" href="#__codelineno-0-21"></a><span class="c1"># only the monster tileset of the Tiled kit (monsters.png and monsters.tsx), from the extracted DIABDAT.MPQ</span>
+<a id="__codelineno-0-22" name="__codelineno-0-22" href="#__codelineno-0-22"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--monsters<span class="w"> </span>diabdat/<span class="w"> </span>monsters.png
+<a id="__codelineno-0-23" name="__codelineno-0-23" href="#__codelineno-0-23"></a><span class="c1"># only the object tileset of the Tiled kit (objects.png and objects.tsx), from the extracted DIABDAT.MPQ</span>
+<a id="__codelineno-0-24" name="__codelineno-0-24" href="#__codelineno-0-24"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>l1.pal<span class="w"> </span>--objects<span class="w"> </span>diabdat/<span class="w"> </span>objects.png
+<a id="__codelineno-0-25" name="__codelineno-0-25" href="#__codelineno-0-25"></a><span class="c1"># every graphic of the extracted DIABDAT.MPQ as images, each with the palette the game uses for it</span>
+<a id="__codelineno-0-26" name="__codelineno-0-26" href="#__codelineno-0-26"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>diabdat/<span class="w"> </span>images/
+<a id="__codelineno-0-27" name="__codelineno-0-27" href="#__codelineno-0-27"></a><span class="c1"># the same straight from the MPQ (also works for --monsters and --objects)</span>
+<a id="__codelineno-0-28" name="__codelineno-0-28" href="#__codelineno-0-28"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>--all<span class="w"> </span>DIABDAT.MPQ<span class="w"> </span>images/
 </code></pre></div>
 <p><code>pack</code> packs a mod folder into an MPQ, by default named after the folder and next to it. A <code>(listfile)</code> in the folder
 selects the files, otherwise every file under it is packed:</p>
