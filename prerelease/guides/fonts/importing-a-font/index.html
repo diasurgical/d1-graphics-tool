@@ -690,7 +690,18 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Saving the font">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matching-devilutionxs-fonts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Matching DevilutionX's fonts
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matching DevilutionX&#x27;s fonts">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1439,7 +1450,18 @@
     </span>
   </a>
   
-    <nav class="md-nav" aria-label="Saving the font">
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#matching-devilutionxs-fonts" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Matching DevilutionX's fonts
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Matching DevilutionX&#x27;s fonts">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
@@ -1588,7 +1610,8 @@ edge, swapped by the <code>gamedialog*.trn</code> files.</p>
 <p>The glyphs are drawn in the one color, without smoothing: pixels the font covers by less than half are left out.
 DevilutionX's own fonts are shaded with the darker colors of 192–207. To shade the glyphs, export them (File &gt;
 Export, see <a href="../../../getting-started/exporting/">Exporting</a>), paint over them with those colors, and replace the frames
-with the painted images (right-click a frame in the main window).</p>
+with the painted images (right-click a frame in the main window). To make them look like the fonts of DevilutionX
+instead, see <a href="#matching-devilutionxs-fonts">Matching DevilutionX's fonts</a>.</p>
 <p>A character the font doesn't have is drawn from another font on your computer, or as a box. The first 32 characters
 of block <code>00</code> are control characters that the game never draws, so they don't matter, but check the frames of the
 characters you need. Don't delete frames, as every frame after it would move to the wrong character.</p>
@@ -1613,6 +1636,20 @@ smaller size.</p>
 block; the other blocks are still drawn with the fonts of DevilutionX. For Chinese, Japanese and Korean, and the first
 block in Turkish, DevilutionX first looks in a folder of the language, e.g. <code>fonts/tr/24-00.clx</code>.</p>
 <p>Repeat it for each size and block you want to replace.</p>
+<h2 id="matching-devilutionxs-fonts">Matching DevilutionX's fonts<a class="headerlink" href="#matching-devilutionxs-fonts" title="Permanent link">&para;</a></h2>
+<p>The import suits a font in a style of its own. To add characters that DevilutionX lacks, e.g. for a translation, they
+should look like the rest of its text: filled with its gold texture and with a dark edge or a bevel. The
+<a href="https://github.com/diasurgical/devilutionx-font-converter">DevilutionX Font Converter</a>, which made the newer fonts of
+DevilutionX, draws them that way, at the frame height you give it:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>run<span class="w"> </span>devilutionx-font-converter<span class="w"> </span>--font_path<span class="w"> </span>MyFont.ttf<span class="w"> </span>--output_directory<span class="w"> </span>out<span class="w"> </span>--font_size<span class="w"> </span><span class="m">24</span><span class="w"> </span>--frame_height<span class="w"> </span><span class="m">32</span>
+</code></pre></div>
+<p>It writes each block as a PCX of 256 glyphs stacked on top of each other, with their widths in a TXT file next to
+it (<code>out/24-04.pcx</code> and <code>out/24-04.txt</code>). DevilutionX converts these to CLX with <code>pcx2clx</code> from
+<a href="https://github.com/diasurgical/devilutionx-graphics-tools">devilutionx-graphics-tools</a>, and so can you:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>pcx2clx<span class="w"> </span>--transparent-color<span class="w"> </span><span class="m">1</span><span class="w"> </span>--num-sprites<span class="w"> </span><span class="m">256</span><span class="w"> </span>--crop-widths<span class="w"> </span><span class="s2">"</span><span class="k">$(</span>paste<span class="w"> </span>-sd<span class="w"> </span>,<span class="w"> </span>out/24-04.txt<span class="k">)</span><span class="s2">"</span><span class="w"> </span>--output-dir<span class="w"> </span>mymod/fonts<span class="w"> </span>out/24-04.pcx
+</code></pre></div>
+<p>A block whose glyphs are all equally wide gets no TXT file; leave out <code>--crop-widths</code> for it. The CLX opens in this
+tool like any other font, to check and touch up the glyphs.</p>
 <h3 id="for-diablo">For Diablo<a class="headerlink" href="#for-diablo" title="Permanent link">&para;</a></h3>
 <p>Diablo itself draws its menus with the PCX fonts in <code>ui_art</code> (<code>font24g.pcx</code> and so on), whose glyph widths are in a
 BIN file next to them, see <a href="../../../reference/file-formats/">File Formats</a>. Saving a font as a PCX with File &gt; Save As
