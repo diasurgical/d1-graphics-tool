@@ -1115,8 +1115,9 @@
 
 <h1 id="building-from-source">Building from Source<a class="headerlink" href="#building-from-source" title="Permanent link">&para;</a></h1>
 <p>The tool needs CMake, a C++20 compiler and Qt 5.15 or Qt 6 (only the Widgets module).
-zlib and bzip2 are optional, they are only needed to read MPQs that were repacked with them (the ones of the game don't use them).
-The MPQ library <a href="https://github.com/diasurgical/mpqfs">mpqfs</a> is downloaded when configuring. To build offline, download its archive (the URL is in <code>CMakeLists.txt</code>), extract it and pass <code>-DFETCHCONTENT_SOURCE_DIR_MPQFS=&lt;folder&gt;</code>.</p>
+zlib and bzip2 are used to read repacked MPQs and to pack mods for DevilutionX, the system's are used if there are any,
+otherwise they are downloaded.
+The MPQ library <a href="https://github.com/diasurgical/mpqfs">mpqfs</a> is downloaded when configuring. To build offline, download its archive (the URL is in <code>CMakeLists.txt</code>), extract it and pass <code>-DFETCHCONTENT_SOURCE_DIR_MPQFS=&lt;folder&gt;</code> (and <code>-DFETCHCONTENT_SOURCE_DIR_ZLIB=&lt;folder&gt;</code> / <code>-DFETCHCONTENT_SOURCE_DIR_BZIP2=&lt;folder&gt;</code> for the ones the system doesn't have).</p>
 <p>Install the dependencies:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># Debian / Ubuntu</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>sudo<span class="w"> </span>apt<span class="w"> </span>install<span class="w"> </span>cmake<span class="w"> </span>g++<span class="w"> </span>qt6-base-dev

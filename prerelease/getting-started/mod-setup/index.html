@@ -1497,6 +1497,13 @@ it has a Lua script at <code>lua/mods/mymod/init.lua</code>; for a mod without o
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">[Mods]</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="na">mymod</span><span class="o">=</span><span class="s">1</span>
 </code></pre></div>
+<p>To share the mod, pack the folder into an MPQ with Tools &gt; Pack Mod to MPQ...: select the folder, and <code>mymod.mpq</code> is
+written next to it. By default it is compressed as small as DevilutionX can read; for other MPQ tools, pick None under
+Settings &gt; Mod packing. A <code>(listfile)</code> in the folder selects which files go in, otherwise every file under the folder
+does. Files whose names can't be used in an MPQ (not ASCII, or two files in the folder whose names only differ in upper/lower case) and entries of
+the listfile that aren't in the folder are listed when it's done. On the command line:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>D1GraphicsTool<span class="w"> </span>pack<span class="w"> </span>path/to/mymod
+</code></pre></div>
 <p>New monsters, objects and levels also need DevilutionX to know about them, in its data files (<code>txtdata</code>) or Lua; the
 graphics alone only replace what is already there.</p>
 
