@@ -6,7 +6,8 @@ To open something, see [Opening an MPQ](opening-mpq.md) and [Opening Files](open
 
 ## Sprites
 
-![The main window with a monster sprite open](../assets/images/main-window.png)
+![The main window with a monster sprite open](../assets/images/main-window.png#only-light)
+![The main window with a monster sprite open](../assets/images/main-window-dark.png#only-dark)
 
 The name of the file is at the top, and the current frame below it. Under the frame:
 
@@ -26,7 +27,8 @@ frames, also found in Edit > Frame.
 
 ## Tilesets
 
-![The main window with the cathedral tileset open](../assets/images/getting-started/tileset.png)
+![The main window with the cathedral tileset open](../assets/images/getting-started/tileset.png#only-light)
+![The main window with the cathedral tileset open](../assets/images/getting-started/tileset-dark.png#only-dark)
 
 A [tileset](../reference/file-formats.md#tilesets) opens with all of its files, listed at the top. The tool calls the
 subtiles of the MIN *tiles* and the tiles of the TIL *megatiles*. The view shows three images side by side: the
@@ -86,7 +88,8 @@ file clears it, so save before larger edits to a tileset.
 
 File > Settings:
 
-![The Settings dialog](../assets/images/getting-started/settings.png)
+![The Settings dialog](../assets/images/getting-started/settings.png#only-light)
+![The Settings dialog](../assets/images/getting-started/settings-dark.png#only-dark)
 
 | Setting | What it does |
 |---------|--------------|

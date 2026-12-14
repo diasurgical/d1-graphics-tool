@@ -24,7 +24,8 @@ which store no glyph widths, so they can't be converted this way.
     You don't need the silver font, as the game makes the silver text from the gold one. Use the Frames field to go to
     a letter, e.g. frame 66 for "A", and the Zoom buttons to get a better look.
 
-    ![font24g.pcx opened, showing the letter A](../../assets/images/fonts/opened.png)
+    ![font24g.pcx opened, showing the letter A](../../assets/images/fonts/opened.png#only-light)
+    ![font24g.pcx opened, showing the letter A](../../assets/images/fonts/opened-dark.png#only-dark)
 
 2. **Move the colors to the ones DevilutionX recolors.** The gold glyphs use colors 176–191, DevilutionX expects
     192–207:
@@ -33,18 +34,21 @@ which store no glyph widths, so they can't be converted this way.
     3. Click Pick next to Index, then click color 192 in the Palette panel (the first color of the 13th row). 176–191
         are now drawn as 192–207.
 
-        ![The gold colors of the Translation panel translated to colors 192–207 of the Palette panel](../../assets/images/fonts/translation.png)
+        ![The gold colors of the Translation panel translated to colors 192–207 of the Palette panel](../../assets/images/fonts/translation.png#only-light)
+        ![The gold colors of the Translation panel translated to colors 192–207 of the Palette panel](../../assets/images/fonts/translation-dark.png#only-dark)
 
     4. Sprite > Apply Translation. The colors are now written into the frames, and the translations are reset.
 
 3. **Make room for DevilutionX's line height.** Sprite > Resize Frames, and enter the Top and Bottom from the table
     above. This puts the glyphs on the line where DevilutionX draws text.
 
-    ![The Resize Frames dialog with 3 pixels added at the top and bottom](../../assets/images/fonts/resize-frames.png)
+    ![The Resize Frames dialog with 3 pixels added at the top and bottom](../../assets/images/fonts/resize-frames.png#only-light)
+    ![The Resize Frames dialog with 3 pixels added at the top and bottom](../../assets/images/fonts/resize-frames-dark.png#only-dark)
 
     The frames are now taller (26 to 32 pixels for `font24g.pcx`), and the glyph is drawn in the new colors:
 
-    ![The letter A after the conversion](../../assets/images/fonts/resized.png)
+    ![The letter A after the conversion](../../assets/images/fonts/resized.png#only-light)
+    ![The letter A after the conversion](../../assets/images/fonts/resized-dark.png#only-dark)
 
 4. **Save the font.** File > Save As, and save it as `24-00.clx`.
 

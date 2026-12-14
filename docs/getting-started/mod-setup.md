@@ -32,7 +32,8 @@ from. It doesn't include any of the game's art, so the tilesets are exported fro
         its `tilesets` folder.
     4. Click Export.
 
-    ![The Export Tiled Tilesets dialog after exporting the tilesets into the kit](../assets/images/tiled/export-tilesets.png)
+    ![The Export Tiled Tilesets dialog after exporting the tilesets into the kit](../assets/images/tiled/export-tilesets.png#only-light)
+    ![The Export Tiled Tilesets dialog after exporting the tilesets into the kit](../assets/images/tiled/export-tilesets-dark.png#only-dark)
 
     The export writes the images of the level tilesets (`town_til.png`, `l1_til.png` to `l6_til.png`) and the
     monster and object tilesets (`monsters.png`/`.tsx` and `objects.png`/`.tsx`). The tiles are drawn as they look in

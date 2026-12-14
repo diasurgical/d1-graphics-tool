@@ -23,7 +23,8 @@ Open is right for nearly every file of the game. If a file doesn't open, or open
 - **PCX files.** A PCX opens with its own palette. A menu font (`fontNNg.pcx`, `fontNNs.pcx`) opens as one frame per
     character if its BIN with the glyph widths (`fontNN.bin`) is next to it.
 
-To start from scratch instead, File > New > Sprite and Tileset open an empty sprite or tileset.
+To start from scratch instead, File > New > Sprite and Tileset open an empty sprite or tileset. To get the graphics
+out as images, see [Exporting](exporting.md).
 
 ## Palettes and translations
 
@@ -46,7 +47,8 @@ magenta. Load the right palette with Color > Open Palette, or by dropping the PA
 File > Open As (Ctrl+Shift+O) opens a CEL, CL2 or CLX with the settings you give. Click Browse to select the file.
 The dialog fills in what Open would work out, and you change what is wrong:
 
-![The Open As dialog with the cathedral tileset selected](../assets/images/getting-started/open-as.png)
+![The Open As dialog with the cathedral tileset selected](../assets/images/getting-started/open-as.png#only-light)
+![The Open As dialog with the cathedral tileset selected](../assets/images/getting-started/open-as-dark.png#only-dark)
 
 **Tileset** chooses whether the file is opened as a tileset. With Auto detect it is one if Browse found a MIN, TIL
 and SOL of the same name. Choose YES to open a tileset whose files have other names or are in other folders, and

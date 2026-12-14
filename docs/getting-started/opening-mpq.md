@@ -9,7 +9,8 @@ at the game's graphics.
 Use File > Open MPQ and select the MPQ, or drop it on the main window. A window opens with the graphics of the MPQ
 (its CEL, CL2, CLX and PCX files) in their folders:
 
-![The DIABDAT.MPQ window, filtered with "fat"](../assets/images/getting-started/mpq-browser.png)
+![The DIABDAT.MPQ window, filtered with "fat"](../assets/images/getting-started/mpq-browser.png#only-light)
+![The DIABDAT.MPQ window, filtered with "fat"](../assets/images/getting-started/mpq-browser-dark.png#only-dark)
 
 Type part of a name in the Filter field to show only the files whose path contains it, e.g. `fat` for the
 Overlord and the Butcher or `l1data` for the cathedral. To open a file, double-click it or select it and click

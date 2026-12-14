@@ -24,11 +24,10 @@ its tilesets, so the two should live and be released together. This repository k
 ### Documentation
 
 The docs should grow a set of task guides, written one at a time, each with screenshots. Add each to the nav under its
-group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Palettes, Levels).
+group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Palettes, Levels, 3D Rendering).
 
 #### Getting started
 
-- Exporting: frames, sheets, GIF, flat vs 2.5D megatiles, special frames; Tools > Export All Graphics.
 - Expand `getting-started/mod-setup.md`: making the game data JSON for a mod step by step (palettes, monsters,
   specials, Tiled tiles), exporting the Tiled tilesets of the modded game, where the files go so DevilutionX loads
   them.
@@ -72,3 +71,13 @@ group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Pa
   cycling colours out of art that shouldn't animate.
 - Working with TRN files: what a translation is, the monster colour variants and unique monster TRNs, the Variant
   selector and game data, creating and editing a TRN, Apply Translation to bake it in.
+
+#### 3D Rendering
+
+- Rendering animations in 8 directions: the `modeling/template.blend` camera and lighting, setting the output path,
+  selecting the rig and running `modeling/render-sprite.py`, the output folder per direction, then building the CL2 in
+  D1GT (import the frames, Regroup, save) and the monster data that goes with it (`modeling/README.md`).
+- Creating an object from a 3D model: rendering it with the template camera and lighting, single frame vs animated
+  (e.g. a chest opening), fitting the palette, saving it as a CEL and hooking it up in the game data.
+- Creating a tileset from 3D models: rendering floor and wall pieces at the isometric angle onto the megatile grid,
+  splitting the render into a megatile sheet, then Tileset > Import from a sheet and setting the tileset properties.

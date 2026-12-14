@@ -29,7 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Applying translations to the colors of a sprite
 - Guide to restoring the original menu fonts in DevilutionX
 - Guide to editing levels with Tiled
-- Guides to the main window, opening MPQs and opening files
+- Guides to the main window, opening MPQs, opening files and exporting
 - Reference of the game's file formats
 - Documentation website
 - AppImage for Linux and MSI installer for Windows
@@ -53,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Command line crash when exporting a tileset that refers to missing frames
 - Saving or closing a palette/translation affecting another file with the same name
 - Misspelled "Save Translation As..." menu item
+- Cut-off content types in the Export dialog
 - Windows: Menus opening on the wrong monitor
 
 ## 1.1.0 - 2024-12-14

@@ -4,7 +4,8 @@ Diablo 1 Graphics Tool (D1GT) displays and edits the graphics of Diablo and Hell
 and the PAL, TRN, BIN, TIL, MIN, SOL and AMP files that go with them. It converts them to and from ordinary images,
 in the GUI and on the command line, and exports the tilesets that the Tiled kit uses for editing levels.
 
-![The main window with a monster sprite open](assets/images/main-window.png)
+![The main window with a monster sprite open](assets/images/main-window.png#only-light)
+![The main window with a monster sprite open](assets/images/main-window-dark.png#only-dark)
 
 You may want to jump to:
 
