@@ -61,7 +61,8 @@ Import opens the font as a new sprite of 256 frames, drawn with the built-in pal
 The glyphs are drawn in the one color, without smoothing: pixels the font covers by less than half are left out.
 DevilutionX's own fonts are shaded with the darker colors of 192–207. To shade the glyphs, export them (File >
 Export, see [Exporting](../../getting-started/exporting.md)), paint over them with those colors, and replace the frames
-with the painted images (right-click a frame in the main window).
+with the painted images (right-click a frame in the main window). To make them look like the fonts of DevilutionX
+instead, see [Matching DevilutionX's fonts](#matching-devilutionxs-fonts).
 
 A character the font doesn't have is drawn from another font on your computer, or as a box. The first 32 characters
 of block `00` are control characters that the game never draws, so they don't matter, but check the frames of the
@@ -99,6 +100,28 @@ block; the other blocks are still drawn with the fonts of DevilutionX. For Chine
 block in Turkish, DevilutionX first looks in a folder of the language, e.g. `fonts/tr/24-00.clx`.
 
 Repeat it for each size and block you want to replace.
+
+## Matching DevilutionX's fonts
+
+The import suits a font in a style of its own. To add characters that DevilutionX lacks, e.g. for a translation, they
+should look like the rest of its text: filled with its gold texture and with a dark edge or a bevel. The
+[DevilutionX Font Converter](https://github.com/diasurgical/devilutionx-font-converter), which made the newer fonts of
+DevilutionX, draws them that way, at the frame height you give it:
+
+```sh
+uv run devilutionx-font-converter --font_path MyFont.ttf --output_directory out --font_size 24 --frame_height 32
+```
+
+It writes each block as a PCX of 256 glyphs stacked on top of each other, with their widths in a TXT file next to
+it (`out/24-04.pcx` and `out/24-04.txt`). DevilutionX converts these to CLX with `pcx2clx` from
+[devilutionx-graphics-tools](https://github.com/diasurgical/devilutionx-graphics-tools), and so can you:
+
+```sh
+pcx2clx --transparent-color 1 --num-sprites 256 --crop-widths "$(paste -sd , out/24-04.txt)" --output-dir mymod/fonts out/24-04.pcx
+```
+
+A block whose glyphs are all equally wide gets no TXT file; leave out `--crop-widths` for it. The CLX opens in this
+tool like any other font, to check and touch up the glyphs.
 
 ### For Diablo
 
