@@ -14,7 +14,8 @@ The name of the file is at the top, and the current frame below it. Under the fr
 - **Zoom:** `-` and `+` change the zoom, or type a factor in the field and press Enter. Large graphics open zoomed out
     so they fit, see [Settings](#settings).
 - **Play** shows the frames of the current group one after the other, with the delay in milliseconds in the field next
-    to it. Stop ends it.
+    to it. Stop ends it. The dropdown next to it also cycles the colors of the palette as the caves, hell, the crypt
+    or the nest do, see [Color Cycling](../guides/palettes/color-cycling.md).
 - **Groups:** a sprite has one group of frames per direction (8 for most monsters, players and towners, 16 for some
     missiles), or a single group. `|<`, `<`, `>` and `>|` go to the first, previous, next and last group, or type
     its number and press Enter. Changing the group goes to its first frame.
@@ -38,6 +39,8 @@ current frame, the current tile and the current megatile. Each has its own row o
     and the button next to it adds a copy of the current one. The size of the current megatile (in tiles), tile (in
     frames) and frame (in pixels) is on the right.
 - Click a tile in the megatile to show that tile, and a frame in the tile to show that frame.
+- **Play** cycles the colors of the palette as the level in the dropdown next to it does, see
+    [Color Cycling](../guides/palettes/color-cycling.md).
 
 Clicking a part also selects it for editing, shown as "Tile mode" or "MegaTile mode" above the view. While it's
 shown, going to another frame puts that frame into the clicked spot of the tile, and going to another tile puts that

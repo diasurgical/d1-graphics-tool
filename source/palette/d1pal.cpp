@@ -25,8 +25,6 @@ bool D1Pal::load(QString filePath)
         if (!this->loadImagePalette(filePath)) {
             return false;
         }
-        for (int i = 0; i < 32; i++)
-            this->origCyclePalette[i] = this->colors[i];
         this->palFilePath = filePath;
         this->modified = false;
         return true;
@@ -46,9 +44,6 @@ bool D1Pal::load(QString filePath)
     } else if (!this->loadJascPalette(file)) {
         return false;
     }
-
-    for (int i = 0; i < 32; i++)
-        this->origCyclePalette[i] = this->colors[i];
 
     this->palFilePath = filePath;
     this->modified = false;
@@ -253,66 +248,66 @@ QColor D1Pal::getColor(quint8 index)
     return this->colors[index];
 }
 
+QColor D1Pal::getDisplayColor(quint8 index)
+{
+    return this->colors[this->cycling ? this->cycledIndex(index) : index];
+}
+
 void D1Pal::setColor(quint8 index, QColor color)
 {
     this->colors[index] = color;
-    if (index < 32)
-        this->origCyclePalette[index] = color;
     this->modified = true;
 }
 
 void D1Pal::resetColors()
 {
-    for (int i = 0; i < 32; i++)
-        this->colors[i] = this->origCyclePalette[i];
+    this->cycling = false;
 }
 
 void D1Pal::cycleColors(D1PAL_CYCLE_TYPE type)
 {
-    QColor celColor;
-    int i;
-
-    switch (type) {
-    case D1PAL_CYCLE_TYPE::CAVES:
-    case D1PAL_CYCLE_TYPE::HELL:
-        celColor = this->colors[1];
-        for (i = 1; i < 31; i++) {
-            this->colors[i] = this->colors[i + 1];
-        }
-        this->colors[i] = celColor;
-        break;
-    case D1PAL_CYCLE_TYPE::NEST:
-        if (--this->currentCycleCounter != 0)
-            break;
-        this->currentCycleCounter = 3;
-        celColor = this->colors[8];
-        for (i = 8; i > 1; i--) {
-            this->colors[i] = this->colors[i - 1];
-        }
-        this->colors[i] = celColor;
-
-        celColor = this->colors[15];
-        for (i = 15; i > 9; i--) {
-            this->colors[i] = this->colors[i - 1];
-        }
-        this->colors[i] = celColor;
-        break;
-    case D1PAL_CYCLE_TYPE::CRYPT:
-        if (--this->currentCycleCounter == 0) {
-            this->currentCycleCounter = 3;
-
-            celColor = this->colors[15];
-            for (i = 15; i > 1; i--) {
-                this->colors[i] = this->colors[i - 1];
-            }
-            this->colors[i] = celColor;
-        }
-
-        celColor = this->colors[31];
-        for (i = 31; i > 16; i--) {
-            this->colors[i] = this->colors[i - 1];
-        }
-        this->colors[i] = celColor;
-        break;
+    if (!this->cycling || this->cycleType != type) {
+        this->cycling = true;
+        this->cycleType = type;
+        this->cycleTicks = 0;
     }
+    this->cycleTicks++;
+}
+
+// Where a color of the range [first, last] comes from after rotating the range by steps, down (towards first) or up
+static quint8 rotatedIndex(quint8 index, int first, int last, unsigned steps, bool down)
+{
+    const unsigned count = last - first + 1;
+    const unsigned offset = (index - first + (down ? steps : count - steps % count)) % count;
+    return first + offset;
+}
+
+quint8 D1Pal::cycledIndex(quint8 index) const
+{
+    if (index == 0 || index >= 32)
+        return index;
+
+    const unsigned ticks = this->cycleTicks;
+    switch (this->cycleType) {
+    case D1PAL_CYCLE_TYPE::CAVES:
+        // The water and lava move down the colors 1-31 every tick
+        return rotatedIndex(index, 1, 31, ticks, true);
+    case D1PAL_CYCLE_TYPE::HELL: {
+        // The colors are cycled in the light tables, which in hell show the colors 1-16 at 1-16 and again backwards at
+        // 31-17, for the blood walls. Fully lit:
+        const quint8 lit = rotatedIndex(index, 1, 31, ticks, true);
+        return lit <= 16 ? lit : 32 - lit;
+    }
+    case D1PAL_CYCLE_TYPE::CRYPT:
+        // The lava (1-15) moves up the colors every other tick, the glow (16-31) every tick
+        if (index < 16)
+            return rotatedIndex(index, 1, 15, (ticks + 1) / 2, false);
+        return rotatedIndex(index, 16, 31, ticks, false);
+    case D1PAL_CYCLE_TYPE::NEST:
+        // The bubbles (1-8) and the waves (9-15) move up the colors every third tick
+        if (index < 16)
+            return index <= 8 ? rotatedIndex(index, 1, 8, ticks / 3, false) : rotatedIndex(index, 9, 15, ticks / 3, false);
+        return index;
+    }
+    return index;
 }

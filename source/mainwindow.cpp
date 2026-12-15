@@ -271,13 +271,21 @@ void MainWindow::on_actionExportPAL_Image_triggered()
 
 void MainWindow::resetPaletteCycle()
 {
-    // this->pal->resetColors();
+    if (this->cyclingPal != nullptr) {
+        this->cyclingPal->resetColors();
+        this->cyclingPal = nullptr;
+    }
     this->m_palWidget->modify();
 }
 
 void MainWindow::nextPaletteCycle(D1PAL_CYCLE_TYPE type)
 {
-    // this->pal->cycleColors(type);
+    D1Pal *pal = this->m_palWidget->pal();
+    // Another palette was selected while playing
+    if (this->cyclingPal != pal && this->cyclingPal != nullptr)
+        this->cyclingPal->resetColors();
+    this->cyclingPal = pal;
+    pal->cycleColors(type);
     this->m_palWidget->modify();
 }
 

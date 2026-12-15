@@ -966,7 +966,7 @@ void PaletteWidget::displayColors()
         int x = i % PALETTE_COLORS_PER_LINE;
         int y = i / PALETTE_COLORS_PER_LINE;
 
-        QBrush brush = QBrush(m_paletteType != PaletteType::Palette ? this->m_trn->getResultingPalette()->getColor(i) : this->m_pal->getColor(i));
+        QBrush brush = QBrush(m_paletteType != PaletteType::Palette ? this->m_trn->getResultingPalette()->getColor(i) : this->m_pal->getDisplayColor(i));
         this->scene->addRect(x * dx + bsw, y * dy + bsw, w, w, pen, brush);
     }
 }

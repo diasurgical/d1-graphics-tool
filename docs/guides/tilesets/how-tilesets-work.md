@@ -1,73 +1,66 @@
 # How Tilesets Work
 
-The floors and walls of a level are built from a tileset: a set of small square frames, combined into subtiles,
-combined into megatiles. Knowing how these fit together makes it easier to draw a tileset that the game can use.
+Diablo builds each level from megatiles. Each megatile contains four subtiles, and each subtile is a grid of 32×32
+pixel frames. A single wall can appear in dozens of places while using just one set of frames.
 
 ## Frames, subtiles and megatiles
 
-A tileset is a set of files with the same name, e.g. `l1.cel`, `l1.min`, `l1.til`, `l1.sol` and `l1.amp` for the
-cathedral. See [File Formats](../../reference/file-formats.md#tilesets) for the details of each.
+The cathedral tileset consists of five [files](../../reference/file-formats.md#tilesets) with the same base name.
 
-- **Frames** (the CEL) are the 32×32 pixel building blocks. Identical frames are stored only once, and frames
-    without any pixels are not stored at all.
-- **Subtiles** (the MIN) are columns of frames, 2 frames wide. The bottom of a subtile is a diamond of floor, and
-    a wall stands on it, so a subtile is as tall as the tallest wall of the tileset: 8 frames (256 pixels) in town
-    and hell, and 5 frames (160 pixels) in the other levels. A subtile is one square of the dungeon: monsters,
-    items and objects stand on subtiles, and the properties of the SOL (solid, blocks light, ...) are per subtile.
-- **Megatiles** (the TIL) are 2×2 subtiles. Level generation and DUN files place megatiles, and the properties of
-    the AMP (the automap) are per megatile.
+| File | Contents |
+| --- | --- |
+| `l1.cel` | Frames. Identical frames share one entry and empty frames take no space. |
+| `l1.min` | Subtiles. Each lists the frames in a column two frames wide. |
+| `l1.sol` | Flags for each subtile, such as whether it blocks movement or light. |
+| `l1.til` | Megatiles. Each lists four subtiles in a 2×2 arrangement. |
+| `l1.amp` | The automap symbol for each megatile. |
 
-The main window calls subtiles *tiles* and megatiles *megatiles*, see
-[The Main Window](../../getting-started/main-window.md#tilesets).
+A subtile covers one dungeon square, enough for a monster, item or object. The diamond at its base forms the floor.
+The rest leaves room for the tallest wall in the tileset. Town and Hell use eight rows of frames (256 pixels). Other
+levels use five (160 pixels). The [main window](../../getting-started/main-window.md#tilesets) calls a subtile a
+*tile*.
 
 ![Megatile 4 of the cathedral, flat, with its frames and subtiles outlined](../../assets/images/tilesets/megatile-frames.png)
 
-Above is megatile 4 of the cathedral as a flat megatile: its four subtiles side by side (top, right, left and bottom),
-divided by thick lines, and their frames outlined with thin lines. The empty frames are not stored. Below is the same
-megatile as the game draws it, with the four subtiles placed in a diamond.
+This flat view of cathedral megatile 4 shows the four subtiles side by side in storage order (top, right, left,
+bottom). Thick lines separate subtiles and thin lines mark frames. In the game the same four subtiles form a
+diamond.
 
 ![The same megatile as it looks in the game](../../assets/images/tilesets/megatile-25d.png)
 
-The game refers to megatiles and subtiles by number, in its code and in DUN files: level generation places walls,
-doors and stairs by the numbers of their megatiles, and finds doors and stairs again by the numbers of their
-subtiles. So the numbers of the megatiles and subtiles of the game's tilesets must stay the same when you change how
-they look.
+Level generation and DUN files use megatile numbers to place walls, doors and stairs. The game then uses subtile
+numbers to find doors and stairs during play. When repainting an existing tileset, [keep both sets of numbers
+intact](editing-a-tileset.md#keep-the-numbers-in-place).
 
 ## Frame encoding
 
-The game draws the frames of a tileset with a few fixed shapes: a square, a triangle on its left or right edge (the
-edges of the floor diamond), or a trapezoid (a triangle with a square on top, where a wall meets the floor). Pixels
-outside the shape are transparent, which is how the floor diamond and the walls get their slanted edges. The tool
-picks the shape of each frame from its pixels when it imports a sheet; a frame that fits none of them is stored as a
-square with transparent pixels. The Frame properties tab shows the shape of the current frame, see
-[Frame encoding](tileset-properties.md#frame-encoding) for how the game uses each.
+A floor diamond consists of a left and a right triangle. Where a wall meets the floor, a solid upper half turns each
+triangle into a trapezoid. Pixels outside these shapes are transparent.
+
+When importing a sheet, the tool checks each frame's pixels and chooses a shape. It uses a solid square for a full
+frame and a transparent square for irregular outlines. The Frame properties tab shows the current
+[encoding](tileset-properties.md#frame-encoding).
 
 ## Special frames
 
-Some tilesets have a second CEL with special frames (`l1s.cel` for `l1.cel`), which the game draws over some
-subtiles after the characters: the arches of doorways and the tree tops in town. See
-[Special Frames](special-frames.md).
+Doorway arches and treetops need to cover characters walking under them. The game draws these [special
+frames](special-frames.md) from a second CEL after drawing the characters. For the cathedral, the file is `l1s.cel`.
 
 ## Colors
 
-Every graphic of the game is drawn with a palette of 256 colors, and each level type has its own palettes, e.g.
-`l1_1.pal` to `l1_4.pal` for the cathedral (the game picks one of the four for each level) and `town.pal` for the
-town. Each pixel of a frame is a number into the palette, so the same tileset looks different with another palette.
+Each pixel stores an index into a [256-color palette](../palettes/the-palette.md). Town uses `town.pal`. The
+cathedral uses one of four palettes, `l1_1.pal` through `l1_4.pal`, chosen at random for each level.
 
-- The **lower 128 colors** belong to the level. The tileset is drawn with them.
-- The **upper 128 colors** are shared by the items, the players, the monsters and the UI, and are the same in every
-    palette. Leave them as they are, or those look wrong on your level.
+Use indices 0–127 for the level. Keep 128–255 unchanged so items, characters and the interface look the same
+everywhere.
 
-The game lights a level by darkening its colors, and it does that by moving each pixel to a later color of the
-palette, one color per light level, and to black once it runs past the end of a group of 16. So the level colors are
-8 ramps of 16 colors, each going from a bright color to almost black, and color 0 is black. A tileset that uses colors
-in the wrong order lights up in odd colors as the player walks around.
+In a lit dungeon, each row of 16 level colors forms a ramp from bright to nearly black. Reserve index 0 for black,
+leaving 15 shades in the first ramp. Each step into darkness moves a pixel one shade along its ramp. After the last
+shade the pixel turns black.
 
-In the palettes of the game, the brightness of a ramp drops by the same amount with each color, so that every light
-level darkens it by the same step, and the color after the last one would be black. The ramps start at about half
-brightness, which keeps the levels darker than the items and monsters drawn on them. The first ramp has only 15 colors,
-as color 0 is black. The town has no lighting, so its colors don't need ramps.
+The original ramps start at about half brightness so characters and items stand out. Space the shades evenly, with
+black one step beyond the last shade. If the order is wrong, a wall can change hue or grow brighter as the player
+walks away. Town has no lighting and needs no ramps.
 
-Some levels animate some of their first 32 colors by cycling them, such as the water and lava of the caves and hell,
-and the Hellfire levels. Colors that cycle change all the time, so keep them out of anything that isn't meant to
-move.
+In the caves, Hell and both Hellfire dungeons, some of the first 32 entries [cycle](../palettes/color-cycling.md).
+Reserve those indices for animated details such as lava.

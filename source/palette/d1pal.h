@@ -44,6 +44,8 @@ public:
     [[nodiscard]] virtual QString getDefaultName() const;
 
     QColor getColor(quint8);
+    // The color as shown while the colors cycle (see cycleColors), otherwise the same as getColor
+    QColor getDisplayColor(quint8);
     void setColor(quint8, QColor);
 
     // A palette as an image: 16x16 pixels, one per color, row by row. Images of a multiple of that size (e.g. 256x256)
@@ -54,7 +56,9 @@ public:
     // Whether the file is an image (as opposed to a PAL, JASC or PCX palette)
     static bool isImagePath(const QString &filePath);
 
+    // Stop cycling the colors
     void resetColors();
+    // Cycle the colors as the game does on a level of the type, by one game tick
     void cycleColors(D1PAL_CYCLE_TYPE type);
 
 private:
@@ -63,12 +67,13 @@ private:
     bool loadPcxPalette(QFile &file);
     bool loadImagePalette(const QString &filePath);
     bool savePcxPalette(const QString &filePath);
+    quint8 cycledIndex(quint8 index) const;
 
 private:
     QString palFilePath;
     bool modified;
     QColor colors[D1PAL_COLORS];
-    quint8 currentCycleCounter = 3;
-    // buffer to store the original colors in case of color cycling
-    QColor origCyclePalette[32];
+    bool cycling = false;
+    D1PAL_CYCLE_TYPE cycleType = D1PAL_CYCLE_TYPE::CAVES;
+    unsigned cycleTicks = 0;
 };

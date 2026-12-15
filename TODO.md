@@ -9,10 +9,6 @@ its tilesets, so the two should live and be released together. This repository k
 
 ### Bugs and rough edges
 
-- Palette cycling during playback does nothing: `MainWindow::nextPaletteCycle` has its body commented out, so the
-  Caves/Hell/Crypt/Nest options of the sprite view have no effect and Play does nothing in the tileset view. The
-  tileset view also lists "Nest (L5)" and "Crypt (L6)" where the sprite view has them the right way round (the crypt
-  is L5). Update the Main Window guide once it works.
 - The warrior's bow attacks (`plrgfx/warrior/w?b/w?bat.cl2`) have a clipping header for 128-wide frames while the
   frames are 96 wide, so Open, the export and the command line decode them garbled. Known widths in the game data
   would fix them, then update the Opening Files guide.
@@ -40,16 +36,6 @@ group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Pa
   clipping header.
 - Items and player graphics: `objcurs.cel` (cursor/inventory), item drop animations, the many `plrgfx` files per class,
   armour and weapon.
-
-#### Palettes
-
-- The palette: 256 colours, the lower 128 belong to the level (or town/load screen) and change with it, the upper 128 are
-  shared by items, players, monsters and the UI so they stay right everywhere; light shading in 16-colour ramps;
-  default palette colour; picking colours that survive palette switches.
-- Colour cycling: which levels cycle which ranges (lava/water in caves, hell, crypt, nest), previewing it, keeping
-  cycling colours out of art that shouldn't animate.
-- Working with TRN files: what a translation is, the monster colour variants and unique monster TRNs, the Variant
-  selector and game data, creating and editing a TRN, Apply Translation to bake it in.
 
 #### 3D Rendering
 

@@ -1,37 +1,34 @@
 # Editing DUN Files
 
-Diablo builds its fixed levels, such as the quest areas and the town, from DUN files. With the Tiled kit,
-[Tiled](https://www.mapeditor.org/) opens and saves them. The kit includes prefabricated stamps and a set of
-automapping rules that fill in the details of a level for you, such as wall shadows and tile fixes.
+Diablo stores fixed maps such as the town and quest areas in DUN files. [Set up the Tiled
+kit](../../getting-started/mod-setup.md#setting-up-the-tiled-kit) to open and save these maps in
+[Tiled](https://www.mapeditor.org/).
 
 ![A Diablo level opened in Tiled](../../assets/images/tiled/tiled.png)
 
-Set up Tiled and export the tilesets first, see [Setting Up for Modding](../../getting-started/mod-setup.md#setting-up-the-tiled-kit).
-
 ## Opening a DUN file
 
-You don't need an MPQ tool to get the DUN files. When you export the tilesets with Tools > Export Tiled Tilesets, keep
-"DUN files" checked and the tool copies the DUN files of the game into the `levels` folder of the kit, in the same
-folders as in DIABDAT.MPQ (e.g. `levels/l1data/sklkng.dun`). DUN files that are already in the kit are kept, so
-exporting again doesn't undo your edits.
+1. In the graphics tool, choose Tools > Export Tiled Tilesets and leave "DUN files" checked. The tool copies the
+   maps from `DIABDAT.MPQ` into the kit's `levels` folder, preserving paths such as `levels/l1data/sklkng.dun`.
+   Exporting again leaves existing DUN files untouched.
+2. In Tiled, choose File > Open File or Project. Open the monster and object tilesets, then the tileset for your
+   level. Close any other tilesets first because the extension adds all open tilesets to the map.
 
-Before opening a DUN file, open the monster and object tilesets and the tileset of the level in Tiled (File > Open
-File or Project):
+    | Tileset | Level |
+    |---------|-------|
+    | `tilesets/monsters.tsx` | Always |
+    | `tilesets/objects.tsx` | Always |
+    | `tilesets/tristram_mega.tsx` | Town |
+    | `tilesets/cathedral_mega.tsx` | Cathedral |
+    | `tilesets/catacombs_mega.tsx` | Catacombs |
+    | `tilesets/caves_mega.tsx` | Caves |
+    | `tilesets/hell_mega.tsx` | Hell |
+    | `tilesets/crypt.tsx` | Crypt (Hellfire) |
+    | `tilesets/hive.tsx` | Hive (Hellfire) |
 
-| Tileset | Level |
-|---------|-------|
-| `tilesets/monsters.tsx` | Always |
-| `tilesets/objects.tsx` | Always |
-| `tilesets/tristram_mega.tsx` | Town |
-| `tilesets/cathedral_mega.tsx` | Cathedral |
-| `tilesets/catacombs_mega.tsx` | Catacombs |
-| `tilesets/caves_mega.tsx` | Caves |
-| `tilesets/hell_mega.tsx` | Hell |
-| `tilesets/crypt.tsx` | Crypt (Hellfire) |
-| `tilesets/hive.tsx` | Hive (Hellfire) |
+3. Open the DUN file. For example, `sklkng.dun` uses the cathedral tileset.
 
-Then open the DUN file. The extension adds the open tilesets to the map, so keep only the tileset of the level open
-next to the monsters and objects. Save as a DUN file to use it in the game.
+The kit's `stamps` folder contains ready-made sections for each level type. Place them with Tiled's Tile Stamps
+view. Choose Map > AutoMap to apply the wall shadows and tile corrections in `rules.txt`.
 
-The `stamps` folder has prefabricated pieces for each level type, for the Tile Stamps view of Tiled. Map > AutoMap
-applies the rules of `rules.txt` (shadows and tile fixes) to the map.
+Save the edited map as a DUN file for the game.

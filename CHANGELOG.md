@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to the main window, opening MPQs, opening files, exporting and setting up a mod
 - Guides to how tilesets work and creating a tileset
 - Guides to importing a font and creating a load screen
+- Guides to palettes, color cycling and TRN files
 - Reference of the game's file formats
 - Documentation website
 - AppImage for Linux and MSI installer for Windows
@@ -46,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Renamed the "Palette" menu to "Color"
 
 ### Fixed
+- Palette cycling had no effect during sprite and tileset playback
+- Incorrect color cycling in Hell and the Crypt
+- Swapped Crypt (L5) and Nest (L6) labels in the tileset view
 - Undo staying disabled after editing colors
 - Corrupted level CEL files when saving complex transparent frames
 - Incorrect CEL header for frames taller than 160 pixels

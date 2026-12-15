@@ -59,7 +59,7 @@ bool D1Trn::isModified() const
 void D1Trn::refreshResultingPalette()
 {
     for (int i = 0; i < D1TRN_TRANSLATIONS; i++) {
-        this->resultingPalette.setColor(i, this->palette->getColor(this->getResultingIndex(i)));
+        this->resultingPalette.setColor(i, this->palette->getDisplayColor(this->getResultingIndex(i)));
     }
 }
 

@@ -1,67 +1,64 @@
 # Updating a Tileset from a Sheet
 
-To repaint a tileset of the game, or one of your own that DUN files already use, export it as a sheet of flat
-megatiles, paint over the sheet and read it back with Update from Sheet. The megatiles and subtiles keep their
-numbers, their flags and their automap, so the game and the DUN files still find everything where they expect it.
-Read [How Tilesets Work](how-tilesets-work.md) first for what frames, subtiles and megatiles are.
+Use Tileset > Update from Sheet to repaint a tileset that the game or a DUN file already uses. The update preserves
+[megatile and subtile](how-tilesets-work.md) numbers, subtile flags and automap data. Check for shared subtiles
+before painting, since inconsistent edits can split one subtile into several.
 
 ## Exporting the sheet
 
-Open the tileset (e.g. `levels/l1data/l1.cel`, see [Opening Files](../../getting-started/opening-files.md)) and
-select the palette it is drawn with, e.g. `l1_1.pal`. Use File > Export with Format PNG, File(s) One, Type Flat
-MegaTile and Placement Grouped, see [Exporting](../../getting-started/exporting.md#tilesets).
+1. [Open the tileset](../../getting-started/opening-files.md) and select its palette. For the cathedral, use
+   `levels/l1data/l1.cel` and `l1_1.pal`.
+2. Choose [File > Export](../../getting-started/exporting.md#tilesets). Set Format to PNG, File(s) to One, Type to
+   Flat MegaTile and Placement to Grouped.
 
-The sheet has the megatiles in the order of their numbers, 4 to a row, each with its four subtiles side by side
-(top, right, left and bottom). For the cathedral that is 206 megatiles, 1024×8320 pixels.
+The cathedral sheet measures 1024×8320 pixels and contains 206 megatiles in numerical order, four per row. Each
+megatile shows its top, right, left and bottom subtiles side by side.
 
 ## Editing the sheet
 
 ![Megatile 1 of the cathedral before and after brightening its wall, subtile 3](../../assets/images/tilesets/sheet-edit.png)
 
-Paint over the sheet in any paint program, and keep its layout:
+Paint over the exported PNG without moving or resizing the megatiles. Preserve the [slanted
+edges](tileset-properties.md#frame-encoding) of floors and walls. Leave the background transparent. Pixels below 50%
+opacity become transparent.
 
-- Keep the size of the sheet and the place of every megatile. The sheet must hold the same number of megatiles as the
-    tileset, in the same order; to add megatiles, see [Adding megatiles](#adding-megatiles).
-- Keep the floor and walls where they are, with the slanted edges where the game has them; the game draws the frames
-    in fixed shapes (see [Frame encoding](tileset-properties.md#frame-encoding)).
-- Keep the background transparent. Pixels less than half opaque are transparent.
-- Paint with the colors of the palette, or close to them: each color is replaced by the nearest color of the palette
-    selected in the tool, see [Choosing the colors](creating-a-tileset.md#choosing-the-colors).
+Paint with shades close to your [chosen palette](creating-a-tileset.md#choosing-the-colors). The tool matches each
+pixel to the nearest palette entry during the update.
 
 ### Subtiles that are used more than once
 
-A subtile is usually used by several megatiles, so it is in the sheet several times. Paint it the same everywhere.
-Above, the wall of megatile 1 is subtile 3, and the [Usage Report](editing-a-tileset.md#usage-report) shows that
-megatiles 4, 6, 10 and 158 use it too, so the change was made in all five.
+In the example, the wall in megatile 1 is subtile 3. The [Usage Report](editing-a-tileset.md#usage-report) shows
+that megatiles 4, 6, 10 and 158 also use it. Brighten the wall in all five places to keep a single shared subtile.
 
-When a subtile looks different in one place than in another, the first megatile that uses it keeps the number, and
-the others get a new subtile at the end, with the same flags, and the tool warns about each:
+If the copies differ, the first megatile keeps the original subtile number. The tool appends new subtiles for the
+other versions, copies the flags and warns you about the split.
 
 ![The warnings of an update where subtile 3 was only changed in megatile 1](../../assets/images/tilesets/update-warning.png#only-light)
 ![The warnings of an update where subtile 3 was only changed in megatile 1](../../assets/images/tilesets/update-warning-dark.png#only-dark)
 
-The tileset still looks as painted, but the game doesn't know the new subtiles, e.g. a door that the game opens by
-swapping its subtile number. Unless you meant to split the subtile, paint it the same in every place, or change
-another subtile that is only used where you want the change.
+The artwork can look right even when the new numbers break an interaction. For example, the game opens a door by
+swapping specific subtile numbers. If you didn't intend to split a subtile, make every copy identical or edit a
+subtile unique to the area you want to change.
 
 ## Updating the tileset
 
-With the tileset open and the palette selected, use Tileset > Update from Sheet and pick the sheet.
+Save any earlier edits first. You can't undo a sheet update.
+
+With the original tileset open and the palette selected, choose Tileset > Update from Sheet and select the edited
+PNG.
 
 ![The cathedral after the update, with the brighter wall in megatile 1](../../assets/images/tilesets/updated.png#only-light)
 ![The cathedral after the update, with the brighter wall in megatile 1](../../assets/images/tilesets/updated-dark.png#only-dark)
 
-The tool replaces all frames with the ones of the sheet, stores identical frames only once, and picks the encoding of
-each frame from its pixels. The subtiles and megatiles keep their numbers, the flags of the subtiles and the automap
-of the megatiles stay as they were, and the status bar tells how many megatiles, subtiles and frames there are now.
-A sheet that doesn't fit the tileset is refused, and the tileset stays as it was.
+The tool rebuilds the frames, stores identical frames once and chooses each encoding from the pixels. Check the new
+counts in the status bar and review any warnings. If the sheet doesn't fit, the tool leaves the tileset unchanged.
 
-The update can't be undone. Save with File > Save, or close without saving to go back.
+Choose File > Save to keep the update or close without saving to discard it.
 
 ## On the command line
 
-The [command line](../../reference/command-line.md) exports and updates the same way. Export the sheet, then convert
-it back with `--til` and the TIL of the tileset:
+Run the first [command](../../reference/command-line.md) to export the sheet. After painting, run the second with
+`--til` pointing to the original TIL.
 
 ```sh
 # the cathedral to a sheet of flat megatiles
@@ -70,18 +67,15 @@ D1GraphicsTool convert -p levels/l1data/l1_1.pal levels/l1data/l1.cel l1.png
 D1GraphicsTool convert -p levels/l1data/l1_1.pal l1.png mymod/levels/l1data/l1.cel --til levels/l1data/l1.til
 ```
 
-The second command writes the CEL, MIN, TIL, SOL and AMP into `mymod/levels/l1data/`, with the subtile flags and the
-automap taken from the SOL and AMP next to the TIL. It prints the same warnings as the tool. Leave out `-p` to have
-the tool make a palette from the sheet as well, see [Choosing the colors](creating-a-tileset.md#choosing-the-colors).
-
-This makes it easy to keep the sheet as the source of a mod and rebuild the tileset whenever it changes.
+The second command reads the SOL and AMP beside the TIL and writes the updated CEL, MIN, TIL, SOL and AMP to
+`mymod/levels/l1data/`. It reports the same warnings as the graphical tool. Omit `-p` to [generate a palette from a
+full-color sheet](creating-a-tileset.md#choosing-the-colors).
 
 ## Adding megatiles
 
-Update from Sheet keeps the megatiles the tileset has; it doesn't add any. To add megatiles, open the tileset and
-right-click the view for MegaTile > Append with an image of the new flat megatiles (256 pixels wide, or a multiple for
-several in a row), see [Editing a Tileset](editing-a-tileset.md#adding-frames-subtiles-and-megatiles). Save, export the
-sheet again, and from then on the new megatiles are part of it.
+Update from Sheet requires the same number of megatiles in the same order. To expand the sheet, first right-click
+the tileset view and choose [MegaTile > Append](editing-a-tileset.md#adding-frames-subtiles-and-megatiles). Supply a
+flat image 256 pixels wide for one megatile or a multiple of 256 for several in a row.
 
-New megatiles get new subtiles at the end without any flags or automap, so set them in the property tabs, see
-[Tileset Properties](tileset-properties.md).
+Set the [flags and automap](tileset-properties.md) for the new subtiles and megatiles. Save the tileset and export a
+fresh sheet that includes the additions.

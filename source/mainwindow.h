@@ -261,6 +261,8 @@ private:
 
     // Palette hits are instantiated in main window to make them available to the three PaletteWidgets
     QPointer<D1PalHits> palHits;
+    // The palette whose colors cycle while playing
+    QPointer<D1Pal> cyclingPal;
 
     int m_currProgDialogPos { 0 };
     enum OperationType m_currMacroOpType;

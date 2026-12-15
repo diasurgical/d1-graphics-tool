@@ -1113,12 +1113,12 @@
           </item>
           <item>
            <property name="text">
-            <string>Nest (L5)</string>
+            <string>Crypt (L5)</string>
            </property>
           </item>
           <item>
            <property name="text">
-            <string>Crypt (L6)</string>
+            <string>Nest (L6)</string>
            </property>
           </item>
          </widget>

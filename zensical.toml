@@ -29,6 +29,11 @@ nav = [
       { "Tileset Properties" = "guides/tilesets/tileset-properties.md" },
       { "Special Frames" = "guides/tilesets/special-frames.md" },
     ]},
+    { "Palettes" = [
+      { "The Palette" = "guides/palettes/the-palette.md" },
+      { "Color Cycling" = "guides/palettes/color-cycling.md" },
+      { "Working with TRN Files" = "guides/palettes/trn-files.md" },
+    ]},
     { "Levels" = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },
     ]},
