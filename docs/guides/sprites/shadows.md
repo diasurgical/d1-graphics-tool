@@ -3,10 +3,13 @@
 The game doesn't draw shadows. Every hero, monster, towner and most objects carry their shadow in their own frames,
 as black pixels under the body. A new sprite needs the same shadow, or it will look like it floats.
 
-![A frame of the warrior: as stored, the body, and the shadow with its ground line](../../assets/images/sprites/shadow-parts.png)
+![The warrior's frame as stored, its body alone, and its whole shadow under an outline of the body](../../assets/images/sprites/shadow-parts.png)
 
-From left to right: the first frame of the warrior standing in town (`plrgfx/warrior/wln/wlnst.cl2`), its body,
-and its shadow with the ground line in red.
+1. The first frame of the warrior standing in town (`plrgfx/warrior/wln/wlnst.cl2`), as the file stores it.
+2. The same frame without its black pixels: the body alone.
+3. The whole shadow, worked out from the body with the formula below, under an outline of the body. The red line is
+    the ground line. Where the body covers the shadow, the frame keeps only the body, so the shadow in 1 is
+    the part of 3 that sticks out.
 
 ## How the shadow is made
 
