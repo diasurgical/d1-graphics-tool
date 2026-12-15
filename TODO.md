@@ -30,8 +30,11 @@ group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Pa
 
 #### Sprites
 
+Sprite Shadows is done.
+
 - Creating a sprite: monster, NPC/towner, object, missile, with groups per direction (8 or 16) and the animation
   letters a monster needs (n, w, a, h, d, s); from a folder of frames or a sheet, in the GUI and the CLI; CL2 vs CLX.
+  Link Sprite Shadows for the shadow of new frames.
 - Editing a sprite: insert, append, replace and delete frames and groups, Regroup, Resize Frames, Optimize Frames,
   clipping header.
 - Items and player graphics: `objcurs.cel` (cursor/inventory), item drop animations, the many `plrgfx` files per class,
