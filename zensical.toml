@@ -33,6 +33,7 @@ nav = [
       { "The Palette" = "guides/palettes/the-palette.md" },
       { "Color Cycling" = "guides/palettes/color-cycling.md" },
       { "Working with TRN Files" = "guides/palettes/trn-files.md" },
+      { "A High-Contrast Palette" = "guides/palettes/high-contrast-palette.md" },
     ]},
     { "Levels" = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },
