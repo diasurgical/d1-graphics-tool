@@ -53,6 +53,10 @@ nav = [
       { "Reacting to Game Events" = "guides/lua/reacting-to-events.md" },
       { "Creating a Town" = "guides/lua/creating-a-town.md" },
     ]},
+    { "Debug Mode" = [
+      { "The Debug Build" = "guides/debug-mode/debug-build.md" },
+      { "Testing Mods with the Console" = "guides/debug-mode/testing-with-the-console.md" },
+    ]},
   ]},
   { "Reference" = [
     { "File Formats" = "reference/file-formats.md" },
