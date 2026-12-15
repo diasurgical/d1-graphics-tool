@@ -18,7 +18,7 @@
         <link rel="prev" href="../tileset-properties/">
       
       
-        <link rel="next" href="../../levels/editing-dun-files/">
+        <link rel="next" href="../../palettes/the-palette/">
       
       
         
@@ -953,10 +953,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#looking-at-them" class="md-nav__link">
+  <a href="#previewing-special-frames" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Looking at them
+        Previewing special frames
       </span>
     </span>
   </a>
@@ -1028,7 +1028,7 @@
   <span class="md-ellipsis">
     
   
-  Levels
+  Palettes
 
     
   </span>
@@ -1041,6 +1041,142 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1436,10 +1572,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#looking-at-them" class="md-nav__link">
+  <a href="#previewing-special-frames" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Looking at them
+        Previewing special frames
       </span>
     </span>
   </a>
@@ -1497,24 +1633,17 @@
 
 
 <h1 id="special-frames">Special Frames<a class="headerlink" href="#special-frames" title="Permanent link">&para;</a></h1>
-<p>The arches of the doorways in the dungeons and the tops of the trees in town are not part of the tileset itself, but
-frames of a second CEL that the game draws over some subtiles. This guide shows where they are used, how to change
-them along with a tileset, and how to draw them into exported tiles. Read <a href="../how-tilesets-work/">How Tilesets Work</a>
-first for what frames, subtiles and megatiles are.</p>
+<p>Diablo stores doorway arches and treetops in a second CEL so it can draw them in front of characters. If you repaint
+a <a href="../how-tilesets-work/">tileset</a>, check these overlays against the new artwork.</p>
 <h2 id="why-they-are-separate">Why they are separate<a class="headerlink" href="#why-they-are-separate" title="Permanent link">&para;</a></h2>
-<p>The game draws a level square by square from the back to the front, and the characters, monsters and objects that
-stand on a square are drawn with it, after its floor and wall. An arch over a doorway is part of the wall, but it has
-to be in front of the player who walks through it. So the arch is left out of the subtile, and the game draws it as a
-special frame after everything that stands on the square:</p>
+<p>The game draws a level from back to front, one square at a time. On each square it draws the floor and wall first,
+then characters, monsters and objects. Drawing the arch last lets the player walk under it.</p>
 <p><img alt="Subtile 12 of the cathedral, special frame 1, and the two together" src="../../../assets/images/tilesets/special-frame-parts.png" /></p>
-<p>Above is subtile 12 of the cathedral: just floor, the square under the arch. Next to it is the first frame of
-<code>l1s.cel</code>, the arch, and the two together as the game draws them, with the player in between.</p>
-<ul>
-<li>In the dungeons, a special frame is lit like the square it is drawn over, and turns see-through along with the walls
-    around it when the player is behind them.</li>
-<li>In town, the tree tops are drawn one row of squares later, so that a tree top still covers the player who walks in
-    under it or out from under it. The town isn't lit.</li>
-</ul>
+<p>Cathedral subtile 12 contains just the floor. Frame 1 of <code>l1s.cel</code> supplies the arch. The last image shows how they
+fit together with room for the player between the two layers.</p>
+<p>Dungeon arches share the lighting of the square below them and turn see-through with the surrounding walls. In town,
+the game waits one extra row before drawing treetops so they cover the player when entering or leaving the shade.
+Town has no dynamic lighting.</p>
 <h2 id="which-levels-have-them">Which levels have them<a class="headerlink" href="#which-levels-have-them" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -1547,71 +1676,65 @@ special frame after everything that stands on the square:</p>
 </tr>
 </tbody>
 </table>
-<p>The caves, hell and the nest have none. The frames are 64 pixels wide, as wide as a subtile.</p>
+<p>Each special frame is 64 pixels wide, the width of one subtile. The caves, Hell and the nest have no special frames.</p>
 <h2 id="which-subtiles-get-them">Which subtiles get them<a class="headerlink" href="#which-subtiles-get-them" title="Permanent link">&para;</a></h2>
-<p>Which subtile gets which special frame is fixed in the code of the game, by the numbers of the subtiles: in the
-cathedral, frame 1 goes over subtile 12 (and a few others) and frame 2 over subtile 11. A tileset that keeps the
-numbers of the game's subtiles keeps its arches in the same places; a new subtile doesn't get one, as the game doesn't
-know it. A few arches of the catacombs are drawn over the subtiles next to the one that has them, over the passages.</p>
-<p>Doors use them too: when a door of the cathedral opens, the game puts frame 7 or 8 over the doorway (5 or 6 in the
-catacombs), as the open door no longer covers it.</p>
-<p>The tool has the same list in its <a href="../../../reference/game-data/">game data</a>, which the exports use to draw the special
-frames in, see <a href="#drawing-them-in-exports">Drawing them in exports</a>.</p>
-<h2 id="looking-at-them">Looking at them<a class="headerlink" href="#looking-at-them" title="Permanent link">&para;</a></h2>
-<p>A special CEL is an ordinary sprite: open it with File &gt; Open (e.g. <code>levels/l1data/l1s.cel</code>, see
-<a href="../../../getting-started/opening-files/">Opening Files</a>), and step through its frames. It is selected with the palette
-of its level, as the tileset is.</p>
+<p>The game code assigns special frames by subtile number. In the cathedral, frame 1 covers subtile 12 and several
+others. Frame 2 covers subtile 11. Keep the original numbers to keep the arches in place. New subtiles have no
+assigned frame.</p>
+<p>Some catacomb arches extend over passages on neighboring subtiles. Opening a door also changes the overlay. The game
+draws frame 7 or 8 over an open cathedral doorway and frame 5 or 6 in the catacombs.</p>
+<p>The tool uses the assignments in its <a href="../../../reference/game-data/">game data</a> when <a href="#drawing-them-in-exports">exporting
+megatiles</a>.</p>
+<h2 id="previewing-special-frames">Previewing special frames<a class="headerlink" href="#previewing-special-frames" title="Permanent link">&para;</a></h2>
+<p>Choose <a href="../../../getting-started/opening-files/">File &gt; Open</a> and select the special CEL, for example
+<code>levels/l1data/l1s.cel</code>. The file opens as a sprite with the level palette. Step through its frames to find the arch
+you want.</p>
 <p><img alt="The first special frame of the cathedral in the main window" src="../../../assets/images/tilesets/special-cel.png#only-light" />
 <img alt="The first special frame of the cathedral in the main window" src="../../../assets/images/tilesets/special-cel-dark.png#only-dark" /></p>
-<p>The frames are drawn with their bottom on the bottom of the subtile, so the empty rows at the top of a frame don't
-matter. The arches of the cathedral are as tall as its subtiles (160 pixels), the tree tops of the town 224 pixels.</p>
+<p>The bottom of each frame lines up with the bottom of its subtile. Empty rows at the top don't affect placement.
+Cathedral arches are 160 pixels high and town treetops are 224 pixels high.</p>
 <h2 id="changing-them-with-a-tileset">Changing them with a tileset<a class="headerlink" href="#changing-them-with-a-tileset" title="Permanent link">&para;</a></h2>
-<p>The special frames are drawn with the palette of the level, the same as the tileset, so they go with it: a tileset in
-new colors, or with a palette of its own, needs its special frames changed the same way, or they don't fit.</p>
-<p><img alt="A recolored cathedral with the arches of the game, and with its arches recolored too" src="../../../assets/images/tilesets/special-frames-recolored.png" /></p>
-<p>On the left, megatiles 5 and 9 of a recolored cathedral with a palette of its own (see
-<a href="../creating-a-tileset/#choosing-the-colors">Creating a Tileset</a>), with the arches of the game: their colors are numbers
-into the palette of the game, so they come out wrong. On the right, with the arches recolored the same way and saved
-with the palette of the new tileset.</p>
+<p>The tileset and special frames share the <a href="../creating-a-tileset/#choosing-the-colors">level palette</a>. If you change
+the palette, the original arches may pick up the wrong colors.</p>
+<p><img alt="Cathedral walls with the original arches on the left and matching arches on the right" src="../../../assets/images/tilesets/special-frames-recolored.png" /></p>
+<p>On the left, cathedral megatiles 5 and 9 still use the original arch indices with a new palette. On the right, the
+arches have been recolored to match the walls.</p>
 <ol>
-<li>Open the special CEL with the palette of the level and use File &gt; Export with Format PNG, File(s) One, Type Frame
-    and Placement One line, see <a href="../../../getting-started/exporting/">Exporting</a>. This gives a sheet of all the frames
-    side by side.</li>
-<li>Paint over the sheet as over the sheet of the tileset, with the same colors: in the dungeons the special frames
-    are lit along the ramps of the palette like the tileset (see <a href="../how-tilesets-work/#colors">Colors</a>). Keep the size
-    of the sheet and the order of the frames, and keep each arch where it is in its frame, so that it lines up with
-    the wall under it. Pixels less than half opaque are transparent.</li>
-<li>Use File &gt; Import &gt; Sprite Sheet with the number of frames of the CEL and the palette of your tileset, and save
-    the sprite as a CEL next to the tileset, e.g. <code>mymod/levels/l1data/l1s.cel</code> for <code>mymod/levels/l1data/l1.cel</code>.</li>
+<li>Open the special CEL with the original level palette. Choose <a href="../../../getting-started/exporting/">File &gt; Export</a>
+   and set Format to PNG, File(s) to One, Type to Frame and Placement to One line. This places all frames side by
+   side.</li>
+<li>Paint with the same <a href="../how-tilesets-work/#colors">color ramps</a> as the new walls. Keep the sheet dimensions, frame
+   order and position of each arch unchanged so the edges line up. Pixels below 50% opacity become transparent.</li>
+<li>Choose File &gt; Import &gt; Sprite Sheet. Enter the original frame count and select the new tileset palette.</li>
+<li>Save the CEL beside the tileset. For example, save <code>mymod/levels/l1data/l1s.cel</code> beside
+   <code>mymod/levels/l1data/l1.cel</code>.</li>
 </ol>
 <p><img alt="The Import dialog with the recolored arches and the palette of the new tileset" src="../../../assets/images/tilesets/import-specials.png#only-light" />
 <img alt="The Import dialog with the recolored arches and the palette of the new tileset" src="../../../assets/images/tilesets/import-specials-dark.png#only-dark" /></p>
-<p>To change a single frame, right-click it in the main window and replace it with an image instead, see
-<a href="../../../getting-started/main-window/">The Main Window</a>.</p>
-<p>On the <a href="../../../reference/command-line/">command line</a> it is the same round trip:</p>
+<p>To replace just one frame, right-click it in the <a href="../../../getting-started/main-window/">main window</a> and select the
+replacement image.</p>
+<p>On the <a href="../../../reference/command-line/">command line</a>, run the first command to export the arches. Edit the PNG
+before running the second command.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># the special frames of the cathedral to a sheet</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>levels/l1data/l1_1.pal<span class="w"> </span>levels/l1data/l1s.cel<span class="w"> </span>l1s.png
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># the edited sheet back to a CEL, with the palette of the new tileset</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>mymod/levels/l1data/l1.pal<span class="w"> </span>-f<span class="w"> </span><span class="m">8</span><span class="w"> </span>l1s.png<span class="w"> </span>mymod/levels/l1data/l1s.cel
 </code></pre></div>
-<p>When you change a wall in the tileset, look at the megatiles that use its arch to see that the two still meet:
-export them as 2.5D megatiles with the special frames drawn in, as below.</p>
 <h2 id="drawing-them-in-exports">Drawing them in exports<a class="headerlink" href="#drawing-them-in-exports" title="Permanent link">&para;</a></h2>
-<p>A flat megatile sheet leaves the special frames out, as it holds the subtiles as they are stored, and the frames
-can't be painted on it. The 2.5D MegaTile export draws them in when <strong>Special frames</strong> is ticked, with the special CEL
-selected (it's filled in when it is next to the tileset), see
-<a href="../../../getting-started/exporting/#special-frames">Exporting</a>. The command line does the same with <code>--specials</code>:</p>
+<p>To check the fit between an arch and a wall, <a href="../../../getting-started/exporting/#special-frames">export a 2.5D
+MegaTile</a>. Check Special frames and select the special CEL. The
+tool fills in the path automatically if the file is beside the tileset. A flat sheet contains only the stored
+subtiles, so it leaves out overlays.</p>
+<p>On the command line, use <code>--isometric</code> with <code>--specials</code>.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>mymod/levels/l1data/l1.pal<span class="w"> </span>mymod/levels/l1data/l1.cel<span class="w"> </span>l1.png<span class="w"> </span>--isometric<span class="w"> </span>--specials<span class="w"> </span>mymod/levels/l1data/l1s.cel
 </code></pre></div>
-<p>Tools &gt; Export Tiled Tilesets always draws them in, the ones of the mod when it has them, so a level looks complete
-while you map it in Tiled.</p>
-<p>The tool knows which subtiles get which frame for the tilesets of the game by their file name (<code>town</code>, <code>l1</code>, <code>l2</code> and
-<code>l5</code>), as listed in the game data. For a tileset with another name, or a mod whose code puts special frames over other
-subtiles, select a <strong>Special map</strong> (<code>--specials-map</code> on the command line): a text file with a line
-<code>&lt;subtile&gt; &lt;frame&gt;</code> for each, see <a href="../../../reference/command-line/#special-frames">Special frames</a> for its format.
-A mod can also list them in its own game data, see <a href="../../../reference/game-data/">Game Data</a>.</p>
-<p>The export shows the doors closed, so the frames that the game draws over open doors are not in it. Arches that the
-game draws over a subtile of a neighbouring megatile are left out too, as a single megatile can't show them.</p>
+<p>Tools &gt; Export Tiled Tilesets always includes available special frames and uses your mod's copies when present.</p>
+<p>The tool recognizes <code>town</code>, <code>l1</code>, <code>l2</code> and <code>l5</code> by filename. For other names or custom assignments, select a Special
+map (<code>--specials-map</code> on the command line). Put one <code>&lt;subtile&gt; &lt;frame&gt;</code> pair on each line. See the <a href="../../../reference/command-line/#special-frames">map
+format</a> or define the assignments in your mod's <a href="../../../reference/game-data/">game
+data</a>.</p>
+<p>Exports show closed doors, so you won't see the overlays for open doorways. They also omit arches that would fall on
+a neighboring megatile.</p>
 
 
 

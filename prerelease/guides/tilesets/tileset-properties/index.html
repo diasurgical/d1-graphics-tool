@@ -1034,7 +1034,7 @@
   <span class="md-ellipsis">
     
   
-  Levels
+  Palettes
 
     
   </span>
@@ -1047,6 +1047,142 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1509,68 +1645,168 @@
 
 
 <h1 id="tileset-properties">Tileset Properties<a class="headerlink" href="#tileset-properties" title="Permanent link">&para;</a></h1>
-<p>Besides how they look, the parts of a tileset tell the game how to treat them: whether a subtile can be walked on,
-how a megatile is drawn on the automap, and how a frame is stored and drawn. Read
-<a href="../how-tilesets-work/">How Tilesets Work</a> first for what frames, subtiles and megatiles are.</p>
-<p>The properties are in the three tabs under the view of the main window, one for the current megatile, tile (subtile)
-and frame. Go to a part with its row of buttons, or type its number, and check or pick its properties in its tab.
-They are written with the rest of the tileset when you save: the subtile flags to the SOL, the automap to the AMP and
-the frame encodings to the MIN. Undo doesn't cover them, so close without saving to discard changes.</p>
-<p>Properties belong to the number of a subtile or megatile, so they apply everywhere it is used: all the places a
-subtile is used in megatiles, and all the places a megatile is placed in a level.</p>
+<p>Use the three tabs below the tileset view to edit <a href="../how-tilesets-work/">subtiles, megatiles and frames</a>. Select a
+part with the navigation buttons or enter its number. A change to a numbered entry affects every place that uses it.</p>
+<table>
+<thead>
+<tr>
+<th>Tab</th>
+<th>What it controls</th>
+<th>Saved in</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tile properties</td>
+<td>Movement, light and other subtile flags</td>
+<td>SOL</td>
+</tr>
+<tr>
+<td>MegaTile properties</td>
+<td>Automap symbols</td>
+<td>AMP</td>
+</tr>
+<tr>
+<td>Frame properties</td>
+<td>Frame encoding</td>
+<td>MIN</td>
+</tr>
+</tbody>
+</table>
+<p>Save the tileset to keep your changes. Undo doesn't cover property edits. To discard them, close the file without
+saving.</p>
 <h2 id="subtile-flags">Subtile flags<a class="headerlink" href="#subtile-flags" title="Permanent link">&para;</a></h2>
 <p><img alt="The flags of subtile 3 of the cathedral, a wall that can hold a trap" src="../../../assets/images/tilesets/tile-properties.png#only-light" />
 <img alt="The flags of subtile 3 of the cathedral, a wall that can hold a trap" src="../../../assets/images/tilesets/tile-properties-dark.png#only-dark" /></p>
-<p>The Tile properties tab holds the flags of the current subtile, stored in the SOL. A subtile is one square of the
-dungeon, so they decide what happens on that square.</p>
-<ul>
-<li><strong>Solid</strong>: players and monsters can't walk onto it, and items and objects aren't put on it. Set it on walls,
-    pillars and everything else the player can't walk through.</li>
-<li><strong>Block light</strong>: light and sight stop at it. The light of the player and of torches doesn't reach past it, what is
-    behind it stays dark, and it isn't revealed on the automap until the player sees it. Set it on walls; leave it off
-    grates and fences the player can look through.</li>
-<li><strong>Block missile</strong>: arrows and spells stop at it, and monsters can't shoot through it. Set it on walls; leave it off
-    things that are only in the way, such as low rubble.</li>
-<li><strong>Transparent</strong>: the subtile is drawn see-through when the player is in the room it belongs to or can see into it,
-    so the walls in front of the player don't hide the player. Set it on walls that can stand between the player and
-    the camera.</li>
-<li><strong>Left masked</strong> and <strong>Right masked</strong>: how much of the lowest frames of a see-through wall is see-through, see
-    <a href="#see-through-walls">See-through walls</a>. Set Left masked on walls along the top-left edge of a megatile, and Right
-    masked on walls along the top-right edge.</li>
-<li><strong>Allow trap</strong>: the game may put an arrow trap in this wall, which shoots at the player who opens a door, chest
-    or sarcophagus or pulls a lever in line with it. The shrine and library rooms also look for these walls to put
-    their shrine or bookcase against. Set it on plain stretches of wall that face a room; the cathedral, the catacombs
-    and the crypt use it.</li>
-</ul>
-<p>DevilutionX draws a subtile that is neither solid nor blocks missiles as floor: its lowest two frames first, under
-everything else, as the two halves of the floor diamond. Every other subtile is drawn as a wall, over the floor and in
-turn with the characters that stand in front of and behind it. So a wall needs at least one of the two flags, or its
-lowest frames are cut down to the floor diamond.</p>
-<p>A debug build of DevilutionX shows the flags of each square of the level: open its console with <code>`</code> and enter
-<code>dev.display.tileData("solid")</code> (solid, block light and block missile), <code>"transparent"</code> (transparent, left and right
-masked) or <code>"trap"</code>. Each square shows the flags as a sum of 1, 2 and 4, in that order.</p>
+<p>Each subtile covers one dungeon square. In Tile properties, set the flags that describe what happens on that square.</p>
+<table>
+<thead>
+<tr>
+<th>Flag</th>
+<th>Effect</th>
+<th>When to use it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Solid</td>
+<td>Blocks players and monsters and prevents item and object placement.</td>
+<td>Walls, pillars and other obstacles.</td>
+</tr>
+<tr>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Block light</td>
+<td>Stops light and sight. The area behind it stays dark and hidden on the automap until seen.</td>
+<td>Opaque</td>
+</tr>
+<tr>
+<td>walls. Leave clear for grates and fences you can see through.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Block missile</td>
+<td>Stops projectiles and spells.</td>
+<td>Walls. Leave clear for low rubble.</td>
+</tr>
+<tr>
+<td>Transparent</td>
+<td>Makes the wall see-through when the player enters or can see into its room.</td>
+<td>Walls that could hide</td>
+</tr>
+<tr>
+<td>the player from the camera.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Left masked</td>
+<td>Controls <a href="#see-through-walls">transparency</a> in the bottom-left frame.</td>
+<td>Walls along the top-left</td>
+</tr>
+<tr>
+<td>edge of a megatile.</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Right masked</td>
+<td>Controls transparency in the bottom-right frame.</td>
+<td>Walls along the top-right edge of a megatile.</td>
+</tr>
+<tr>
+<td>Allow trap</td>
+<td>Marks eligible walls for traps, shrines and bookcases.</td>
+<td>Plain walls facing a room in the cathedral,</td>
+</tr>
+<tr>
+<td>catacombs or crypt.</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>DevilutionX treats a subtile as floor when both Solid and Block missile are clear. It draws the bottom two frames
+first, clipping them to the floor diamond. Set at least one of these flags on a wall so its base draws in full and
+the wall overlaps characters correctly.</p>
+<p>In a debug build of DevilutionX, press the backtick key to open the console. Enter <code>dev.display.tileData("solid")</code>
+to see the flags for each square. Replace <code>"solid"</code> with <code>"transparent"</code> or <code>"trap"</code> for the other groups.</p>
+<table>
+<thead>
+<tr>
+<th>Argument</th>
+<th>1</th>
+<th>2</th>
+<th>4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>"solid"</code></td>
+<td>Solid</td>
+<td>Block light</td>
+<td>Block missile</td>
+</tr>
+<tr>
+<td><code>"transparent"</code></td>
+<td>Transparent</td>
+<td>Left masked</td>
+<td>Right masked</td>
+</tr>
+<tr>
+<td><code>"trap"</code></td>
+<td>Allow trap</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>The displayed value is the sum of the active flags. For example, 5 in the solid group means Solid and Block missile
+are set.</p>
 <h2 id="automap">Automap<a class="headerlink" href="#automap" title="Permanent link">&para;</a></h2>
 <p><img alt="The automap of megatile 25 of the cathedral, a wall with a door" src="../../../assets/images/tilesets/megatile-properties.png#only-light" />
 <img alt="The automap of megatile 25 of the cathedral, a wall with a door" src="../../../assets/images/tilesets/megatile-properties-dark.png#only-dark" /></p>
-<p>The automap is drawn from the megatiles of the level, one square of the map for each, and the MegaTile properties tab
-holds how the current megatile is drawn there, stored in the AMP. The walls of a megatile stand on its two top edges:
-the top-left edge is what the automap calls <em>vertical</em> and the top-right edge <em>horizontal</em>.</p>
-<p>The <strong>automap type</strong> is the shape that is drawn:</p>
+<p>Each megatile occupies one square on the automap. In MegaTile properties, choose the shape that matches the walls.
+Vertical means the top-left edge and horizontal means the top-right edge.</p>
 <table>
 <thead>
 <tr>
 <th>Type</th>
-<th>Drawn as</th>
+<th>Automap symbol</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td>None</td>
-<td>Nothing. Floor, and anything without walls.</td>
+<td>Blank space for floor or open ground.</td>
 </tr>
 <tr>
 <td>Pillar</td>
-<td>A diamond. A pillar or another obstacle that stands on its own.</td>
+<td>A diamond for a freestanding obstacle.</td>
 </tr>
 <tr>
 <td>Vertical wall</td>
@@ -1582,83 +1818,94 @@ the top-left edge is what the automap calls <em>vertical</em> and the top-right 
 </tr>
 <tr>
 <td>Wall intersection</td>
-<td>Both lines, for walls that meet at the top corner.</td>
+<td>Two lines meeting at the top corner.</td>
 </tr>
 <tr>
 <td>Vertical wall ending</td>
-<td>As a vertical wall, for the end of one.</td>
+<td>A vertical line at the end of a wall.</td>
 </tr>
 <tr>
 <td>Horizontal wall ending</td>
-<td>As a horizontal wall, for the end of one.</td>
+<td>A horizontal line at the end of a wall.</td>
 </tr>
 <tr>
 <td>Corner</td>
-<td>Nothing of its own. The outer corner of two walls that go on in the megatiles next to it, whose lines meet there.</td>
+<td>No symbol. The lines from neighboring megatiles meet here.</td>
 </tr>
 <tr>
-<td>Wall intersection (west), Wall intersection (east), Horizontal wall (backside), Vertical wall (backside), Wall intersection (south)</td>
-<td>The walls of the caves and the nest, which stand on the lower edges of a megatile and are drawn with the dirt behind them.</td>
+<td>Wall intersection (west), Wall intersection (east), Horizontal wall (backside), Vertical wall (backside), Wall</td>
+<td></td>
+</tr>
+<tr>
+<td>intersection (south)</td>
+<td>Lower-edge walls with dirt behind them in the caves and nest.</td>
 </tr>
 </tbody>
 </table>
-<p>The <strong>automap flags</strong> add details:</p>
-<ul>
-<li><strong>Door</strong>, <strong>Arch</strong> and <strong>Grate</strong>, for Vertical and Horizontal: the wall on that edge has a door, an open arch or a
-    grate in it, and the automap draws it that way instead of a plain wall.</li>
-<li><strong>Dirt</strong>: dotted ground, as the automap draws the rough ground outside the walls of the cathedral.</li>
-<li><strong>Stairs</strong>: stairs are drawn on the megatile.</li>
-</ul>
-<p>Look at the AMP of a level of the game that looks like yours for how its megatiles are set up: go to the megatile that
-has the same walls as yours and copy its type and flags. For the walls of the cathedral, megatile 1 is a vertical
-wall, 2 a horizontal wall, 4 a wall intersection and 25 a vertical wall with a door.</p>
-<p>DevilutionX draws a few more shapes than the AMP can hold, such as the lava, rivers and bridges of the caves and the
-nest, and it sets those for the megatiles of the game by their numbers.</p>
+<p>Use the Vertical or Horizontal flags to add a Door, Arch or Grate to the corresponding edge. Dirt adds dotted
+ground, as seen outside the cathedral walls. Stairs adds a stair symbol.</p>
+<p>To find a matching combination, inspect a similar megatile in an original tileset. In the cathedral, megatile 1 has
+a vertical wall, 2 a horizontal wall, 4 an intersection and 25 a vertical wall with a door.</p>
+<p>DevilutionX assigns some symbols by megatile number because the AMP format can't store them. These include lava,
+rivers and bridges in the caves and nest.</p>
 <h2 id="frame-encoding">Frame encoding<a class="headerlink" href="#frame-encoding" title="Permanent link">&para;</a></h2>
 <p><img alt="The encoding of frame 11 of the cathedral, the lowest left frame of a wall" src="../../../assets/images/tilesets/frame-properties.png#only-light" />
 <img alt="The encoding of frame 11 of the cathedral, the lowest left frame of a wall" src="../../../assets/images/tilesets/frame-properties-dark.png#only-dark" /></p>
-<p>The game stores and draws the frames of a tileset in one of six shapes, and the Frame properties tab holds the
-<strong>encoding</strong> of the current frame, stored in the MIN with each subtile that uses it.</p>
+<p>The Frame properties tab shows how the game stores and draws the current frame. The MIN records the encoding in each
+subtile that uses the frame.</p>
 <p><img alt="The six encodings: square, transparent square, left triangle, right triangle, left trapezoid and right trapezoid" src="../../../assets/images/tilesets/frame-encodings.png" /></p>
-<p>From left to right, with frames of the cathedral:</p>
-<ul>
-<li><strong>Square</strong>: all 32×32 pixels, none transparent. Wall and floor that covers the whole frame.</li>
-<li><strong>Transparent square</strong>: any pixel may be transparent. For anything that doesn't fit the other shapes: the edges of
-    pillars and arches, and things that stick up from the floor, such as rubble, bones or grass.</li>
-<li><strong>Left triangle</strong> and <strong>Right triangle</strong>: the left and right half of the floor diamond, everything above it
-    transparent. The lowest two frames of a floor subtile.</li>
-<li><strong>Left trapezoid</strong> and <strong>Right trapezoid</strong>: a triangle of floor in the lower half and a full upper half. The lowest
-    frame of a wall, where it stands on the floor.</li>
-</ul>
-<p>Only the pixels inside the shape are stored, so pixels outside it are lost and the inside can't have holes. The tab
-shows in red when the frame doesn't fit its encoding, with the first pixel that is wrong, and suggests a tighter
-encoding in green for a transparent square that fits one.</p>
-<p>The tool picks the encoding of a frame from its pixels whenever it gets new pixels: when a sheet is imported, and when
-frames are added or replaced. Tileset &gt; Optimize Frames picks it again for all frames, e.g. after editing them in
-another program. Picking one by hand is rarely needed.</p>
+<p>The cathedral examples show the six encodings from left to right.</p>
+<table>
+<thead>
+<tr>
+<th>Encoding</th>
+<th>Shape and use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Square</td>
+<td>An opaque 32×32 block of wall or floor.</td>
+</tr>
+<tr>
+<td>Transparent square</td>
+<td>Any outline or holes, such as a pillar edge, arch, rubble or grass.</td>
+</tr>
+<tr>
+<td>Left triangle, Right triangle</td>
+<td>The two halves of a floor diamond, with transparent space above.</td>
+</tr>
+<tr>
+<td>Left trapezoid, Right trapezoid</td>
+<td>A floor triangle with a solid upper half, used where a wall meets the floor.</td>
+</tr>
+</tbody>
+</table>
+<p>Only a transparent square allows holes inside the shape. The other encodings discard pixels outside their outline. A
+red warning identifies the first pixel that doesn't fit. A green suggestion means a transparent square fits a more
+compact encoding.</p>
+<p>The tool chooses an encoding when you import a sheet or add or replace a frame. After editing frames elsewhere,
+choose Tileset &gt; Optimize Frames to check the entire tileset again.</p>
 <h3 id="floor-frames">Floor frames<a class="headerlink" href="#floor-frames" title="Permanent link">&para;</a></h3>
-<p>DevilutionX draws the lowest two frames of a floor subtile as the two triangles of the floor diamond. A transparent
-square there is split: its triangle is drawn as floor, and the rest, such as the blades of grass that stand above the
-diamond, is drawn later like a wall, over the characters behind it. Use triangles for flat floor, and transparent
-squares only where something sticks up from it.</p>
+<p>Use triangles for the two bottom frames of a flat floor. If grass or another detail extends above the diamond, use a
+transparent square. DevilutionX draws the triangular floor area first, then draws the rest over characters standing
+behind it.</p>
 <h3 id="see-through-walls">See-through walls<a class="headerlink" href="#see-through-walls" title="Permanent link">&para;</a></h3>
-<p>When a wall with the Transparent flag is see-through, its frames above the lowest row are see-through whole. The
-lowest row is where the wall meets the floor, and the floor has to stay solid:</p>
+<p>When a Transparent wall fades, every frame above the bottom row fades in full. At the base of the wall, the encoding
+determines which pixels stay opaque.</p>
 <ul>
-<li>Triangles are floor and stay solid; squares are see-through.</li>
-<li>A trapezoid or transparent square stays solid, unless the subtile is masked on that side: Left masked for the left
-    frame, Right masked for the right one. Then its upper half is see-through, apart from a triangle along the
-    outer edge, and its lower half stays solid.</li>
+<li>Triangles stay opaque because they form the floor.</li>
+<li>Squares fade in full.</li>
+<li>Trapezoids and transparent squares stay opaque unless the corresponding mask is set. With the mask, the upper half
+  fades except for a triangle along the outer edge. The lower half stays opaque.</li>
 </ul>
-<p>So a wall along the top-left edge, whose lowest left frame is a left trapezoid, needs Left masked for its foot to
-turn see-through with the rest of it.</p>
+<p>For example, a wall along the top-left edge often has a left trapezoid at its base. Set Left masked to let the upper
+part of that frame fade with the wall.</p>
 <h2 id="keeping-the-properties">Keeping the properties<a class="headerlink" href="#keeping-the-properties" title="Permanent link">&para;</a></h2>
-<p>A tileset imported from a sheet as a new tileset starts without any properties, and you set them as above. Tileset &gt;
-Update from Sheet, and <code>--til</code> on the command line, keep the properties of the tileset they update, as they keep its
-numbers (see <a href="../updating-from-a-sheet/">Updating a Tileset from a Sheet</a>).</p>
-<p>The game expects its own subtiles and megatiles at their numbers, and DevilutionX even corrects a few flags of the
-tilesets of the game by subtile number when it loads them, such as arches of the cathedral that didn't block light.
-When you replace a tileset of the game, keep the numbers and the properties that go with them.</p>
+<p>A new sheet import starts with empty subtile flags and automap data. To repaint an existing tileset and keep those
+settings, use <a href="../updating-from-a-sheet/">Tileset &gt; Update from Sheet</a> or specify <code>--til</code> on the command line.</p>
+<p>Keep the original subtile and megatile numbers when replacing a game tileset. DevilutionX corrects some flags by
+subtile number during loading, including the Block light flag on certain cathedral arches.</p>
 
 
 

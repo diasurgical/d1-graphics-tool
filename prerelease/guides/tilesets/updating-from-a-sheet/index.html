@@ -1034,7 +1034,7 @@
   <span class="md-ellipsis">
     
   
-  Levels
+  Palettes
 
     
   </span>
@@ -1047,6 +1047,142 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1509,67 +1645,61 @@
 
 
 <h1 id="updating-a-tileset-from-a-sheet">Updating a Tileset from a Sheet<a class="headerlink" href="#updating-a-tileset-from-a-sheet" title="Permanent link">&para;</a></h1>
-<p>To repaint a tileset of the game, or one of your own that DUN files already use, export it as a sheet of flat
-megatiles, paint over the sheet and read it back with Update from Sheet. The megatiles and subtiles keep their
-numbers, their flags and their automap, so the game and the DUN files still find everything where they expect it.
-Read <a href="../how-tilesets-work/">How Tilesets Work</a> first for what frames, subtiles and megatiles are.</p>
+<p>Use Tileset &gt; Update from Sheet to repaint a tileset that the game or a DUN file already uses. The update preserves
+<a href="../how-tilesets-work/">megatile and subtile</a> numbers, subtile flags and automap data. Check for shared subtiles
+before painting, since inconsistent edits can split one subtile into several.</p>
 <h2 id="exporting-the-sheet">Exporting the sheet<a class="headerlink" href="#exporting-the-sheet" title="Permanent link">&para;</a></h2>
-<p>Open the tileset (e.g. <code>levels/l1data/l1.cel</code>, see <a href="../../../getting-started/opening-files/">Opening Files</a>) and
-select the palette it is drawn with, e.g. <code>l1_1.pal</code>. Use File &gt; Export with Format PNG, File(s) One, Type Flat
-MegaTile and Placement Grouped, see <a href="../../../getting-started/exporting/#tilesets">Exporting</a>.</p>
-<p>The sheet has the megatiles in the order of their numbers, 4 to a row, each with its four subtiles side by side
-(top, right, left and bottom). For the cathedral that is 206 megatiles, 1024×8320 pixels.</p>
+<ol>
+<li><a href="../../../getting-started/opening-files/">Open the tileset</a> and select its palette. For the cathedral, use
+   <code>levels/l1data/l1.cel</code> and <code>l1_1.pal</code>.</li>
+<li>Choose <a href="../../../getting-started/exporting/#tilesets">File &gt; Export</a>. Set Format to PNG, File(s) to One, Type to
+   Flat MegaTile and Placement to Grouped.</li>
+</ol>
+<p>The cathedral sheet measures 1024×8320 pixels and contains 206 megatiles in numerical order, four per row. Each
+megatile shows its top, right, left and bottom subtiles side by side.</p>
 <h2 id="editing-the-sheet">Editing the sheet<a class="headerlink" href="#editing-the-sheet" title="Permanent link">&para;</a></h2>
 <p><img alt="Megatile 1 of the cathedral before and after brightening its wall, subtile 3" src="../../../assets/images/tilesets/sheet-edit.png" /></p>
-<p>Paint over the sheet in any paint program, and keep its layout:</p>
-<ul>
-<li>Keep the size of the sheet and the place of every megatile. The sheet must hold the same number of megatiles as the
-    tileset, in the same order; to add megatiles, see <a href="#adding-megatiles">Adding megatiles</a>.</li>
-<li>Keep the floor and walls where they are, with the slanted edges where the game has them; the game draws the frames
-    in fixed shapes (see <a href="../tileset-properties/#frame-encoding">Frame encoding</a>).</li>
-<li>Keep the background transparent. Pixels less than half opaque are transparent.</li>
-<li>Paint with the colors of the palette, or close to them: each color is replaced by the nearest color of the palette
-    selected in the tool, see <a href="../creating-a-tileset/#choosing-the-colors">Choosing the colors</a>.</li>
-</ul>
+<p>Paint over the exported PNG without moving or resizing the megatiles. Preserve the <a href="../tileset-properties/#frame-encoding">slanted
+edges</a> of floors and walls. Leave the background transparent. Pixels below 50%
+opacity become transparent.</p>
+<p>Paint with shades close to your <a href="../creating-a-tileset/#choosing-the-colors">chosen palette</a>. The tool matches each
+pixel to the nearest palette entry during the update.</p>
 <h3 id="subtiles-that-are-used-more-than-once">Subtiles that are used more than once<a class="headerlink" href="#subtiles-that-are-used-more-than-once" title="Permanent link">&para;</a></h3>
-<p>A subtile is usually used by several megatiles, so it is in the sheet several times. Paint it the same everywhere.
-Above, the wall of megatile 1 is subtile 3, and the <a href="../editing-a-tileset/#usage-report">Usage Report</a> shows that
-megatiles 4, 6, 10 and 158 use it too, so the change was made in all five.</p>
-<p>When a subtile looks different in one place than in another, the first megatile that uses it keeps the number, and
-the others get a new subtile at the end, with the same flags, and the tool warns about each:</p>
+<p>In the example, the wall in megatile 1 is subtile 3. The <a href="../editing-a-tileset/#usage-report">Usage Report</a> shows
+that megatiles 4, 6, 10 and 158 also use it. Brighten the wall in all five places to keep a single shared subtile.</p>
+<p>If the copies differ, the first megatile keeps the original subtile number. The tool appends new subtiles for the
+other versions, copies the flags and warns you about the split.</p>
 <p><img alt="The warnings of an update where subtile 3 was only changed in megatile 1" src="../../../assets/images/tilesets/update-warning.png#only-light" />
 <img alt="The warnings of an update where subtile 3 was only changed in megatile 1" src="../../../assets/images/tilesets/update-warning-dark.png#only-dark" /></p>
-<p>The tileset still looks as painted, but the game doesn't know the new subtiles, e.g. a door that the game opens by
-swapping its subtile number. Unless you meant to split the subtile, paint it the same in every place, or change
-another subtile that is only used where you want the change.</p>
+<p>The artwork can look right even when the new numbers break an interaction. For example, the game opens a door by
+swapping specific subtile numbers. If you didn't intend to split a subtile, make every copy identical or edit a
+subtile unique to the area you want to change.</p>
 <h2 id="updating-the-tileset">Updating the tileset<a class="headerlink" href="#updating-the-tileset" title="Permanent link">&para;</a></h2>
-<p>With the tileset open and the palette selected, use Tileset &gt; Update from Sheet and pick the sheet.</p>
+<p>Save any earlier edits first. You can't undo a sheet update.</p>
+<p>With the original tileset open and the palette selected, choose Tileset &gt; Update from Sheet and select the edited
+PNG.</p>
 <p><img alt="The cathedral after the update, with the brighter wall in megatile 1" src="../../../assets/images/tilesets/updated.png#only-light" />
 <img alt="The cathedral after the update, with the brighter wall in megatile 1" src="../../../assets/images/tilesets/updated-dark.png#only-dark" /></p>
-<p>The tool replaces all frames with the ones of the sheet, stores identical frames only once, and picks the encoding of
-each frame from its pixels. The subtiles and megatiles keep their numbers, the flags of the subtiles and the automap
-of the megatiles stay as they were, and the status bar tells how many megatiles, subtiles and frames there are now.
-A sheet that doesn't fit the tileset is refused, and the tileset stays as it was.</p>
-<p>The update can't be undone. Save with File &gt; Save, or close without saving to go back.</p>
+<p>The tool rebuilds the frames, stores identical frames once and chooses each encoding from the pixels. Check the new
+counts in the status bar and review any warnings. If the sheet doesn't fit, the tool leaves the tileset unchanged.</p>
+<p>Choose File &gt; Save to keep the update or close without saving to discard it.</p>
 <h2 id="on-the-command-line">On the command line<a class="headerlink" href="#on-the-command-line" title="Permanent link">&para;</a></h2>
-<p>The <a href="../../../reference/command-line/">command line</a> exports and updates the same way. Export the sheet, then convert
-it back with <code>--til</code> and the TIL of the tileset:</p>
+<p>Run the first <a href="../../../reference/command-line/">command</a> to export the sheet. After painting, run the second with
+<code>--til</code> pointing to the original TIL.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="c1"># the cathedral to a sheet of flat megatiles</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>levels/l1data/l1_1.pal<span class="w"> </span>levels/l1data/l1.cel<span class="w"> </span>l1.png
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="c1"># the edited sheet back to a tileset, with the numbers and properties of the cathedral</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>levels/l1data/l1_1.pal<span class="w"> </span>l1.png<span class="w"> </span>mymod/levels/l1data/l1.cel<span class="w"> </span>--til<span class="w"> </span>levels/l1data/l1.til
 </code></pre></div>
-<p>The second command writes the CEL, MIN, TIL, SOL and AMP into <code>mymod/levels/l1data/</code>, with the subtile flags and the
-automap taken from the SOL and AMP next to the TIL. It prints the same warnings as the tool. Leave out <code>-p</code> to have
-the tool make a palette from the sheet as well, see <a href="../creating-a-tileset/#choosing-the-colors">Choosing the colors</a>.</p>
-<p>This makes it easy to keep the sheet as the source of a mod and rebuild the tileset whenever it changes.</p>
+<p>The second command reads the SOL and AMP beside the TIL and writes the updated CEL, MIN, TIL, SOL and AMP to
+<code>mymod/levels/l1data/</code>. It reports the same warnings as the graphical tool. Omit <code>-p</code> to <a href="../creating-a-tileset/#choosing-the-colors">generate a palette from a
+full-color sheet</a>.</p>
 <h2 id="adding-megatiles">Adding megatiles<a class="headerlink" href="#adding-megatiles" title="Permanent link">&para;</a></h2>
-<p>Update from Sheet keeps the megatiles the tileset has; it doesn't add any. To add megatiles, open the tileset and
-right-click the view for MegaTile &gt; Append with an image of the new flat megatiles (256 pixels wide, or a multiple for
-several in a row), see <a href="../editing-a-tileset/#adding-frames-subtiles-and-megatiles">Editing a Tileset</a>. Save, export the
-sheet again, and from then on the new megatiles are part of it.</p>
-<p>New megatiles get new subtiles at the end without any flags or automap, so set them in the property tabs, see
-<a href="../tileset-properties/">Tileset Properties</a>.</p>
+<p>Update from Sheet requires the same number of megatiles in the same order. To expand the sheet, first right-click
+the tileset view and choose <a href="../editing-a-tileset/#adding-frames-subtiles-and-megatiles">MegaTile &gt; Append</a>. Supply a
+flat image 256 pixels wide for one megatile or a multiple of 256 for several in a row.</p>
+<p>Set the <a href="../tileset-properties/">flags and automap</a> for the new subtiles and megatiles. Save the tileset and export a
+fresh sheet that includes the additions.</p>
 
 
 

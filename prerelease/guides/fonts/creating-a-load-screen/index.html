@@ -1006,7 +1006,7 @@
   <span class="md-ellipsis">
     
   
-  Levels
+  Palettes
 
     
   </span>
@@ -1019,6 +1019,142 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1453,11 +1589,9 @@
 
 
 <h1 id="creating-a-load-screen">Creating a Load Screen<a class="headerlink" href="#creating-a-load-screen" title="Permanent link">&para;</a></h1>
-<p>While a level loads, the game shows a load screen: a picture of where you're going, with a progress bar that fills
-from left to right. This guide shows which files they are, how to make one from your own art with a palette of its
-own, and where the progress bar goes.</p>
+<p>Each load screen uses a 640×480 CEL and a PAL file with the same base name. The game draws the progress bar over the
+image, so leave space for it and reserve its palette index before you start painting.</p>
 <h2 id="the-files">The files<a class="headerlink" href="#the-files" title="Permanent link">&para;</a></h2>
-<p>Each load screen is a 640×480 CEL with a palette of the same name:</p>
 <table>
 <thead>
 <tr>
@@ -1524,73 +1658,63 @@ own, and where the progress bar goes.</p>
 </tr>
 </tbody>
 </table>
-<p>The palette is next to the CEL, e.g. <code>gendata/cutl1d.pal</code>. The Hellfire ones are in <code>hellfire.mpq</code>, the others in
-DIABDAT.MPQ. Open one with File &gt; Open (see <a href="../../../getting-started/opening-files/">Opening Files</a>) to see it: the tool
-selects its palette.</p>
-<p>The palette of a load screen is its own, all 256 colors of it: nothing else is on the screen while the level
-loads, so unlike a level, the load screen doesn't share colors with the items, monsters or the menus. Keep color 0
-black, as the game fills the rest of the screen with it.</p>
-<p>DevilutionX can also show a wider picture on wide screens: <code>gendata/cutl1dw.clx</code> and so on (<code>nlevels/cutl5w.clx</code> for
-the crypt), drawn centered behind the CEL with the same palette, see <a href="#wide-screens">Wide screens</a>.</p>
+<p>The Hellfire screens are in <code>hellfire.mpq</code>. The others are in <code>DIABDAT.MPQ</code>. When you <a href="../../../getting-started/opening-files/">open a
+CEL</a>, the tool selects the matching palette from the same folder. For
+example, <code>gendata/cutl1d.cel</code> uses <code>gendata/cutl1d.pal</code>.</p>
+<p>Load screens have their own 256-color palettes. Keep index 0 black because the game uses it to fill the area around
+the image. For DevilutionX, you can also <a href="#wide-screens">extend the artwork to fill wide screens</a>.</p>
 <h2 id="the-progress-bar">The progress bar<a class="headerlink" href="#the-progress-bar" title="Permanent link">&para;</a></h2>
-<p>The game draws the progress bar as a rectangle of one color of the palette over the picture, 534 pixels wide and 22
-high, from x 53. At the top it is at y 37, at the bottom at y 421. It grows from the left as the level loads.</p>
-<p>So the picture needs two things for it:</p>
-<ul>
-<li><strong>Room for the bar.</strong> The load screens of the game frame it with a thin border, from about 48,32 to 592,64 at
-    the top or 48,416 to 592,448 at the bottom. Draw something like it, or leave the area plain.</li>
-<li><strong>A color for the bar.</strong> The bar is drawn with the color at that index of the palette (138 for the cathedral, see
-    the table), so that index has to hold the color you want for the bar, and no other pixel of the picture may use
-    it, or those pixels would have the color of the bar too.</li>
-</ul>
-<p><img alt="The load screen with its progress bar half way" src="../../../assets/images/loadscreens/progress-bar.png" /></p>
+<p>The bar fills from left to right. At full width it measures 534×22 pixels. Its left edge is at x = 53. The top edge
+is at y = 37 for the upper bar or y = 421 for the lower bar.</p>
+<p>The original screens have a thin border around the bar, roughly from (48, 32) to (592, 64) at the top or (48, 416)
+to (592, 448) at the bottom. You can draw a similar border or leave the area plain.</p>
+<p><img alt="Load screen with a half-full progress bar" src="../../../assets/images/loadscreens/progress-bar.png" /></p>
 <h2 id="making-a-load-screen">Making a load screen<a class="headerlink" href="#making-a-load-screen" title="Permanent link">&para;</a></h2>
-<p>The tool works with pictures in 256 colors. Paint the picture in a paint program at 640×480, then reduce it to 256
-colors and save it as an 8-bit PCX (in GIMP: Image &gt; Mode &gt; Indexed with 256 colors, then File &gt; Export As with a
-<code>.pcx</code> name). Leave pure green (0, 255, 0) out of it, as the tool takes that color as transparent in a PCX.</p>
-<p>The steps below make the cathedral's load screen (<code>cutl1d</code>); for another one, use its color from the table.</p>
+<p>This example replaces the cathedral screen, <code>cutl1d</code>. For another screen, use the filename and color index in the
+table.</p>
+<p>Paint a 640×480 image and export it as an 8-bit PCX. In GIMP, choose Image &gt; Mode &gt; Indexed, set the maximum to 256
+colors, then use File &gt; Export As with a <code>.pcx</code> extension. Avoid pure green (0, 255, 0). The tool treats it as
+transparent in PCX files.</p>
 <ol>
-<li><strong>Open the picture.</strong> File &gt; Open, and pick the PCX. It opens with its own palette, listed in the Palette panel
-    by the name of the file.</li>
+<li>Choose File &gt; Open and select the PCX. Its palette appears under the filename in the Palette panel.</li>
 <li>
-<p><strong>Look at the bar's color.</strong> Click color 138 in the Palette panel and set the dropdown at the top right to "Show
-    all frames hits", which hides the colors that the picture doesn't use. If 138 is still shown, the picture uses
-    it:</p>
+<p>Select index 138 in the Palette panel. In the upper-right dropdown, choose "Show all frames hits". If 138 stays
+   visible, changing the bar color will also recolor parts of the picture.</p>
 <p><img alt="The load screen opened with its own palette, color 138 selected and in use" src="../../../assets/images/loadscreens/opened.png#only-light" />
 <img alt="The load screen opened with its own palette, color 138 selected and in use" src="../../../assets/images/loadscreens/opened-dark.png#only-dark" /></p>
 </li>
 <li>
-<p><strong>Free the color.</strong> If the picture uses color 138, move its pixels to the color closest to it, as in
-    <a href="../restoring-original-fonts/#converting-a-font">Restoring the Original Menu Fonts</a>:</p>
+<p>If the picture uses index 138, <a href="../restoring-original-fonts/#converting-a-font">remap those pixels</a> to a similar
+   color.</p>
 <ol>
-<li>Color &gt; New Translation, and save it anywhere.</li>
-<li>Click color 138 in the Translation panel, click Pick next to Index, then click a color of the Palette panel
-    that looks the same.</li>
-<li>Sprite &gt; Apply Translation. The pixels now use the other color, and 138 is hidden in the Palette panel.</li>
+<li>Choose Color &gt; New Translation and save the TRN in a temporary location.</li>
+<li>Select 138 in the Translation panel. Click Pick next to Index, then click the closest matching color at
+   another index in the Palette panel.</li>
+<li>Choose Sprite &gt; Apply Translation. Index 138 should disappear from the list of used colors.</li>
 </ol>
 </li>
 <li>
-<p><strong>Set the bar's color.</strong> Click color 138 in the Palette panel, click Pick next to Color and choose the color of
-    the bar.</p>
+<p>Switch back to "Show all colors" in the Palette panel. Select 138, click Pick next to Color and choose a color
+   for the bar.</p>
 <p><img alt="Color 138 set to the green of the bar, and no longer used by the picture" src="../../../assets/images/loadscreens/bar-color.png#only-light" />
 <img alt="Color 138 set to the green of the bar, and no longer used by the picture" src="../../../assets/images/loadscreens/bar-color-dark.png#only-dark" /></p>
 </li>
 <li>
-<p><strong>Save the palette.</strong> Color &gt; Save Palette As, and save it as <code>gendata/cutl1d.pal</code> in your mod folder.</p>
+<p>Choose Color &gt; Save Palette As and save <code>gendata/cutl1d.pal</code> in your mod folder.</p>
 </li>
-<li><strong>Save the picture.</strong> File &gt; Save As, and save it as <code>gendata/cutl1d.cel</code> next to it.</li>
+<li>Choose File &gt; Save As and save <code>gendata/cutl1d.cel</code> alongside the palette.</li>
 </ol>
-<p>Load the mod in the game and take the stairs from the first level of the cathedral to the second to see it (the
-stairs from the town show the town's load screen).</p>
+<p>Enable the mod and take the stairs from cathedral level 1 to level 2. The stairs from town use the town screen,
+<code>cuttt.cel</code>.</p>
 <h2 id="wide-screens">Wide screens<a class="headerlink" href="#wide-screens" title="Permanent link">&para;</a></h2>
-<p>On a screen wider than 640 pixels, DevilutionX fills the sides with black, or with the wide picture if there is one:
-<code>gendata/cutl1dw.clx</code> for <code>cutl1d</code> and so on. The wide picture is drawn centered, with the CEL over its middle, and
-with the palette of the CEL. The wide pictures of DevilutionX are 1366×480.</p>
-<p>As both use one palette, make them together: paint the wide picture, reduce it to 256 colors, and cut the middle
-640×480 out of it for the CEL. Then, after the steps above, use File &gt; Import &gt; Sprite Sheet with the wide picture,
-Frames 1 and the palette you saved (<code>gendata/cutl1d.pal</code>), and save it as <code>gendata/cutl1dw.clx</code>. The import changes
-each color of the picture to the nearest color of the palette, so check with the palette hits that it doesn't use the
-bar's color, and free it as above if it does.</p>
+<p>On wider displays, DevilutionX centers a second image behind the CEL to fill the black margins. Its widescreen
+images measure 1366×480 and use the same palette as the CEL. Append <code>w</code> to the base name and use the CLX extension,
+as in <code>gendata/cutl1dw.clx</code> or <code>nlevels/cutl5w.clx</code>.</p>
+<p>Paint the full image first, reduce it to 256 colors and crop a copy of the center 640×480 for the CEL. Follow the
+steps above to save the CEL and its palette.</p>
+<p>Use File &gt; Import &gt; Sprite Sheet to import the full image. Set Frames to 1 and select the palette you saved. The
+importer matches each pixel to the nearest palette color, so check the bar index again and remap any pixels that use
+it. Save the result as <code>gendata/cutl1dw.clx</code>.</p>
 
 
 

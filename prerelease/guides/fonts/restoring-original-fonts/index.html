@@ -984,7 +984,7 @@
   <span class="md-ellipsis">
     
   
-  Levels
+  Palettes
 
     
   </span>
@@ -997,6 +997,142 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1409,13 +1545,13 @@
 
 
 <h1 id="restoring-the-original-menu-fonts-in-devilutionx">Restoring the original menu fonts in DevilutionX<a class="headerlink" href="#restoring-the-original-menu-fonts-in-devilutionx" title="Permanent link">&para;</a></h1>
-<p>DevilutionX ships its own fonts, which cover far more characters than Diablo's. If you'd rather have the original menu
-fonts and can do without the extra characters, you can convert them with this tool and load them as a DevilutionX mod.</p>
-<p>To make a font from a TrueType or OpenType font instead, see <a href="../importing-a-font/">Importing a Font</a>.</p>
-<p>Diablo's menu fonts are in <code>ui_art</code> in DIABDAT.MPQ: <code>fontNN.bin</code> holds the glyph widths and <code>fontNNg.pcx</code> (gold) and
-<code>fontNNs.pcx</code> (silver) the glyphs. DevilutionX expects a single CLX per size and range of characters, named
-<code>fonts/NN-00.clx</code> for the first 256 characters. The glyphs are drawn in one set of colors that the game recolors to gold,
-silver and the other text colors.</p>
+<p>You can use Diablo's original menu fonts in DevilutionX by converting each gold PCX to a CLX. This replaces the
+first 256 characters of each size. DevilutionX still supplies characters in other blocks, including Cyrillic.</p>
+<p>For TrueType or OpenType files, see <a href="../importing-a-font/">Importing a font</a>.</p>
+<p>The <code>ui_art</code> folder in <code>DIABDAT.MPQ</code> contains gold (<code>fontNNg.pcx</code>) and silver (<code>fontNNs.pcx</code>) glyphs. Both use the
+widths in <code>fontNN.bin</code>. You only need the gold version because DevilutionX recolors a single set of glyphs for all
+text colors.</p>
+<p>The Top and Bottom columns give the number of pixels to add to each frame to align the text.</p>
 <table>
 <thead>
 <tr>
@@ -1446,55 +1582,51 @@ silver and the other text colors.</p>
 </tr>
 </tbody>
 </table>
-<p><code>font16</code> has no DevilutionX counterpart. DevilutionX's other font sizes (12, 22 and 46) are based on the in-game fonts,
-which store no glyph widths, so they can't be converted this way.</p>
+<p>DevilutionX has no equivalent to <code>font16</code>. Sizes 12, 22 and 46 come from in-game fonts that lack glyph widths, so
+this method won't work for them.</p>
 <h2 id="converting-a-font">Converting a font<a class="headerlink" href="#converting-a-font" title="Permanent link">&para;</a></h2>
 <ol>
 <li>
-<p><strong>Open the gold font.</strong> Load DIABDAT.MPQ with File &gt; Manage MPQs and use File &gt; Open from MPQ to open
-    <code>ui_art/font24g.pcx</code> (or open it from an extracted copy, with <code>font24.bin</code> next to it). It opens as 256 frames, one
-    per character, cropped to their widths. You don't need the silver font, as the game makes the silver text from the
-    gold one. Use the Frames field to go to a letter, e.g. frame 66 for "A", and the Zoom buttons to get a better look.</p>
+<p>Load <code>DIABDAT.MPQ</code> with File &gt; Manage MPQs. Choose File &gt; Open from MPQ and open <code>ui_art/font24g.pcx</code>. If you've
+   extracted the PCX, keep <code>font24.bin</code> beside it. The tool crops each of the 256 frames to the character's width.
+   Enter 66 in Frames and zoom in to inspect the letter A.</p>
 <p><img alt="font24g.pcx opened, showing the letter A" src="../../../assets/images/fonts/opened.png#only-light" />
 <img alt="font24g.pcx opened, showing the letter A" src="../../../assets/images/fonts/opened-dark.png#only-dark" /></p>
 </li>
 <li>
-<p><strong>Move the colors to the ones DevilutionX recolors.</strong> The gold glyphs use colors 176–191, DevilutionX expects
-    192–207:</p>
+<p>Remap Diablo's gold shades (176–191) to the range DevilutionX recolors (192–207).</p>
 <ol>
-<li>Color &gt; New Translation, and save it anywhere (e.g. <code>gold-to-base.trn</code>).</li>
-<li>In the Translation panel, click color 176 and drag to 191 to select the gold colors (the 12th row).</li>
+<li>Choose Color &gt; New Translation and save the file as <code>gold-to-base.trn</code>.</li>
+<li>In the Translation panel, drag from 176 to 191 to select the entire 12th row.</li>
 <li>
-<p>Click Pick next to Index, then click color 192 in the Palette panel (the first color of the 13th row). 176–191
-    are now drawn as 192–207.</p>
+<p>Click Pick next to Index, then click 192 at the start of the 13th row in the Palette panel. The selected
+   shades now map to 192–207 in order.</p>
 <p><img alt="The gold colors of the Translation panel translated to colors 192–207 of the Palette panel" src="../../../assets/images/fonts/translation.png#only-light" />
 <img alt="The gold colors of the Translation panel translated to colors 192–207 of the Palette panel" src="../../../assets/images/fonts/translation-dark.png#only-dark" /></p>
 </li>
 <li>
-<p>Sprite &gt; Apply Translation. The colors are now written into the frames, and the translations are reset.</p>
+<p>Choose Sprite &gt; Apply Translation to write the new indices into the frames and reset the translations.</p>
 </li>
 </ol>
 </li>
 <li>
-<p><strong>Make room for DevilutionX's line height.</strong> Sprite &gt; Resize Frames, and enter the Top and Bottom from the table
-    above. This puts the glyphs on the line where DevilutionX draws text.</p>
+<p>Choose Sprite &gt; Resize Frames and enter the Top and Bottom values from the table.</p>
 <p><img alt="The Resize Frames dialog with 3 pixels added at the top and bottom" src="../../../assets/images/fonts/resize-frames.png#only-light" />
 <img alt="The Resize Frames dialog with 3 pixels added at the top and bottom" src="../../../assets/images/fonts/resize-frames-dark.png#only-dark" /></p>
-<p>The frames are now taller (26 to 32 pixels for <code>font24g.pcx</code>), and the glyph is drawn in the new colors:</p>
+<p>For <code>font24g.pcx</code>, adding 3 pixels at each edge increases the frame height from 26 to 32 pixels.</p>
 <p><img alt="The letter A after the conversion" src="../../../assets/images/fonts/resized.png#only-light" />
 <img alt="The letter A after the conversion" src="../../../assets/images/fonts/resized-dark.png#only-dark" /></p>
 </li>
 <li>
-<p><strong>Save the font.</strong> File &gt; Save As, and save it as <code>24-00.clx</code>.</p>
+<p>Choose File &gt; Save As and save the font as <code>24-00.clx</code>.</p>
 </li>
 </ol>
-<p>Repeat this for the other sizes. Only the first 256 characters are replaced. Any other characters (e.g. Cyrillic or
-Polish letters) are still drawn with DevilutionX's own fonts.</p>
-<p><code>font42g.pcx</code> also uses colors outside 176–191 for its shading, which the steps above leave unchanged. These colors are
-not recolored with the text, so check the result in the game and translate them to nearby colors in 192–207 if needed.</p>
+<p>Repeat for sizes 30 and 42 using the filenames and padding in the table. Some shading in <code>font42g.pcx</code> falls outside
+176–191 and will keep its original color when the text changes color. Check the result in the game and remap those
+shades to similar colors in 192–207 if needed.</p>
 <h2 id="using-the-fonts-in-devilutionx">Using the fonts in DevilutionX<a class="headerlink" href="#using-the-fonts-in-devilutionx" title="Permanent link">&para;</a></h2>
-<p>Put the CLX files in the <code>fonts</code> folder of a DevilutionX mod (e.g. <code>mods/original-fonts/fonts/24-00.clx</code>), so they
-replace the game's fonts of the same names, and enable the mod.</p>
+<p>Put the CLX files in your mod's <code>fonts</code> folder, for example <code>mods/original-fonts/fonts/24-00.clx</code>, then enable the
+mod.</p>
 
 
 

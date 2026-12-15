@@ -1006,7 +1006,7 @@
   <span class="md-ellipsis">
     
   
-  Levels
+  Palettes
 
     
   </span>
@@ -1019,6 +1019,142 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1453,63 +1589,74 @@
 
 
 <h1 id="how-tilesets-work">How Tilesets Work<a class="headerlink" href="#how-tilesets-work" title="Permanent link">&para;</a></h1>
-<p>The floors and walls of a level are built from a tileset: a set of small square frames, combined into subtiles,
-combined into megatiles. Knowing how these fit together makes it easier to draw a tileset that the game can use.</p>
+<p>Diablo builds each level from megatiles. Each megatile contains four subtiles, and each subtile is a grid of 32×32
+pixel frames. A single wall can appear in dozens of places while using just one set of frames.</p>
 <h2 id="frames-subtiles-and-megatiles">Frames, subtiles and megatiles<a class="headerlink" href="#frames-subtiles-and-megatiles" title="Permanent link">&para;</a></h2>
-<p>A tileset is a set of files with the same name, e.g. <code>l1.cel</code>, <code>l1.min</code>, <code>l1.til</code>, <code>l1.sol</code> and <code>l1.amp</code> for the
-cathedral. See <a href="../../../reference/file-formats/#tilesets">File Formats</a> for the details of each.</p>
-<ul>
-<li><strong>Frames</strong> (the CEL) are the 32×32 pixel building blocks. Identical frames are stored only once, and frames
-    without any pixels are not stored at all.</li>
-<li><strong>Subtiles</strong> (the MIN) are columns of frames, 2 frames wide. The bottom of a subtile is a diamond of floor, and
-    a wall stands on it, so a subtile is as tall as the tallest wall of the tileset: 8 frames (256 pixels) in town
-    and hell, and 5 frames (160 pixels) in the other levels. A subtile is one square of the dungeon: monsters,
-    items and objects stand on subtiles, and the properties of the SOL (solid, blocks light, ...) are per subtile.</li>
-<li><strong>Megatiles</strong> (the TIL) are 2×2 subtiles. Level generation and DUN files place megatiles, and the properties of
-    the AMP (the automap) are per megatile.</li>
-</ul>
-<p>The main window calls subtiles <em>tiles</em> and megatiles <em>megatiles</em>, see
-<a href="../../../getting-started/main-window/#tilesets">The Main Window</a>.</p>
+<p>The cathedral tileset consists of five <a href="../../../reference/file-formats/#tilesets">files</a> with the same base name.</p>
+<table>
+<thead>
+<tr>
+<th>File</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>l1.cel</code></td>
+<td>Frames. Identical frames share one entry and empty frames take no space.</td>
+</tr>
+<tr>
+<td><code>l1.min</code></td>
+<td>Subtiles. Each lists the frames in a column two frames wide.</td>
+</tr>
+<tr>
+<td><code>l1.sol</code></td>
+<td>Flags for each subtile, such as whether it blocks movement or light.</td>
+</tr>
+<tr>
+<td><code>l1.til</code></td>
+<td>Megatiles. Each lists four subtiles in a 2×2 arrangement.</td>
+</tr>
+<tr>
+<td><code>l1.amp</code></td>
+<td>The automap symbol for each megatile.</td>
+</tr>
+</tbody>
+</table>
+<p>A subtile covers one dungeon square, enough for a monster, item or object. The diamond at its base forms the floor.
+The rest leaves room for the tallest wall in the tileset. Town and Hell use eight rows of frames (256 pixels). Other
+levels use five (160 pixels). The <a href="../../../getting-started/main-window/#tilesets">main window</a> calls a subtile a
+<em>tile</em>.</p>
 <p><img alt="Megatile 4 of the cathedral, flat, with its frames and subtiles outlined" src="../../../assets/images/tilesets/megatile-frames.png" /></p>
-<p>Above is megatile 4 of the cathedral as a flat megatile: its four subtiles side by side (top, right, left and bottom),
-divided by thick lines, and their frames outlined with thin lines. The empty frames are not stored. Below is the same
-megatile as the game draws it, with the four subtiles placed in a diamond.</p>
+<p>This flat view of cathedral megatile 4 shows the four subtiles side by side in storage order (top, right, left,
+bottom). Thick lines separate subtiles and thin lines mark frames. In the game the same four subtiles form a
+diamond.</p>
 <p><img alt="The same megatile as it looks in the game" src="../../../assets/images/tilesets/megatile-25d.png" /></p>
-<p>The game refers to megatiles and subtiles by number, in its code and in DUN files: level generation places walls,
-doors and stairs by the numbers of their megatiles, and finds doors and stairs again by the numbers of their
-subtiles. So the numbers of the megatiles and subtiles of the game's tilesets must stay the same when you change how
-they look.</p>
+<p>Level generation and DUN files use megatile numbers to place walls, doors and stairs. The game then uses subtile
+numbers to find doors and stairs during play. When repainting an existing tileset, <a href="../editing-a-tileset/#keep-the-numbers-in-place">keep both sets of numbers
+intact</a>.</p>
 <h2 id="frame-encoding">Frame encoding<a class="headerlink" href="#frame-encoding" title="Permanent link">&para;</a></h2>
-<p>The game draws the frames of a tileset with a few fixed shapes: a square, a triangle on its left or right edge (the
-edges of the floor diamond), or a trapezoid (a triangle with a square on top, where a wall meets the floor). Pixels
-outside the shape are transparent, which is how the floor diamond and the walls get their slanted edges. The tool
-picks the shape of each frame from its pixels when it imports a sheet; a frame that fits none of them is stored as a
-square with transparent pixels. The Frame properties tab shows the shape of the current frame, see
-<a href="../tileset-properties/#frame-encoding">Frame encoding</a> for how the game uses each.</p>
+<p>A floor diamond consists of a left and a right triangle. Where a wall meets the floor, a solid upper half turns each
+triangle into a trapezoid. Pixels outside these shapes are transparent.</p>
+<p>When importing a sheet, the tool checks each frame's pixels and chooses a shape. It uses a solid square for a full
+frame and a transparent square for irregular outlines. The Frame properties tab shows the current
+<a href="../tileset-properties/#frame-encoding">encoding</a>.</p>
 <h2 id="special-frames">Special frames<a class="headerlink" href="#special-frames" title="Permanent link">&para;</a></h2>
-<p>Some tilesets have a second CEL with special frames (<code>l1s.cel</code> for <code>l1.cel</code>), which the game draws over some
-subtiles after the characters: the arches of doorways and the tree tops in town. See
-<a href="../special-frames/">Special Frames</a>.</p>
+<p>Doorway arches and treetops need to cover characters walking under them. The game draws these <a href="../special-frames/">special
+frames</a> from a second CEL after drawing the characters. For the cathedral, the file is <code>l1s.cel</code>.</p>
 <h2 id="colors">Colors<a class="headerlink" href="#colors" title="Permanent link">&para;</a></h2>
-<p>Every graphic of the game is drawn with a palette of 256 colors, and each level type has its own palettes, e.g.
-<code>l1_1.pal</code> to <code>l1_4.pal</code> for the cathedral (the game picks one of the four for each level) and <code>town.pal</code> for the
-town. Each pixel of a frame is a number into the palette, so the same tileset looks different with another palette.</p>
-<ul>
-<li>The <strong>lower 128 colors</strong> belong to the level. The tileset is drawn with them.</li>
-<li>The <strong>upper 128 colors</strong> are shared by the items, the players, the monsters and the UI, and are the same in every
-    palette. Leave them as they are, or those look wrong on your level.</li>
-</ul>
-<p>The game lights a level by darkening its colors, and it does that by moving each pixel to a later color of the
-palette, one color per light level, and to black once it runs past the end of a group of 16. So the level colors are
-8 ramps of 16 colors, each going from a bright color to almost black, and color 0 is black. A tileset that uses colors
-in the wrong order lights up in odd colors as the player walks around.</p>
-<p>In the palettes of the game, the brightness of a ramp drops by the same amount with each color, so that every light
-level darkens it by the same step, and the color after the last one would be black. The ramps start at about half
-brightness, which keeps the levels darker than the items and monsters drawn on them. The first ramp has only 15 colors,
-as color 0 is black. The town has no lighting, so its colors don't need ramps.</p>
-<p>Some levels animate some of their first 32 colors by cycling them, such as the water and lava of the caves and hell,
-and the Hellfire levels. Colors that cycle change all the time, so keep them out of anything that isn't meant to
-move.</p>
+<p>Each pixel stores an index into a <a href="../../palettes/the-palette/">256-color palette</a>. Town uses <code>town.pal</code>. The
+cathedral uses one of four palettes, <code>l1_1.pal</code> through <code>l1_4.pal</code>, chosen at random for each level.</p>
+<p>Use indices 0–127 for the level. Keep 128–255 unchanged so items, characters and the interface look the same
+everywhere.</p>
+<p>In a lit dungeon, each row of 16 level colors forms a ramp from bright to nearly black. Reserve index 0 for black,
+leaving 15 shades in the first ramp. Each step into darkness moves a pixel one shade along its ramp. After the last
+shade the pixel turns black.</p>
+<p>The original ramps start at about half brightness so characters and items stand out. Space the shades evenly, with
+black one step beyond the last shade. If the order is wrong, a wall can change hue or grow brighter as the player
+walks away. Town has no lighting and needs no ramps.</p>
+<p>In the caves, Hell and both Hellfire dungeons, some of the first 32 entries <a href="../../palettes/color-cycling/">cycle</a>.
+Reserve those indices for animated details such as lava.</p>
 
 
 

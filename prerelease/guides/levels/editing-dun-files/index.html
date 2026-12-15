@@ -15,7 +15,7 @@
       
       
       
-        <link rel="prev" href="../../tilesets/special-frames/">
+        <link rel="prev" href="../../palettes/trn-files/">
       
       
         <link rel="next" href="../../../reference/file-formats/">
@@ -892,6 +892,142 @@
                   
   
   
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Palettes
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
     
   
   
@@ -905,10 +1041,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" checked>
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" checked>
         
           
-          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
             
   
   
@@ -926,8 +1062,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="true">
-            <label class="md-nav__title" for="__nav_3_3">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3_4">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1387,18 +1523,18 @@
 
 
 <h1 id="editing-dun-files">Editing DUN Files<a class="headerlink" href="#editing-dun-files" title="Permanent link">&para;</a></h1>
-<p>Diablo builds its fixed levels, such as the quest areas and the town, from DUN files. With the Tiled kit,
-<a href="https://www.mapeditor.org/">Tiled</a> opens and saves them. The kit includes prefabricated stamps and a set of
-automapping rules that fill in the details of a level for you, such as wall shadows and tile fixes.</p>
+<p>Diablo stores fixed maps such as the town and quest areas in DUN files. <a href="../../../getting-started/mod-setup/#setting-up-the-tiled-kit">Set up the Tiled
+kit</a> to open and save these maps in
+<a href="https://www.mapeditor.org/">Tiled</a>.</p>
 <p><img alt="A Diablo level opened in Tiled" src="../../../assets/images/tiled/tiled.png" /></p>
-<p>Set up Tiled and export the tilesets first, see <a href="../../../getting-started/mod-setup/#setting-up-the-tiled-kit">Setting Up for Modding</a>.</p>
 <h2 id="opening-a-dun-file">Opening a DUN file<a class="headerlink" href="#opening-a-dun-file" title="Permanent link">&para;</a></h2>
-<p>You don't need an MPQ tool to get the DUN files. When you export the tilesets with Tools &gt; Export Tiled Tilesets, keep
-"DUN files" checked and the tool copies the DUN files of the game into the <code>levels</code> folder of the kit, in the same
-folders as in DIABDAT.MPQ (e.g. <code>levels/l1data/sklkng.dun</code>). DUN files that are already in the kit are kept, so
-exporting again doesn't undo your edits.</p>
-<p>Before opening a DUN file, open the monster and object tilesets and the tileset of the level in Tiled (File &gt; Open
-File or Project):</p>
+<ol>
+<li>In the graphics tool, choose Tools &gt; Export Tiled Tilesets and leave "DUN files" checked. The tool copies the
+   maps from <code>DIABDAT.MPQ</code> into the kit's <code>levels</code> folder, preserving paths such as <code>levels/l1data/sklkng.dun</code>.
+   Exporting again leaves existing DUN files untouched.</li>
+<li>
+<p>In Tiled, choose File &gt; Open File or Project. Open the monster and object tilesets, then the tileset for your
+   level. Close any other tilesets first because the extension adds all open tilesets to the map.</p>
 <table>
 <thead>
 <tr>
@@ -1445,10 +1581,14 @@ File or Project):</p>
 </tr>
 </tbody>
 </table>
-<p>Then open the DUN file. The extension adds the open tilesets to the map, so keep only the tileset of the level open
-next to the monsters and objects. Save as a DUN file to use it in the game.</p>
-<p>The <code>stamps</code> folder has prefabricated pieces for each level type, for the Tile Stamps view of Tiled. Map &gt; AutoMap
-applies the rules of <code>rules.txt</code> (shadows and tile fixes) to the map.</p>
+</li>
+<li>
+<p>Open the DUN file. For example, <code>sklkng.dun</code> uses the cathedral tileset.</p>
+</li>
+</ol>
+<p>The kit's <code>stamps</code> folder contains ready-made sections for each level type. Place them with Tiled's Tile Stamps
+view. Choose Map &gt; AutoMap to apply the wall shadows and tile corrections in <code>rules.txt</code>.</p>
+<p>Save the edited map as a DUN file for the game.</p>
 
 
 
