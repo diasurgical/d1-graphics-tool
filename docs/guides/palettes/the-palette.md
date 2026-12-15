@@ -58,7 +58,7 @@ black. Once the pixel runs past the last shade, the game draws it in black.
 There are 16 light levels, from fully lit to black. Highlights at the start of a ramp stay visible longer than
 shadows near the end. Use shades from the same ramp for a single surface. Mixing ramps can make the surface change
 hue as a light passes over it. See [Tileset colors](../tilesets/how-tilesets-work.md#colors) for more on building
-ramps.
+ramps, and [A High-Contrast Palette](high-contrast-palette.md) for a mod that changes every ramp of a level at once.
 
 Town has no dynamic lighting, so its local colors don't need ramps. Hell, the crypt and the nest have [special
 lighting rules](color-cycling.md) for some low indices.
