@@ -30,7 +30,7 @@ group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Pa
 
 #### Sprites
 
-Sprite Shadows is done.
+Sprite Shadows is done, and the NPCs group covers towner sprites (Replacing a Towner's Sprite).
 
 - Creating a sprite: monster, NPC/towner, object, missile, with groups per direction (8 or 16) and the animation
   letters a monster needs (n, w, a, h, d, s); from a folder of frames or a sheet, in the GUI and the CLI; CL2 vs CLX.
