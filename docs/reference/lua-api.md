@@ -176,5 +176,6 @@ A monster has `position`, `id`, `typeId`, `name`, `health`, `maxHealth`, `level`
 
 - `devilutionx.version` is the version of the game, as a string.
 - `devilutionx.hellfire` has `loadData()` and `enable()`, which the Hellfire mod uses to turn the game into Hellfire.
-- `devilutionx.dev` is only in debug builds, with commands for testing. Mods must not use it.
+- `devilutionx.dev` is only in debug builds, with commands for testing. Mods must not use it, see [The Debug
+  Build](../guides/debug-mode/debug-build.md).
 - `inspect` turns any value into readable text, for the log: `log.info("{}", inspect(value))`.

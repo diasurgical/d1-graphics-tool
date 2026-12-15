@@ -137,6 +137,10 @@ keeps each script it has read, so it runs them again as they were when it starte
 restart the game. Data files and graphics are read each time they are needed, so for them it is enough to load the
 level again.
 
+If you compile DevilutionX yourself, a debug build adds a Lua console and test commands to try things out faster.
+They are not part of the game that players have, so keep them out of your mods: see [The Debug
+Build](../debug-mode/debug-build.md).
+
 ## Sharing the mod
 
 Pack the mod folder into an MPQ with Tools > Pack Mod to MPQ... (see
