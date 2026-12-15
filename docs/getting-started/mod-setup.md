@@ -244,4 +244,6 @@ D1GraphicsTool pack path/to/mymod
 ```
 
 New monsters, objects and levels also need DevilutionX to know about them, in its data files (`txtdata`) or Lua; the
-graphics alone only replace what is already there.
+graphics alone only replace what is already there. [First Steps with Lua](../guides/lua/first-steps.md) shows how a
+mod gets a script and a `manifest.ini` with its name, and [How Towners Work](../guides/npcs/how-towners-work.md) how
+the data of the townspeople is changed.

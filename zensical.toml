@@ -41,11 +41,24 @@ nav = [
     { "Sprites" = [
       { "Sprite Shadows" = "guides/sprites/shadows.md" },
     ]},
+    { "NPCs" = [
+      { "How Towners Work" = "guides/npcs/how-towners-work.md" },
+      { "Moving a Towner" = "guides/npcs/moving-a-towner.md" },
+      { "Animation Order" = "guides/npcs/animation-order.md" },
+      { "Replacing a Towner's Sprite" = "guides/npcs/replacing-a-towner-sprite.md" },
+    ]},
+    { "Lua" = [
+      { "First Steps with Lua" = "guides/lua/first-steps.md" },
+      { "Adding a Dialog Option to a Towner" = "guides/lua/towner-dialog-option.md" },
+      { "Reacting to Game Events" = "guides/lua/reacting-to-events.md" },
+      { "Creating a Town" = "guides/lua/creating-a-town.md" },
+    ]},
   ]},
   { "Reference" = [
     { "File Formats" = "reference/file-formats.md" },
     { "Command Line" = "reference/command-line.md" },
     { "Game Data" = "reference/game-data.md" },
+    { "Lua API" = "reference/lua-api.md" },
   ]},
   { "Development" = [
     { "Building from Source" = "development/building.md" },

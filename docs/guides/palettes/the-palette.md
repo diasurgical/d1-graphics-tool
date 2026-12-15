@@ -39,8 +39,8 @@ uses only the shared colors and black (index 0).
 ![A monster with the palette hits shown: only colors from 128 up, and black](../../assets/images/palettes/monster-hits.png#only-light)
 ![A monster with the palette hits shown: only colors from 128 up, and black](../../assets/images/palettes/monster-hits-dark.png#only-dark)
 
-Players, items, townspeople and spells follow the same rule. Objects that appear in only one kind of level can also
-use its local colors. Examples include doors, crypt urns and sarcophagi.
+Players, items, [townspeople](../npcs/how-towners-work.md#colors) and spells follow the same rule. Objects that appear
+in only one kind of level can also use its local colors. Examples include doors, crypt urns and sarcophagi.
 
 ## Lighting
 
