@@ -37,6 +37,9 @@ nav = [
     { "Levels" = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },
     ]},
+    { "Sprites" = [
+      { "Sprite Shadows" = "guides/sprites/shadows.md" },
+    ]},
   ]},
   { "Reference" = [
     { "File Formats" = "reference/file-formats.md" },
