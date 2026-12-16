@@ -27,7 +27,7 @@ A [dialog option](../lua/towner-dialog-option.md) often shows only in some cases
 Cain's, spend some mana first, then open his menu:
 
 ```lua
-dev.player.stats.adjustMana(-30)
+dev.player.stats.adjustMana(-5)
 dev.towners.talk("cain")
 ```
 
@@ -69,6 +69,11 @@ next to you:
 ```lua
 dev.player.god(true)
 dev.level.warp.dungeon(1)
+```
+
+Once you are there:
+
+```lua
 dev.monsters.spawn("Zombie")
 ```
 

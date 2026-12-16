@@ -1,139 +1,135 @@
-# Sprite Shadows
+# Fake Sprite Shadows
 
-The game doesn't draw shadows. Every hero, monster, towner and most objects carry their shadow in their own frames,
-as black pixels under the body. A new sprite needs the same shadow, or it will look like it floats.
+The game doesn't draw shadows. Heroes, monsters, towners and most objects carry a shadow in their own frames, as
+black pixels next to the body. In the original art it isn't a real shadow: it is the outline of the sprite, flattened
+and slanted to the left. This guide adds the same fake shadow to sprites of your own, so they match the ones of the
+game.
+
+Use it for frames that have no shadow to begin with, such as drawn or repainted ones. If you render a 3D model, the
+renderer can cast a proper shadow from the shape of the model and a light, and you don't need this.
 
 ![The warrior's frame as stored, its body alone, and its whole shadow under an outline of the body](../../assets/images/sprites/shadow-parts.png)
 
 1. The first frame of the warrior standing in town (`plrgfx/warrior/wln/wlnst.cl2`), as the file stores it.
-2. The same frame without its black pixels: the body alone.
-3. The whole shadow, worked out from the body with the formula below, under an outline of the body. The red line is
-    the ground line. Where the body covers the shadow, the frame keeps only the body, so the shadow in 1 is
-    the part of 3 that sticks out.
+2. The body alone.
+3. The whole fake shadow under an outline of the body. The red line is the ground line. The body is drawn over the
+    shadow, so only the part that sticks out is left in the frame.
 
-## How the shadow is made
+## Adding the shadow
 
-The shadow is the sprite's own outline, squashed to a third of its height and sheared to the left, then filled
-with black. The body is drawn over it. Only the part of the body above the ground line casts a shadow.
+1. Draw your frames without a shadow, on a transparent background, with the feet at the same height in every frame.
+    Leave room on the left: the shadow reaches a quarter of the sprite's height past the body, and is cut off at the
+    edge of the frame.
 
-Take the ground line as row `B` of the frame, with rows counted down from the top. A pixel at column `x` and row `y`
-is `h = B - y` rows above the ground. As a matrix, its shadow falls at:
+    Don't start from frames [exported](../../getting-started/exporting.md) from the game without removing their
+    shadow first. The script would take it for a part of the body and give it a shadow too.
 
-```
-[ x' ]   [ 1  -1/4 ] [ x ]
-[ h' ] = [ 0   1/3 ] [ h ]        y' = B - 2 - h'
-```
+2. Save them as PNG in one folder, one image per frame, numbered in the order of the animation. For a sprite with
+    several directions, number all the frames of the first direction, then those of the second, and so on.
 
-The original art rounds twice, so the matrix can be off by a pixel. This integer version matches the game's art
-pixel for pixel. Both divisions round down:
-
-```c
-int v  = (B - y) / 3;      // three rows of the body make one row of shadow
-int ys = B - 2 - v;        // the shadow starts two rows above the ground line
-int xs = x - (3 * v) / 4;  // and moves left 3 pixels for every 4 rows
-shadow[ys][xs] = BLACK;    // then the body is drawn on top
-```
-
-For example, with the ground line at row 86, a pixel of the head at column 50, row 20 is 66 rows up. `v` is 22, so
-its shadow pixel is at column 50 - 16 = 34, row 86 - 2 - 22 = 62.
-
-## The ground line
-
-The ground line is where the feet stand. Which row that is depends on the sprite:
-
-| Ground line | Used by |
-| --- | --- |
-| The lowest row of the first frame | Heroes, most monsters, towners, barrels, levers, sarcophagi |
-| The lowest row of each frame | The golem, chests, books, some animations of Diablo, the mage, the snake and the mega demon, and nearly all Hellfire art |
-| The lowest row of the first frame, plus a few rows | Flying monsters, whose shadow is on the ground below them: 15 rows for the bat, 11 for the gargoyle |
-| None | A few graphics have no shadow: two kinds of door, the bookcase, the trap hole and the mushroom patch |
-
-With the first frame's ground line, the shadow stays still while the body moves. Use it for anything that stands in
-one place. With each frame's own ground line, the shadow follows the body. Use it for something that jumps or moves
-up and down. For a sprite with several directions, every direction takes the ground line from its own first frame.
-
-## The color
-
-The shadow is palette index 0, the black that every palette keeps at 0 (see [Color 0](../palettes/the-palette.md#color-0)).
-Use pure black (0, 0, 0) in your images. When you import them, black becomes index 0 because it is the first black in
-the palette.
-
-The game can't tell a shadow pixel from a black pixel of the body: the dark boots of the warrior above are in the
-third picture too. That doesn't matter to the game, as both are drawn black. It only matters if you want to take a
-shadow off: for that, keep a copy of your frames without the shadow.
-
-## Adding the shadow to a new sprite
-
-1. Draw or render your frames without a shadow, on a transparent background, with the feet at the same height in
-    every frame.
-2. Export them as PNG, one image per frame (see [Exporting](../../getting-started/exporting.md)), or start from your
-    own folder of PNG frames. Frames sorted by name must be in the order of the animation.
-3. Run the script below on the folder. It needs Python and [Pillow](https://pypi.org/project/pillow/)
-    (`pip install pillow`):
+3. Save the [script](#the-script) below as `add_shadow.py` and run it on the folder. It needs Python and
+    [Pillow](https://pypi.org/project/pillow/) (`pip install pillow`):
 
     ```sh
     python add_shadow.py frames/ shadowed/
-    # the ground line of each frame, for something that jumps
-    python add_shadow.py frames/ shadowed/ each
-    # 15 rows below the body, for something that flies
-    python add_shadow.py frames/ shadowed/ first 15
+    # a sprite with 8 directions
+    python add_shadow.py --groups 8 frames/ shadowed/
     ```
 
-    For a sprite with several directions, run it once per direction, with the frames of each direction in their
-    own folder.
+4. Make the sprite from the new frames on the [command line](../../reference/command-line.md). Without `--palette`
+    it only uses the [shared colors](../palettes/the-palette.md#the-built-in-palette), which look the same on every
+    level:
 
-4. Import the frames from `shadowed/` with File > Import, with the palette the sprite is shown with.
+    ```sh
+    D1GraphicsTool convert shadowed/ towner.cel
+    D1GraphicsTool convert --groups 8 shadowed/ monster.cl2
+    ```
+
+    To change a few frames of a sprite that is open in the tool, use Edit > Frame > Replace instead.
+
+## The ground line
+
+The ground line is the row the feet stand on. The script takes it from the lowest pixel of the body, which fits
+anything that stands or walks. Two options cover the rest:
+
+| Sprite | Ground line | Option |
+| --- | --- | --- |
+| Heroes, most monsters, towners, barrels | Lowest row of the first frame of each direction | |
+| The golem, chests, books, most Hellfire art | Lowest row of each frame | `--each` |
+| Flying monsters | Some rows below the first frame: 40 for the bat, 28 for the gargoyle | `--height 40` |
+
+With the first frame's ground line, the shadow stays on the ground while the body moves, for example when a foot is
+lifted. With `--each`, the shadow follows the lowest part of the body.
+
+A few graphics of the game have no shadow: two kinds of door, the bookcase, the trap hole and the mushroom patch.
+
+## The color
+
+The shadow is palette index 0, the black of [every palette](../palettes/the-palette.md#color-0). Pure black (0, 0, 0)
+in an image becomes index 0 when you convert it.
+
+The game draws the shadow like any other pixel. It can't tell it from black in the body, and neither can you once
+they are in the same frame, so keep a copy of your frames without the shadow.
+
+## The script
 
 ```python
-"""Draws the Diablo shadow into a folder of PNG frames, like the game's own art.
+"""Draw a fake shadow into a folder of PNG frames, like the one in the game's own art.
 
-usage: python add_shadow.py <frames folder> <output folder> [first|each] [extra rows]
+usage: python add_shadow.py [--groups N] [--each] [--height ROWS] <frames folder> <output folder>
 """
-import sys
+import argparse
+import re
 from pathlib import Path
 
 from PIL import Image
 
-src, dst = Path(sys.argv[1]), Path(sys.argv[2])
-rule = sys.argv[3] if len(sys.argv) > 3 else "first"  # where the ground line comes from
-extra = int(sys.argv[4]) if len(sys.argv) > 4 else 0  # rows below the body, for flying monsters
-dst.mkdir(parents=True, exist_ok=True)
+parser = argparse.ArgumentParser()
+parser.add_argument("frames", type=Path)
+parser.add_argument("output", type=Path)
+parser.add_argument("--groups", type=int, default=1, help="number of directions")
+parser.add_argument("--each", action="store_true", help="take the ground line from each frame")
+parser.add_argument("--height", type=int, default=0, help="rows between the body and the ground, for flying monsters")
+args = parser.parse_args()
 
 
-def opaque(img):
+def body_pixels(img):
     alpha = img.getchannel("A").load()
-    w, h = img.size
-    return [(x, y) for y in range(h) for x in range(w) if alpha[x, y] >= 128]
+    return [(x, y) for y in range(img.height) for x in range(img.width) if alpha[x, y] >= 128]
 
 
-files = sorted(src.glob("*.png"))
-frames = [Image.open(f).convert("RGBA") for f in files]
-ground = max(y for _, y in opaque(frames[0])) + extra
+def natural(path):  # frame2 before frame10
+    return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", path.name)]
 
-for path, img in zip(files, frames):
-    body = opaque(img)
-    if rule == "each":
-        ground = max(y for _, y in body) + extra
-    out = Image.new("RGBA", img.size, (0, 0, 0, 0))
+
+files = sorted(args.frames.glob("*.png"), key=natural)
+if not files or len(files) % args.groups:
+    parser.error(f"{len(files)} frames can't be split into {args.groups} groups")
+args.output.mkdir(parents=True, exist_ok=True)
+group_size = len(files) // args.groups
+
+for i, path in enumerate(files):
+    img = Image.open(path).convert("RGBA")
+    body = body_pixels(img)
+    if args.each or i % group_size == 0:
+        ground = max((y for _, y in body), default=0) + args.height
+    out = Image.new("RGBA", img.size)
     for x, y in body:
         if y > ground:
             continue  # below the ground line: no shadow
-        v = (ground - y) // 3  # three rows of the body make one row of shadow
-        xs, ys = x - (3 * v) // 4, ground - 2 - v  # sheared to the left
-        if 0 <= xs < img.width and 0 <= ys < img.height:
-            out.putpixel((xs, ys), (0, 0, 0, 255))
+        row = (ground - y) // 3  # three rows of the body make one row of shadow
+        shadow_x = x - row * 3 // 4  # slanted to the left
+        shadow_y = ground - 2 - row  # starts two rows above the ground line
+        if shadow_x >= 0 and shadow_y >= 0:
+            out.putpixel((shadow_x, shadow_y), (0, 0, 0, 255))
     out.alpha_composite(img)  # the body is drawn over its shadow
-    out.save(dst / path.name)
+    out.save(args.output / path.name)
 ```
 
-The shadow reaches up to a third of the sprite's height to the left of the body. Leave room for it in the frame,
-or it is cut off at the left edge.
+## How close it is
 
-## How well it matches
-
-Gleb Mazovetskiy worked out the shadow from the game's art in
+Gleb Mazovetskiy worked out the formula from the game's art in
 [Diablo sprite shadows](https://glebm.github.io/share-glebm-com/diablo_sprite_shadows.html), building on an earlier
-estimate in [DevilutionX issue #8718](https://github.com/diasurgical/DevilutionX/issues/8718). It reproduces 99.77%
-of the frames that have a shadow, every frame of the Hellfire monk, and all but 2 of the 765 files of the original
-heroes. The exceptions are small: a few stray pixels on Wirt and on some of the warrior's town animations, and some
-of Na-Krul's animations.
+estimate in [DevilutionX issue #8718](https://github.com/diasurgical/DevilutionX/issues/8718). It matches 99.77% of
+the game's frames with a shadow pixel for pixel. The few that differ, such as Wirt and some of the warrior's
+animations in town, are off by a handful of pixels.

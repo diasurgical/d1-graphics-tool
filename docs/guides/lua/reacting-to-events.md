@@ -6,8 +6,8 @@ mod), and the table of events is in [First Steps](first-steps.md#events).
 
 ## Adria refills your mana
 
-`StoreOpened` happens when a towner's menu opens, with the towner's Lua name. This is the bundled
-`adria_refills_mana` mod:
+`StoreOpened` happens when a towner's menu opens, with the towner's Lua name. This does the same
+as the bundled `adria_refills_mana` mod:
 
 ```lua
 local events = require("devilutionx.events")

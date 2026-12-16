@@ -243,6 +243,19 @@ the listfile that aren't in the folder are listed when it's done. On the command
 D1GraphicsTool pack path/to/mymod
 ```
 
+### Save games and multiplayer
+
+How the mod is installed decides which heroes you can play with it, and whether it works in multiplayer:
+
+| | Folder | MPQ |
+|---|--------|-----|
+| Heroes | Those of the game | Their own (`.msv`) |
+| Multiplayer | Not with `.lua`, `.tsv` or `.sol` files in it | Yes |
+
+So after packing a mod, your heroes aren't listed while it is enabled; they are back when you turn it off. All packed
+mods share the `.msv` heroes, unless the `manifest.ini` of an enabled mod sets another extension with
+`saveExtension`. Hellfire does, so together with Hellfire a packed mod uses the Hellfire heroes.
+
 New monsters, objects and levels also need DevilutionX to know about them, in its data files (`txtdata`) or Lua; the
 graphics alone only replace what is already there. [First Steps with Lua](../guides/lua/first-steps.md) shows how a
 mod gets a script and a `manifest.ini` with its name, and [How Towners Work](../guides/npcs/how-towners-work.md) how

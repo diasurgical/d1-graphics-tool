@@ -6,8 +6,7 @@
 
 The people and animals of the town are called towners. In DevilutionX each towner is a row of a data file, a sprite,
 and a behavior that the game provides. A mod can move them, rename them, give them other sprites or animations, and
-change what they say when they gossip. It can't give them new behavior: what happens when you talk to Griswold is
-part of the game.
+change what they say. It can't give them new behavior: what happens when you talk to Griswold is part of the game.
 
 ## The data file
 
@@ -57,8 +56,9 @@ The Lua name is how [Lua scripts](../lua/first-steps.md) refer to a towner, and 
 [town made in Lua](../lua/creating-a-town.md) places one.
 
 Some towners only appear at times. The wounded townsman is there until the Butcher quest is done. Lester, the
-Complete Nut and Celia are Hellfire's and come with their quests: the Hellfire mod's own `towners.tsv` adds their
-rows. The cows are three rows of their own, one per cow.
+Complete Nut and Celia are Hellfire's: the Hellfire mod's own `towners.tsv` adds their rows. The Complete Nut takes
+Lester's place when the Cow Quest setting is on. Celia needs the Theo Quest setting, and appears once you have been in
+the nest. The cows are three rows of their own, one per cow.
 
 ## The sprite
 
@@ -80,7 +80,7 @@ it. Check with "Show all frames hits" in the Palette panel: nothing between 1 an
 ## The shadow
 
 Every towner has a shadow in its frames, drawn under the feet of the first frame. A new towner sprite needs one too:
-see [Sprite Shadows](../sprites/shadows.md).
+see [Fake Sprite Shadows](../sprites/shadows.md).
 
 ## What you can change
 
@@ -89,5 +89,6 @@ see [Sprite Shadows](../sprites/shadows.md).
 - What a towner looks like: [Replacing a Towner's Sprite](replacing-a-towner-sprite.md).
 - A name and gossip: the `name`, `shortName` and `gossipTexts` columns. The speeches are listed in
   `txtdata/text/textdat.tsv`.
+- What a towner says about a quest: `txtdata/towners/quest_dialog.tsv`, with a row per towner and a column per quest.
 - New options when you talk to a towner: [Adding a Dialog Option](../lua/towner-dialog-option.md).
 - Towners in a town of your own: [Creating a Town](../lua/creating-a-town.md).

@@ -98,8 +98,8 @@ a number again replaces the town. `towns.register` returns the number, or `nil` 
 
 **`sectors`** are the DUN files the map is made of, each at its place on the map. `x` and `y` are in the small tiles
 of [Moving a Towner](../npcs/moving-a-towner.md#coordinates), so a DUN file that is 23 tiles wide covers 46 of them.
-The map is 112 by 112. A town needs at least one sector; parts of the map that no sector covers are filled with an
-empty tile.
+The map is 112 by 112. A town needs at least one sector. Parts of the map that no sector covers are filled with
+subtile 427 of the tileset, plain ground in Tristram's.
 
 **`bounds`** limit how far the camera and the player go, from `min` to `max`. Without them it's the area of Tristram,
 from 10 to 84:
@@ -160,7 +160,8 @@ first to last: the role's [animation order](../npcs/animation-order.md) belongs 
 
 **Travel**: `towns.travel(id)` takes the player to a town, `towns.current()` tells which town the player is in, and
 `towns.exists(id)` whether a town is registered. In multiplayer, `towns.travel` takes every player of the game to the
-town, so offer it in town, from a towner, as above. Every player needs the mod.
+town, so offer it in town, from a towner, as above. Every player needs the mod, packed into an MPQ (see [Save Games
+and Multiplayer](../../getting-started/mod-setup.md#save-games-and-multiplayer)).
 
 ## A map of your own
 
@@ -180,6 +181,7 @@ To give the town its own look, make its parts and point the town at them:
       min = "levels\\mytown\\mytown.min",
       megaTile = "levels\\mytown\\mytown.til",
       sol = "levels\\mytown\\mytown.sol",
+      specialCels = "levels\\mytown\\mytowns",
       palette = "levels\\mytown\\mytown.pal",
       microTileLen = 16,
       loadingScreen = "levels\\mytown\\mytownload",
@@ -193,6 +195,15 @@ To give the town its own look, make its parts and point the town at them:
     like the cathedral, catacombs, caves or nest, and 12 for hell. `loadingScreen` is a
     [load screen](../fonts/creating-a-load-screen.md) of its own, given without its extension: `mytownload.cel` and
     `mytownload.pal`, and `mytownloadw.clx` for wide screens. What you leave out is taken from Tristram.
+
+    The game treats your tileset like the one of the town, so two of its rules apply:
+
+    - **Special frames.** `specialCels` is the CEL of the [special frames](../tilesets/special-frames.md), given
+        without `.cel`. As in Tristram, the game draws its 18 frames over subtiles 117, 128 to 130, 156 to 158, 160,
+        162, 212, 214, 216, 217, 358 and 360. Make a CEL with frames that fit these subtiles, or with 18 empty
+        frames if you have none. If it is missing, Tristram's tree tops show up on them.
+    - **Uncovered ground.** Subtile 427 fills the map outside your sectors. Make it one that can repeat, or cover
+        everything the camera can see. A tileset with fewer subtiles must cover the whole map.
 
 4. **The rest.** Walk your town with the coordinates shown (see
     [Moving a Towner](../npcs/moving-a-towner.md#coordinates)) to place the entries, triggers, portals and towners,

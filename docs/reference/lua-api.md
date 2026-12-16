@@ -122,7 +122,7 @@ An item has, among others, `name`, `type`, `class`, `miscId`, `spell`, `value`, 
 | `getTypeKillCount(typeId)` | How many of the type the player has killed |
 | `getTypeHpRange(typeId)` | Its least and most hit points, as two values |
 | `getTypeResistances(typeId)` | A table of its resistances and immunities |
-| `getHovered()` | The monster under the cursor, or nil |
+| `getHovered()` | The monster under the cursor, or nil. Only use it in the dungeon, in town the cursor finds towners. |
 | `Resistance` | The flags for `setResistance` |
 
 A monster has `position`, `id`, `typeId`, `name`, `health`, `maxHealth`, `level`, `minDamage`, `maxDamage`,
@@ -147,7 +147,7 @@ A monster has `position`, `id`, `typeId`, `name`, `health`, `maxHealth`, `level`
 
 | | |
 | --- | --- |
-| `add(text, position, style, id, reverseDirection)` | Shows text that floats up from a tile. `style` is `render.UiFlags`; texts with the same `id` replace each other. |
+| `add(text, position, style, id, reverseDirection)` | Shows text that floats up from a tile. `style` is `render.UiFlags`. A text added within a tenth of a second of one with the same `id` replaces it. |
 
 ## audio
 

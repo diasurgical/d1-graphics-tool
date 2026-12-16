@@ -53,8 +53,7 @@ only data files is enabled in `diablo.ini`, see
 - Keep away from the stairs, the entrances to the dungeon, and the four tiles in front of the cathedral where
     players arrive through a town portal (x 57 to 63, y 40).
 - A cow takes four tiles: its own tile and the ones to the north, north-west and north-east of it.
-- Every towner stands on a tile of its own. Two towners on the same tile are drawn, but only one of them can be talked
-    to.
+- Every towner stands on a tile of its own. Of two towners on the same tile, only the last one in the list is there.
 
 ## Moving a towner in your own town
 

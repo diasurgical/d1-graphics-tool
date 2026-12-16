@@ -2,6 +2,7 @@
 
 The cathedral is dark: much of the stone sits in the last shades of its ramps. This guide builds a mod that makes the
 cathedral easier to see by changing only its palettes. Every tile, monster and item stays the same.
+If you only want a brighter picture, the Gamma slider in the game's options is enough.
 
 ![The same spot in the cathedral with the original palette and with the high-contrast one](../../assets/images/palettes/high-contrast-game.png)
 

@@ -26,15 +26,14 @@ its tilesets, so the two should live and be released together. This repository k
 ### Documentation
 
 The docs should grow a set of task guides, written one at a time, each with screenshots. Add each to the nav under its
-group (Getting Started, or Guides grouped as Tilesets, Sprites, Fonts and UI, Palettes, Levels, 3D Rendering).
+group (Getting Started, or Guides grouped as Tilesets, Sprites, NPCs, Lua, Fonts and UI, Palettes, Levels, 3D
+Rendering).
 
 #### Sprites
 
-Sprite Shadows is done, and the NPCs group covers towner sprites (Replacing a Towner's Sprite).
-
-- Creating a sprite: monster, NPC/towner, object, missile, with groups per direction (8 or 16) and the animation
+- Creating a sprite: monster, object, missile, with groups per direction (8 or 16) and the animation
   letters a monster needs (n, w, a, h, d, s); from a folder of frames or a sheet, in the GUI and the CLI; CL2 vs CLX.
-  Link Sprite Shadows for the shadow of new frames.
+  Link Fake Sprite Shadows for frames without a shadow, and Replacing a Towner's Sprite for towners.
 - Editing a sprite: insert, append, replace and delete frames and groups, Regroup, Resize Frames, Optimize Frames,
   clipping header.
 - Items and player graphics: `objcurs.cel` (cursor/inventory), item drop animations, the many `plrgfx` files per class,
@@ -44,7 +43,8 @@ Sprite Shadows is done, and the NPCs group covers towner sprites (Replacing a To
 
 - Rendering animations in 8 directions: the `modeling/template.blend` camera and lighting, setting the output path,
   selecting the rig and running `modeling/render-sprite.py`, the output folder per direction, then building the CL2 in
-  D1GT (import the frames, Regroup, save) and the monster data that goes with it (`modeling/README.md`).
+  D1GT (import the frames, Regroup, save) and the monster data that goes with it (`modeling/README.md`). Cover
+  rendering a proper shadow from the model, and link it from Fake Sprite Shadows.
 - Creating an object from a 3D model: rendering it with the template camera and lighting, single frame vs animated
   (e.g. a chest opening), fitting the palette, saving it as a CEL and hooking it up in the game data.
 - Creating a tileset from 3D models: rendering floor and wall pieces at the isometric angle onto the megatile grid,

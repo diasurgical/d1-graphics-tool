@@ -30,22 +30,27 @@ A `Debug` build also turns on the address sanitizer, which makes the game slower
 Press `` ` `` (the key left of 1) in a game to open the console. Type Lua and press Enter; the line runs at once and its
 result is printed. Esc closes the console.
 
+As you type, the console suggests the modules and functions that fit, with what they do. Type `dev.` to browse the
+test commands.
+
 ![The Lua console over the town, with two commands and their output](../../assets/images/debug-mode/console.png)
 
 | Key | Does |
 | --- | --- |
-| Enter | Runs the line |
+| Enter | Runs the line, or fills in the selected suggestion |
+| Tab | Fills in the selected suggestion |
 | Shift+Enter | Starts a new line, for longer code |
-| Up, Down | Fills in an earlier line |
+| Up, Down | Selects a suggestion, or fills in an earlier line |
 | PageUp, PageDown | Scrolls the output |
 | Ctrl+L | Clears the output |
-| Esc | Closes the console |
+| Esc | Closes the suggestions, then the console |
 
-The modules are already loaded under their short names, so you don't need `require`: `player`, `towners`, `items`,
-`monsters`, `audio`, `render`, `message`, `dev` and the others of the [Lua API](../../reference/lua-api.md). Variables
-you set stay for the next lines.
+These modules are already loaded under their short names: `events`, `player`, `towners`, `items`, `audio`, `render`,
+`message`, `log`, `i18n`, `inspect` and `dev`. The others of the [Lua API](../../reference/lua-api.md), such as
+`towns`, `game` and `monsters`, need `require` first. Variables you set stay for the next lines.
 
 ```lua
+towns = require("devilutionx.towns")
 p = player.self()
 print(p.position.x .. ", " .. p.position.y)
 ```
@@ -62,7 +67,8 @@ devilutionx "+dev.player.god(true)" "+dev.level.warp.dungeon(1)"
 ```
 
 This starts every test game invulnerable, in the first level of the cathedral. Put each line in quotes, so the shell
-leaves the parentheses alone.
+leaves the parentheses alone. Put a `warp` last: the lines all run before the game changes level, so a monster can't
+be spawned in the dungeon this way.
 
 ## The `dev` module
 
@@ -76,7 +82,7 @@ leaves the parentheses alone.
 | `dev.level.seed(n)` | Shows the seed that level `n` is generated from |
 | `dev.level.reset(n, seed)` | Makes level `n` again the next time you enter it, from `seed` if given. Not the level you are on |
 | `dev.level.map.reveal()`, `hide()` | Shows or hides the whole automap |
-| `dev.level.exportDun()` | Saves the current level as a DUN file |
+| `dev.level.exportDun()` | Saves the current level as a DUN file in the folder the game was started from. Delete the file before saving the same level again, as it is added to the end |
 | `dev.monsters.spawn(name, count)` | Spawns monsters next to you, such as `"Zombie"` |
 | `dev.monsters.spawnUnique(name, count)` | Spawns a unique monster |
 | `dev.items.spawn(name)` | Drops an item at your feet, such as `"Elixir of Strength"` |
@@ -92,7 +98,7 @@ leaves the parentheses alone.
 | `dev.quests.activate(id)`, `activateAll()` | Makes quests available |
 | `dev.search.monster(name)`, `item(name)`, `object(name)` | Marks where they are on the automap |
 | `dev.display.grid(on)` | Draws the outline of every tile |
-| `dev.display.fullbright(on)` | Turns lighting off, so everything is fully lit |
+| `dev.display.fullbright()` | Turns lighting off, so everything is fully lit, or on again |
 | `dev.display.tileData(name)` | Writes a value on every tile: `"coords"` its coordinates, `"solid"` whether it blocks. Without a name, lists the names |
 
 Names are those the game shows, in English. [Testing Mods with the Console](testing-with-the-console.md) puts the

@@ -39,8 +39,9 @@ version=1.0
 ![Settings > Mods with My Mod turned on and its description below the list](../../assets/images/lua/settings-mods.png)
 
 Other keys of the `[mod]` section: `homepage`, `license`, `requires` (another mod that must be loaded first, one line
-each), `saveExtension` (a save file extension of its own, like Hellfire's `hsv`) and `programId` (four letters shown
-in the multiplayer game list).
+each), `saveExtension` (the extension of the [save
+files](../../getting-started/mod-setup.md#save-games-and-multiplayer), like Hellfire's `hsv`) and `programId` (four
+letters shown in the multiplayer game list).
 
 ## Hello, Tristram
 
@@ -96,9 +97,9 @@ small, as it runs every frame.
 | `GameDrawComplete` | After every frame is drawn | |
 | `StoreOpened` | A towner's menu opens | The towner's Lua name, e.g. `"adria"` |
 | `OnMonsterTakeDamage` | A monster is hit | Monster, damage, damage type |
-| `OnPlayerTakeDamage` | A player is hit | Player, damage, damage type |
-| `OnPlayerGainExperience` | A player gains experience | Player, experience |
-| `OnItemUse` | The player uses an item from the inventory or belt | Player, item |
+| `OnPlayerTakeDamage` | Your player is hit | Player, damage, damage type |
+| `OnPlayerGainExperience` | Your player gains experience | Player, experience |
+| `OnItemUse` | Your player uses an item from the inventory or belt | Player, item |
 | `ItemDataLoaded`, `UniqueItemDataLoaded`, `MonsterDataLoaded`, `UniqueMonsterDataLoaded`, `PlayerDataLoaded` | The game has read its data files | |
 
 Damage is in 64ths of a hit point, as the game counts it: 640 is 10 hit points.
@@ -134,8 +135,9 @@ log.info("Griswold stands at {} {}", 62, 63)
 
 Scripts run when the game starts, and run again whenever a mod is enabled or disabled in Settings > Mods. The game
 keeps each script it has read, so it runs them again as they were when it started: to try a change to a script,
-restart the game. Data files and graphics are read each time they are needed, so for them it is enough to load the
-level again.
+restart the game. Graphics, palettes and `towners.tsv` are read each time a level loads, so for them it is enough to
+load the level again. The other data files, like those of the items and monsters, are read together with the scripts:
+restart the game, or turn a mod off and on again.
 
 If you compile DevilutionX yourself, a debug build adds a Lua console and test commands to try things out faster.
 They are not part of the game that players have, so keep them out of your mods: see [The Debug
@@ -145,7 +147,8 @@ Build](../debug-mode/debug-build.md).
 
 Pack the mod folder into an MPQ with Tools > Pack Mod to MPQ... (see
 [Putting the mod in DevilutionX](../../getting-started/mod-setup.md#putting-the-mod-in-devilutionx)). The MPQ goes in
-the `mods` folder like the folder did.
+the `mods` folder like the folder did. A packed mod can be used in multiplayer and has its own heroes, see [Save Games
+and Multiplayer](../../getting-started/mod-setup.md#save-games-and-multiplayer).
 
 ## Next steps
 

@@ -13,7 +13,7 @@ mod. It works the same for every towner but the cows and the Complete Nut, see [
 On the command line:
 
 ```sh
-D1GraphicsTool convert -p town.pal smithn.cel frames/
+D1GraphicsTool convert smithn.cel frames/
 ```
 
 ## 2. Edit them
@@ -23,17 +23,17 @@ Paint over the frames in any image editor, or render new ones, and keep:
 - **The size.** Every frame is 96 × 96 pixels. Leave room on the left for the shadow.
 - **The feet.** Keep them on the same row in every frame, where the original's are, so he doesn't float or sink.
 - **The colors.** Use only the shared colors of the palette, 128 to 255, so he looks the same in any town (see
-    [Colors](how-towners-work.md#colors)). Colors that are not in the palette are changed to the nearest one when
-    importing, so a smooth gradient can come out banded.
+    [Colors](how-towners-work.md#colors)). Other colors are changed to the nearest shared one in step 4, so a smooth
+    gradient can come out banded.
 - **The background.** Keep it transparent.
 
-To change only some of the frames, paint over the existing ones and keep the shadow that is already there. To make
-new ones, leave the shadow out: the next step draws it.
+If the outline stays the same, paint over the body, keep the shadow that is already there and skip step 3. If it
+changes, or you draw new frames, leave the shadow out of every frame: the next step draws it.
 
 ## 3. Add the shadow
 
-Run the script of [Sprite Shadows](../sprites/shadows.md#adding-the-shadow-to-a-new-sprite) on the folder of new
-frames. Towners take the ground line of their first frame, the default:
+Run the script of [Fake Sprite Shadows](../sprites/shadows.md#adding-the-shadow) on the folder of new frames. Its
+default settings are right for towners:
 
 ```sh
 python add_shadow.py frames/ shadowed/
@@ -41,13 +41,15 @@ python add_shadow.py frames/ shadowed/
 
 ## 4. Make the CEL
 
-Convert the frames back into a CEL with the town palette, at the path of the original in your mod:
+Convert the frames back into a CEL, at the path of the original in your mod. Use the folder you edited, `frames/`,
+if you skipped step 3:
 
 ```sh
-D1GraphicsTool convert -p town.pal shadowed/ mymod/towners/smith/smithn.cel
+D1GraphicsTool convert shadowed/ mymod/towners/smith/smithn.cel
 ```
 
-The frames are taken in the order of their names. In the tool, you can instead edit the frames of the open
+Without `--palette`, only the shared colors are used. With `town.pal`, the tool would also pick from the town's own
+colors. The frames are taken in the order of their names. In the tool, you can instead edit the frames of the open
 `smithn.cel` in place with Edit > Frame > Replace, one frame at a time, and save it with File > Save As at
 `mymod/towners/smith/smithn.cel`.
 
