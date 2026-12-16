@@ -18,8 +18,6 @@ its source files, they go into the [demo mod](#demo-mod).
   replacing the voice lines. The example speech has no voice.
     - Blocked by a fix in DevilutionX: with `None` as the sound of a speech, `PlaySFX` and `GetSFXLength` read outside the
       sound table. They should return early, the text then scrolls at the speed for speeches without sound.
-- Changing the existing quests in `questdat.tsv`, and a small task of your own in Lua with a dialog option, a kill count
-  or item to bring, and a reward. It can't be in the quest log.
 
 #### Maps
 

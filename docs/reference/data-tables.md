@@ -158,6 +158,8 @@ In `objects/objdat.tsv`:
 | `qdmsg` | The speech the quest log shows first |
 | `qlstr` | The name |
 
+See [Quests](../guides/data/quests.md) for where each one can be.
+
 ## Shrines
 
 In `shrines/shrines.tsv`:

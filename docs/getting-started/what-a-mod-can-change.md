@@ -147,8 +147,8 @@ You can't:
 
 ## Quests and speeches
 
-You can change the name of a quest, everything that is said about it, and the level it is on. Keep it on the same kind of
-level, as its rooms are made for that. You can also add speeches of your own, for a towner's gossip or about one of the
+You can [change](../guides/data/quests.md) the name of a quest, everything that is said about it, and the level it is on.
+Keep it on the same kind of level, as its rooms are made for that. You can also add speeches of your own, for a towner's gossip or about one of the
 quests.
 
 You can't:
@@ -157,7 +157,7 @@ You can't:
 - Change how a quest plays out. The game decides who starts it, what has to be done and what the reward is.
 - Open a speech from a script. It can show a [line of text](../guides/lua/first-steps.md#hello-tristram) instead.
 
-A script can make a small task: an option in a towner's menu that asks for an item or a number of killed monsters, and
+A script can make [a small task](../guides/lua/creating-a-task.md): an option in a towner's menu that asks for an item or a number of killed monsters, and
 gives a reward.
 
 ## Scripts

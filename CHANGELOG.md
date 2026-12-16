@@ -40,9 +40,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to how tilesets work and creating a tileset
 - Guides to importing a font and creating a load screen and a main menu
 - Guides to palettes, color cycling and TRN files
-- Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople, Lua mods and translating a mod
+- Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople, Lua mods, small tasks and translating a mod
 - Guides to monster sounds, replacing the music and replacing the intro
-- Guides to changing and adding monsters, items, classes and spells
+- Guides to changing and adding monsters, items, classes, spells and quests
 - Overview of what a mod can and can't change
 - Guides to matching the camera and light of the game in 3D renders and rendering monsters, items, objects, tilesets and load screens
 - Reference of DevilutionX's Lua API and data tables

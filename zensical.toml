@@ -53,10 +53,11 @@ nav = [
       { "Rendering a Tileset" = "guides/3d-rendering/rendering-a-tileset.md" },
       { "Rendering a Load Screen" = "guides/3d-rendering/rendering-a-load-screen.md" },
     ]},
-    { "Monsters, Items and Classes" = [
+    { "Monsters, Items and Quests" = [
       { "Monsters" = "guides/data/monsters.md" },
       { "Items" = "guides/data/items.md" },
       { "Classes and Spells" = "guides/data/classes-and-spells.md" },
+      { "Quests" = "guides/data/quests.md" },
     ]},
     { "Sound" = [
       { "Sounds for a Monster" = "guides/sound/monster-sounds.md" },
@@ -75,6 +76,7 @@ nav = [
       { "First Steps with Lua" = "guides/lua/first-steps.md" },
       { "Adding a Dialog Option to a Towner" = "guides/lua/towner-dialog-option.md" },
       { "Reacting to Game Events" = "guides/lua/reacting-to-events.md" },
+      { "Creating a Task" = "guides/lua/creating-a-task.md" },
       { "Creating a Town" = "guides/lua/creating-a-town.md" },
       { "Translating a Mod" = "guides/lua/translating-a-mod.md" },
     ]},
