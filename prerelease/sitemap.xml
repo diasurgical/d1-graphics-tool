@@ -43,6 +43,30 @@
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/levels/editing-dun-files/</loc>
       </url>
       <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/creating-a-town/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/first-steps/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/reacting-to-events/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/towner-dialog-option/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/npcs/animation-order/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/npcs/how-towners-work/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/npcs/moving-a-towner/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/npcs/replacing-a-towner-sprite/</loc>
+      </url>
+      <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/palettes/color-cycling/</loc>
       </url>
       <url>
@@ -53,6 +77,9 @@
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/palettes/trn-files/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/sprites/shadows/</loc>
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/tilesets/creating-a-tileset/</loc>
@@ -80,5 +107,8 @@
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/game-data/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/lua-api/</loc>
       </url>
 </urlset>
