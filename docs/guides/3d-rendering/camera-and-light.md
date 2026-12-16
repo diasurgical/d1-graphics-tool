@@ -144,7 +144,8 @@ The [modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/
 the camera, the light, the colors and a shadow floor as described here. The view follows the size of the image, so you
 can change the resolution without changing the scale. `render-sprite.py`, included in the template, renders
 animations in all eight directions. [Rendering a Monster](rendering-a-monster.md) and
-[Rendering an Item or Object](rendering-an-item.md) go through it step by step.
+[Rendering an Item or Object](rendering-an-item.md) go through it step by step. `tileset.blend` has the same camera and
+light at the scale of a megatile, see [Rendering a Tileset](rendering-a-tileset.md).
 
 The template needs Blender 5.0 or later. The [README](https://github.com/diasurgical/d1-modding-kit/blob/master/modeling/README.md)
 explains how to use it and how to convert it for older versions.

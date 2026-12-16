@@ -12,4 +12,6 @@
 
 `mannequin.blend` is the template with a sample model that has all the animations of a monster. `club.blend` has an item, with its drop animation and its inventory icon in two scenes.
 
-[Rendering a Monster](../docs/guides/3d-rendering/rendering-a-monster.md) explains all the steps, from placing the model to adding the monster to the game. [Rendering an Item or Object](../docs/guides/3d-rendering/rendering-an-item.md) does the same for items and the objects of the dungeon.
+`tileset.blend` has the walls, arches and floor of a small dungeon, with one megatile per frame of the timeline. One unit is one subtile in it. Run `render-tileset.py`, also included in the file, to render the megatiles and cut them into a sheet for the tool.
+
+[Rendering a Monster](../docs/guides/3d-rendering/rendering-a-monster.md) explains all the steps, from placing the model to adding the monster to the game. [Rendering an Item or Object](../docs/guides/3d-rendering/rendering-an-item.md) does the same for items and the objects of the dungeon, and [Rendering a Tileset](../docs/guides/3d-rendering/rendering-a-tileset.md) for the walls and floors of a level.

@@ -7,13 +7,8 @@ its tilesets, so the two should live and be released together. This repository k
 
 - Afterwards: move the open modding-tools issues over, archive modding-tools and point its README to the docs.
 
-### Documentation
+### Sample tileset
 
-The docs should grow a set of task guides, written one at a time, each with screenshots. Add each to the nav under its
-group (Getting Started, or Guides grouped as Tilesets, Sprites, NPCs, Lua, Fonts and UI, Palettes, Levels, 3D
-Rendering).
-
-#### 3D Rendering
-
-- Creating a tileset from 3D models: rendering floor and wall pieces at the isometric angle onto the megatile grid,
-  splitting the render into a megatile sheet, then Tileset > Import from a sheet and setting the tileset properties.
+- Add doors (closed and open), stairs up and down, and grates to `modeling/tileset.blend` and its
+  [guide](docs/guides/3d-rendering/rendering-a-tileset.md). With the doors, the stairs and a lamp it has everything the
+  cathedral's level generator needs.

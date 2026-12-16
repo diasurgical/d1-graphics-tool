@@ -48,6 +48,7 @@ nav = [
       { "Camera and Light" = "guides/3d-rendering/camera-and-light.md" },
       { "Rendering a Monster" = "guides/3d-rendering/rendering-a-monster.md" },
       { "Rendering an Item or Object" = "guides/3d-rendering/rendering-an-item.md" },
+      { "Rendering a Tileset" = "guides/3d-rendering/rendering-a-tileset.md" },
     ]},
     { "NPCs" = [
       { "How Towners Work" = "guides/npcs/how-towners-work.md" },

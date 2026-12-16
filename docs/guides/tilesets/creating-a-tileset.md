@@ -1,7 +1,8 @@
 # Creating a Tileset
 
 Draw a PNG sheet of flat megatiles and import it to create a new tileset. The tool splits the artwork into [frames,
-subtiles and megatiles](how-tilesets-work.md).
+subtiles and megatiles](how-tilesets-work.md). To make the sheet from 3D models, see [Rendering a
+Tileset](../3d-rendering/rendering-a-tileset.md).
 
 If you're replacing an existing tileset, use [Update from Sheet](updating-from-a-sheet.md) after painting. A new
 import assigns fresh subtile numbers and starts with empty flags and automap data.
