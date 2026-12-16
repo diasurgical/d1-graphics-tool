@@ -34,12 +34,6 @@ Mostly text, no new art needed.
 - Translations: short, how a mod brings its own texts in other languages. Refer to DevilutionX's translation guide for
   the rest.
 
-### Intro video
-
-Make a short intro by animating `modeling/menu.blend`, convert it with `D1GraphicsTool video`, and write a guide for
-replacing the cutscenes with it as the example. Include which video plays when, and that `loopdend.smk` must have no
-sound, as it would stop the music of the ending.
-
 ### Demo mod
 
 The last step, when the guides above are done: one small mod made of the example assets of all the guides. It shows the

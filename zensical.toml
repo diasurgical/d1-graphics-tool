@@ -57,6 +57,9 @@ nav = [
       { "Sounds for a Monster" = "guides/sound/monster-sounds.md" },
       { "Replacing the Music" = "guides/sound/music.md" },
     ]},
+    { "Videos" = [
+      { "Replacing the Intro" = "guides/videos/replacing-the-intro.md" },
+    ]},
     { "NPCs" = [
       { "How Towners Work" = "guides/npcs/how-towners-work.md" },
       { "Moving a Towner" = "guides/npcs/moving-a-towner.md" },

@@ -69,6 +69,8 @@ of frames with a WAV file work without it.
 - **Quality.** From 1 to 100, 75 by default. The original intro takes about 9 MB at that setting, instead of 12 MB. Large
     pictures where everything moves take the most space.
 
+[Replacing the Intro](../guides/videos/replacing-the-intro.md) lists the videos of the game and has a complete example.
+
 ## Special frames
 
 The game draws some frames of a separate CEL (`l1s.cel`, `l2s.cel`, `l5s.cel`, `towndata/towns.cel`) over some subtiles: the arches of the doorways in the dungeons and the tree tops in town. `--specials` draws them into the exported tiles. Which subtiles get which frame is listed in the [game data](game-data.md) for the tilesets of the game, picked by the name of the tileset (`town`, `l1`, `l2` or `l5`). For other tilesets, pass a map with `--specials-map`:

@@ -61,8 +61,9 @@ You can't:
     voice of a priest who was cut from the game. Give such a row the path of your own file, and you have a new sound.
 - Give a single level its own music.
 
-The videos can be replaced as well. They are in the Smacker format (`.smk`), which the tool can make from [a video or
-rendered frames](../reference/command-line.md#videos).
+The [videos](../guides/videos/replacing-the-intro.md), such as the intro and the ending, can be replaced as well. They are
+in the Smacker format (`.smk`), which the tool can make from [a video or rendered
+frames](../reference/command-line.md#videos).
 
 ## Monsters
 
