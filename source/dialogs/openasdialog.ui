@@ -243,7 +243,7 @@
          </size>
         </property>
         <property name="toolTip">
-         <string>Subtile width</string>
+         <string>Tile width</string>
         </property>
        </widget>
       </item>
@@ -269,7 +269,7 @@
          </size>
         </property>
         <property name="toolTip">
-         <string>Subtile height</string>
+         <string>Tile height</string>
         </property>
        </widget>
       </item>

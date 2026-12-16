@@ -189,8 +189,7 @@ for d in edit/*/; do
 done
 ```
 
-With `wh?` in place of `whs`, the first loop takes every weapon. Leave out `wlbat`, `wmbat` and `whbat`, the warrior's
-bow attacks. They need [Open As](../../getting-started/opening-files.md#frames-of-the-wrong-size) with a width of 96.
+With `wh?` in place of `whs`, the first loop takes every weapon.
 
 A combination you leave out keeps the look of the original, and the hero changes back when they equip it. In town, the
 hero uses `st` and `wl`, so include those.

@@ -7,13 +7,6 @@ its tilesets, so the two should live and be released together. This repository k
 
 - Afterwards: move the open modding-tools issues over, archive modding-tools and point its README to the docs.
 
-### Bugs and rough edges
-
-- The warrior's bow attacks (`plrgfx/warrior/w?b/w?bat.cl2`) have a clipping header for 128-wide frames while the
-  frames are 96 wide, so Open, the export and the command line decode them garbled. Known widths in the game data
-  would fix them, then update the Opening Files guide.
-- The palette hits of a tileset say "tile" and "sub-tile" while the view says "MegaTiles" and "Tiles".
-
 ### Palettes
 
 - Lighting preview: a light level (0-15) for the view of a tileset, drawn as the game darkens the level colors down

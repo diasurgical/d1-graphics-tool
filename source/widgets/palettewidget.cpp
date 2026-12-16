@@ -450,8 +450,8 @@ void PaletteWidget::initializeDisplayComboBox()
     if (m_paletteType == PaletteType::Palette) {
         ui->displayComboBox->addItem("Show all frames hits", QVariant((int)COLORFILTER_TYPE::USED));
         if (this->isTileset) {
-            ui->displayComboBox->addItem("Show current tile hits", QVariant((int)COLORFILTER_TYPE::TILE));
-            ui->displayComboBox->addItem("Show current sub-tile hits", QVariant((int)COLORFILTER_TYPE::SUBTILE));
+            ui->displayComboBox->addItem("Show current MegaTile hits", QVariant((int)COLORFILTER_TYPE::TILE));
+            ui->displayComboBox->addItem("Show current tile hits", QVariant((int)COLORFILTER_TYPE::SUBTILE));
         }
         ui->displayComboBox->addItem("Show current frame hits", QVariant((int)COLORFILTER_TYPE::FRAME));
     } else {

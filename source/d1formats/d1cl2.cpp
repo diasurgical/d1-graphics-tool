@@ -2,6 +2,7 @@
 
 #include <QBuffer>
 #include <QByteArray>
+#include <QCryptographicHash>
 #include <QDataStream>
 #include <QDebug>
 #include <QList>
@@ -149,6 +150,33 @@ bool D1Cl2Frame::load(D1GfxFrame &frame, QByteArray rawData, bool isClx, const O
     return true;
 }
 
+namespace {
+
+struct KnownWidth {
+    const char *sha1;
+    quint16 width;
+};
+
+// Files of the game whose clipping header is made for another frame width than the one of the frames.
+// They are recognized by their content, so that replacements of these files by mods are read as usual.
+const KnownWidth KNOWN_WIDTHS[] = {
+    { "f5c56a1afdbdd9b2975f91854540c90ec0e03f95", 96 }, // plrgfx/warrior/wlb/wlbat.cl2
+    { "5bc3a11718bb6ff757e09015e8c33e3ca7564bfb", 96 }, // plrgfx/warrior/wmb/wmbat.cl2
+    { "6dfde6aa1a060bfeb5abb18abe49e44dab551114", 96 }, // plrgfx/warrior/whb/whbat.cl2
+};
+
+quint16 knownFrameWidth(const QByteArray &fileData)
+{
+    const QByteArray sha1 = QCryptographicHash::hash(fileData, QCryptographicHash::Sha1).toHex();
+    for (const KnownWidth &known : KNOWN_WIDTHS) {
+        if (sha1 == known.sha1)
+            return known.width;
+    }
+    return 0;
+}
+
+} // namespace
+
 bool D1Cl2::load(D1Gfx &gfx, QString filePath, bool isClx, const OpenAsParam &params)
 {
     // Opening CL2 file with a QBuffer to load it in RAM
@@ -266,6 +294,10 @@ bool D1Cl2::load(D1Gfx &gfx, QString filePath, bool isClx, const OpenAsParam &pa
 
     // BUILDING {CL2 FRAMES}
 
+    OpenAsParam frameParams = params;
+    if (!isClx && params.celWidth == 0 && params.clipped != OPEN_CLIPPED_TYPE::No)
+        frameParams.celWidth = knownFrameWidth(fileData);
+
     gfx.frames.clear();
     for (const auto &offset : frameOffsets) {
         quint32 cl2FrameSize = offset.second - offset.first;
@@ -274,7 +306,7 @@ bool D1Cl2::load(D1Gfx &gfx, QString filePath, bool isClx, const OpenAsParam &pa
         QByteArray cl2FrameRawData = fileBuffer.read(cl2FrameSize);
 
         D1GfxFrame frame;
-        if (!D1Cl2Frame::load(frame, cl2FrameRawData, isClx, params)) {
+        if (!D1Cl2Frame::load(frame, cl2FrameRawData, isClx, frameParams)) {
             qDebug() << "Failed to load frame: " << gfx.frames.count();
             frame = {};
         }

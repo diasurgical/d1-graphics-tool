@@ -955,7 +955,7 @@ void LevelCelView::replaceCurrentSubtile(const QString &imagefilePath)
     unsigned subtileHeight = this->min->getSubtileHeight() * MICRO_HEIGHT;
 
     if (image.width() != subtileWidth || image.height() != subtileHeight) {
-        QMessageBox::warning(this, "Warning", "The image must be " + QString::number(subtileWidth) + "px * " + QString::number(subtileHeight) + "px to be used as a subtile.");
+        QMessageBox::warning(this, "Warning", "The image must be " + QString::number(subtileWidth) + "px * " + QString::number(subtileHeight) + "px to be used as a tile.");
         return;
     }
 
@@ -1052,7 +1052,7 @@ void LevelCelView::replaceCurrentTile(const QString &imagefilePath)
     unsigned tileHeight = this->min->getSubtileHeight() * MICRO_HEIGHT;
 
     if (image.width() != tileWidth || image.height() != tileHeight) {
-        QMessageBox::warning(this, "Warning", "The image must be " + QString::number(tileWidth) + "px * " + QString::number(tileHeight) + "px to be used as a tile.");
+        QMessageBox::warning(this, "Warning", "The image must be " + QString::number(tileWidth) + "px * " + QString::number(tileHeight) + "px to be used as a MegaTile.");
         return;
     }
 
@@ -1118,7 +1118,7 @@ void LevelCelView::reportUsage()
 
         frameUses = "Frame " + QString::number(this->currentFrameIndex + 1);
         if (frameUsers.isEmpty()) {
-            frameUses += " is not used by any subtile.";
+            frameUses += " is not used by any tile.";
         } else {
             frameUses += " is used by tile ";
             for (int user : frameUsers) {
@@ -1271,7 +1271,7 @@ void LevelCelView::removeUnusedSubtiles(QString &report)
     if (subtileRemoved.isEmpty()) {
         return;
     }
-    report = "Removed subtile ";
+    report = "Removed tile ";
     for (auto iter = subtileRemoved.crbegin(); iter != subtileRemoved.crend(); ++iter) {
         report += QString::number(*iter + 1) + ", ";
     }
@@ -1300,7 +1300,7 @@ void LevelCelView::cleanupSubtiles()
     this->removeUnusedSubtiles(report);
 
     if (report.isEmpty()) {
-        report = "Every subtile is used.";
+        report = "Every tile is used.";
     } else {
         // update the view
         this->update();
@@ -1318,7 +1318,7 @@ void LevelCelView::cleanupTileset()
     this->removeUnusedFrames(framesReport);
 
     if (framesReport.isEmpty() && subtilesReport.isEmpty()) {
-        framesReport = "Every subtile and frame are used.";
+        framesReport = "Every tile and frame are used.";
     } else {
         // update the view
         this->update();
@@ -1471,7 +1471,7 @@ void LevelCelView::reuseSubtiles(QString &report)
         return;
     }
 
-    report = "Using subtile ";
+    report = "Using tile ";
     for (auto iter = subtileRemoved.cbegin(); iter != subtileRemoved.cend(); ++iter) {
         report += QString::number(iter->first + 1) + " instead of " + QString::number(iter->second + 1) + ", ";
     }
@@ -1500,7 +1500,7 @@ void LevelCelView::deduplicateSubtiles()
     this->reuseSubtiles(report);
 
     if (report.isEmpty()) {
-        report = "Every subtile is unique.";
+        report = "Every tile is unique.";
     } else {
         // update the view
         this->update();
@@ -1736,22 +1736,22 @@ void LevelCelView::ShowContextMenu(const QPoint &pos)
     subtileMenu.setToolTipsVisible(true);
 
     QAction action4("Create", this);
-    action4.setToolTip("Create a new subtile");
+    action4.setToolTip("Create a new tile");
     QObject::connect(&action4, SIGNAL(triggered()), mw, SLOT(actionCreateSubtile_triggered()));
     subtileMenu.addAction(&action4);
 
     QAction action5("Insert", this);
-    action5.setToolTip("Add new subtiles before the current one");
+    action5.setToolTip("Add new tiles before the current one");
     QObject::connect(&action5, SIGNAL(triggered()), mw, SLOT(actionInsertSubtile_triggered()));
     subtileMenu.addAction(&action5);
 
     QAction action6("Append", this);
-    action6.setToolTip("Add new subtiles at the end");
+    action6.setToolTip("Add new tiles at the end");
     QObject::connect(&action6, SIGNAL(triggered()), mw, SLOT(actionAddSubtile_triggered()));
     subtileMenu.addAction(&action6);
 
     QAction action7("Replace", this);
-    action7.setToolTip("Replace the current subtile");
+    action7.setToolTip("Replace the current tile");
     QObject::connect(&action7, SIGNAL(triggered()), mw, SLOT(actionReplaceSubtile_triggered()));
     if (this->min->getSubtileCount() == 0) {
         action7.setEnabled(false);
@@ -1759,7 +1759,7 @@ void LevelCelView::ShowContextMenu(const QPoint &pos)
     subtileMenu.addAction(&action7);
 
     QAction action8("Delete", this);
-    action8.setToolTip("Delete the current subtile");
+    action8.setToolTip("Delete the current tile");
     QObject::connect(&action8, SIGNAL(triggered()), mw, SLOT(actionDelSubtile_triggered()));
     if (this->min->getSubtileCount() == 0) {
         action8.setEnabled(false);
@@ -1772,7 +1772,7 @@ void LevelCelView::ShowContextMenu(const QPoint &pos)
     tileMenu.setToolTipsVisible(true);
 
     QAction action9("Create", this);
-    action9.setToolTip("Create a new tile");
+    action9.setToolTip("Create a new megatile");
     QObject::connect(&action9, SIGNAL(triggered()), mw, SLOT(actionCreateTile_triggered()));
     if (this->min->getSubtileCount() == 0) {
         action9.setEnabled(false);
@@ -1780,17 +1780,17 @@ void LevelCelView::ShowContextMenu(const QPoint &pos)
     tileMenu.addAction(&action9);
 
     QAction action10("Insert", this);
-    action10.setToolTip("Add new tiles before the current one");
+    action10.setToolTip("Add new megatiles before the current one");
     QObject::connect(&action10, SIGNAL(triggered()), mw, SLOT(actionInsertTile_triggered()));
     tileMenu.addAction(&action10);
 
     QAction action11("Append", this);
-    action11.setToolTip("Add new tiles at the end");
+    action11.setToolTip("Add new megatiles at the end");
     QObject::connect(&action11, SIGNAL(triggered()), mw, SLOT(actionAddTile_triggered()));
     tileMenu.addAction(&action11);
 
     QAction action12("Replace", this);
-    action12.setToolTip("Replace the current tile");
+    action12.setToolTip("Replace the current megatile");
     QObject::connect(&action12, SIGNAL(triggered()), mw, SLOT(actionReplaceTile_triggered()));
     if (this->til->getTileCount() == 0) {
         action12.setEnabled(false);
@@ -1798,7 +1798,7 @@ void LevelCelView::ShowContextMenu(const QPoint &pos)
     tileMenu.addAction(&action12);
 
     QAction action13("Delete", this);
-    action13.setToolTip("Delete the current tile");
+    action13.setToolTip("Delete the current megatile");
     QObject::connect(&action13, SIGNAL(triggered()), mw, SLOT(actionDelTile_triggered()));
     if (this->til->getTileCount() == 0) {
         action13.setEnabled(false);

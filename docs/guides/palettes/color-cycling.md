@@ -53,7 +53,7 @@ writes the original palette.
 ## Keeping cycling colors out of art
 
 If a cave wall shimmers like lava, check which indices it uses. In the Palette panel, choose "Show all frames hits"
-for the whole graphic or "Show current tile hits" for one megatile. Compare the visible entries in the first two
+for the whole graphic or "Show current MegaTile hits" for one megatile. Compare the visible entries in the first two
 rows with the table above.
 
 Importing a sheet by nearest color can assign a cycling index to a stationary object. To control the indices

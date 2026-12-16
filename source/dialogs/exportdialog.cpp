@@ -225,7 +225,7 @@ bool ExportDialog::exportLevelTiles25D(QProgressDialog &progress)
 {
     QString fileName = QFileInfo(this->til->getFilePath()).fileName();
 
-    progress.setLabelText("Exporting " + fileName + " 2.5d level tiles...");
+    progress.setLabelText("Exporting " + fileName + " 2.5D MegaTiles...");
 
     QString outputFilePathBase = ui->outputFolderEdit->text() + "/" + fileName.replace(".", "_25d_");
 
@@ -372,7 +372,7 @@ bool ExportDialog::exportLevelTiles(QProgressDialog &progress)
 {
     QString fileName = QFileInfo(this->til->getFilePath()).fileName();
 
-    progress.setLabelText("Exporting " + fileName + " flat level tiles...");
+    progress.setLabelText("Exporting " + fileName + " flat MegaTiles...");
 
     QString outputFilePathBase = ui->outputFolderEdit->text() + "/" + fileName.replace(".", "_flat_");
 
@@ -493,7 +493,7 @@ bool ExportDialog::exportLevelSubtiles(QProgressDialog &progress)
 {
     QString fileName = QFileInfo(this->min->getFilePath()).fileName();
 
-    progress.setLabelText("Exporting " + fileName + " level subtiles...");
+    progress.setLabelText("Exporting " + fileName + " tiles...");
 
     QString outputFilePathBase = ui->outputFolderEdit->text() + "/" + fileName.replace(".", "_");
 

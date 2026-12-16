@@ -79,8 +79,8 @@ color in all three panels.
 
 The dropdown at the top right of the Palette panel shows the **palette hits**: which colors the graphic uses. "Show
 all frames hits" hides the colors that no frame uses, and "Show current frame hits" the ones the current frame
-doesn't use. Tilesets also have "Show current tile hits" for the current megatile and "Show current sub-tile hits" for
-the current tile. This shows which colors a graphic depends on, e.g. to check that it only uses colors that look
+doesn't use. Tilesets also have "Show current MegaTile hits" and "Show current tile hits" for the current megatile and
+tile. This shows which colors a graphic depends on, e.g. to check that it only uses colors that look
 right in every palette it's drawn with. The translation panels have "Show translated colors" instead, which shows the
 colors that the translation changes.
 

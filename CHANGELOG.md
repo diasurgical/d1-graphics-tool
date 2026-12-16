@@ -47,6 +47,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Smaller CLX files
 - Split "Deduplicate Tileset" into "Deduplicate Frames" and "Deduplicate Tiles"
 - Renamed the "Palette" menu to "Color"
+- Consistent naming of tiles and megatiles
 
 ### Fixed
 - Palette cycling had no effect during sprite and tileset playback
@@ -57,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Incorrect CEL header for frames taller than 160 pixels
 - Saving CL2 files on big-endian systems
 - Reading past the end of truncated CEL/CL2 files
+- Garbled bow attacks of the warrior
 - Base monster TRNs not displayed as in game
 - Pink and purple pixels of added frames turning into the magenta of the default palette
 - Wrong frames assigned to sub-tiles when replacing a tile
