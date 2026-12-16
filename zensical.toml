@@ -39,6 +39,8 @@ nav = [
     ]},
     { "Levels" = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },
+      { "Creating a Map" = "guides/levels/creating-a-map.md" },
+      { "Stamps" = "guides/levels/stamps.md" },
     ]},
     { "Sprites" = [
       { "Creating a Sprite" = "guides/sprites/creating-a-sprite.md" },

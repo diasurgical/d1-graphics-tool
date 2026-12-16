@@ -21,17 +21,10 @@ its source files, they go into the [demo mod](#demo-mod).
 
 #### Maps
 
-[Editing DUN Files](docs/guides/levels/editing-dun-files.md) covers opening a map of the game, a small change to it and
-seeing it in the game. Continue it up to a new map in the game, with screenshots:
+[Editing DUN Files](docs/guides/levels/editing-dun-files.md), [Creating a Map](docs/guides/levels/creating-a-map.md) and
+[Stamps](docs/guides/levels/stamps.md) cover changing a map of the game and drawing a new one. Continue with that map up
+to seeing it in the game, with screenshots:
 
-- Stamps: placing one, the ones with variations, making your own from a selection, and AutoMap for the shadows
-  afterwards. They show the graphics of the mod after an export with it.
-- A map from scratch. People always get lost on the settings of a new map, so describe this step by step for beginners:
-    - Every field of the New Map dialog with a screenshot: which value to pick, why, and which ones don't matter. The map
-      must be isometric, with a fixed size and tiles of 128 × 64. The size is in tiles, each 2 × 2 subtiles in the game.
-      How large a map can be, and what to do when a setting was wrong.
-    - Adding the tilesets to the new map, and which layers it needs.
-    - The rooms from stamps, then rock, doors and stairs. Empty cells become floor.
 - Monsters and objects. People always get lost here too, so describe it just as thoroughly, with a screenshot of each step:
     - Adding an object layer and selecting it, picking a tile in the monster or object tileset, and placing it with
       Insert Tile. Selecting, moving, copying and deleting what is placed.

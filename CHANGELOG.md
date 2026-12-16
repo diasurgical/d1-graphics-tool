@@ -35,7 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guide to restoring the original menu fonts in DevilutionX
 - Command line conversion of videos and rendered frames to Smacker videos (SMK)
 - Packing mods into MPQs, compressed for DevilutionX or uncompressed, also from the command line
-- Guide to editing levels with Tiled
+- Guides to editing and creating levels with Tiled
 - Guides to the main window, opening MPQs, opening files, exporting and setting up a mod
 - Guides to how tilesets work and creating a tileset
 - Guides to importing a font and creating a load screen and a main menu

@@ -105,8 +105,7 @@ with the tile.
 Each time you change the map, save it and copy it again. If the old map still shows, check that the path in the mod is
 the same as in the `levels` folder of the kit.
 
-## Stamps and shadows
+## Next
 
-The kit's `stamps` folder contains ready-made sections for each level type. Place them with Tiled's [Tile Stamps
-view](../../getting-started/mod-setup.md#setting-up-the-tiled-kit). Choose Map > AutoMap to apply the wall shadows and
-tile corrections in `rules.txt`.
+- [Creating a Map](creating-a-map.md) makes a map from scratch.
+- [Stamps](stamps.md) are ready-made walls, stairs and rooms, for new maps and the ones of the game.
