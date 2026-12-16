@@ -6,7 +6,8 @@ own frames into one, from a sheet or a folder of images, and puts it in the game
 To change a sprite of the game, see [Editing a Sprite](editing-a-sprite.md). For items and heroes, see [Items and
 Player Graphics](items-and-players.md), and for towners, see [Replacing a Towner's
 Sprite](../npcs/replacing-a-towner-sprite.md). To only change the colors of a monster, you don't need a new sprite: use
-a [TRN file](../palettes/trn-files.md).
+a [TRN file](../palettes/trn-files.md). To make the frames from a 3D model, see [Rendering a
+Monster](../3d-rendering/rendering-a-monster.md).
 
 ## What the game expects
 

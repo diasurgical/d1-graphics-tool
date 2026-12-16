@@ -142,8 +142,8 @@ turn clockwise from the one before.
 
 The [modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling) has `template.blend`, with
 the camera, the light, the colors and a shadow floor as described here. The view follows the size of the image, so you
-can change the resolution without changing the scale. `render-sprite.py`, included in the template, renders an
-animation in all eight directions.
+can change the resolution without changing the scale. `render-sprite.py`, included in the template, renders
+animations in all eight directions. [Rendering a Monster](rendering-a-monster.md) goes through it step by step.
 
 The template needs Blender 5.0 or later. The [README](https://github.com/diasurgical/d1-modding-kit/blob/master/modeling/README.md)
 explains how to use it and how to convert it for older versions.
