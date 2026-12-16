@@ -2255,8 +2255,7 @@ see <a href="../opening-mpq/">Opening an MPQ</a>.</p>
     the clipping header or else guesses it from the frame data. Sprite &gt; Include Header shows what was found, and
     decides whether the header is written when you save the file as a CEL.</li>
 <li><strong>CL2 and CLX files.</strong> The width of the frames is read from the clipping header of CL2 files and from the frames of
-    CLX files. A few files of the game have a clipping header that gives the wrong width, see
-    <a href="#frames-of-the-wrong-size">Frames of the wrong size</a>.</li>
+    CLX files.</li>
 <li><strong>PCX files.</strong> A PCX opens with its own palette. A menu font (<code>fontNNg.pcx</code>, <code>fontNNs.pcx</code>) opens as one frame per
     character if its BIN with the glyph widths (<code>fontNN.bin</code>) is next to it.</li>
 </ul>
@@ -2307,36 +2306,14 @@ select them under Tileset Settings. Choose NO to open the CEL as a plain sprite.
 wrong width, the same pixels are split into rows of the wrong length: a frame of 96×128 pixels read as 128 pixels
 wide comes out 128×96, and looks like several squashed copies side by side, broken into horizontal streaks. A CEL
 read with a width that is off by a little comes out sheared into diagonal stripes instead.</p>
-<p>For a CL2, the clipping header says where each block of 32 rows starts, which gives the width. That settles it for
-nearly every file of the game, but the attack animations of the warrior with a bow have a header made for frames
-128 pixels wide, while the frames are 96 wide:</p>
-<table>
-<thead>
-<tr>
-<th>File</th>
-<th>Width</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><code>plrgfx/warrior/wlb/wlbat.cl2</code></td>
-<td>96</td>
-</tr>
-<tr>
-<td><code>plrgfx/warrior/wmb/wmbat.cl2</code></td>
-<td>96</td>
-</tr>
-<tr>
-<td><code>plrgfx/warrior/whb/whbat.cl2</code></td>
-<td>96</td>
-</tr>
-</tbody>
-</table>
-<p>To open one of these, use Open As and enter the width under Width. Open As takes files from a folder, so extract them
-from the MPQ first. Saving the file writes a header that matches the frames.</p>
-<p>Every other graphic of Diablo and Hellfire opens with the right size. If one of your mod's files opens garbled, look
-up its width where the game loads it (in DevilutionX, the <code>width</code> columns of the files in <code>assets/txtdata</code>, or the
-source code) and open it with that width.</p>
+<p>For a CL2, the clipping header says where each block of 32 rows starts, which gives the width. The bow attacks of
+the warrior (<code>wlbat.cl2</code>, <code>wmbat.cl2</code> and <code>whbat.cl2</code> in <code>plrgfx/warrior</code>) have a header made for frames 128 pixels
+wide, while the frames are 96 wide. The tool recognizes the original files and opens them with the right width.</p>
+<p>Every graphic of Diablo and Hellfire opens with the right size. If one of your mod's files opens garbled, e.g. an edited
+bow attack that kept the header of the original, look up its width where the game loads it (in DevilutionX, the <code>width</code>
+columns of the files in <code>assets/txtdata</code>, or the source code). Then use Open As and enter it under Width. Open As takes
+files from a folder, so extract a file in an MPQ first. Saving the file as a CL2 writes a header that matches the
+frames.</p>
 
 
 
