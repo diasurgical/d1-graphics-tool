@@ -36,8 +36,6 @@ Mostly text, no new art needed.
 
 #### Art
 
-- A load screen for the sample tileset, rendered from `modeling/tileset.blend`. Build on
-  [Creating a Load Screen](docs/guides/fonts/creating-a-load-screen.md) and only cover what is different.
 - Main menu (maybe): background, title screen, logo and the wide screen versions.
 
 ### Smacker encoder

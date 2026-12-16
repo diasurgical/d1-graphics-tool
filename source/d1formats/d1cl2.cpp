@@ -398,7 +398,7 @@ quint8 *AppendClxPixelsOrFillRun(const quint8 *src, unsigned length, quint8 *pBu
     }
 
     // Here we use 2 instead of `MinFillRunLength` because we know that this run
-    // is followed by transparent pixels or the end of the frame.
+    // is followed by transparent pixels or the end of the line.
     // Width=2 Fill command takes 2 bytes, while the Pixels command is 3 bytes.
     if (prevColorRunLength >= 2) {
         pBuf = AppendClxPixelsRun(begin, prevColorBegin - begin, pBuf);
@@ -426,8 +426,8 @@ static quint8 *writeFrameData(D1GfxFrame *frame, quint8 *pBuf, bool isClx, int s
     pBuf += subHeaderSize;
 
     unsigned transparentRunWidth = 0;
-    // Palette indices of the pending solid run. CLX runs may span line ends,
-    // so for CLX this carries over to the next line; CL2 flushes it per line.
+    // Palette indices of the pending solid run. Only transparent runs may span
+    // line ends: the game draws a solid run in one go, past the edge of the sprite.
     QVector<quint8> solidRun;
     solidRun.reserve(frame->getWidth());
     for (int i = 1; i <= frame->getHeight(); i++) {
@@ -454,13 +454,10 @@ static quint8 *writeFrameData(D1GfxFrame *frame, quint8 *pBuf, bool isClx, int s
                 solidRun.append(pixel.getPaletteIndex());
             }
         }
-        if (!isClx && !solidRun.isEmpty()) {
+        if (!solidRun.isEmpty()) {
             pBuf = AppendClxPixelsOrFillRun(solidRun.constData(), solidRun.size(), pBuf);
             solidRun.clear();
         }
-    }
-    if (!solidRun.isEmpty()) {
-        pBuf = AppendClxPixelsOrFillRun(solidRun.constData(), solidRun.size(), pBuf);
     }
     pBuf = AppendClxTransparentRun(transparentRunWidth, pBuf);
     if (isClx) {

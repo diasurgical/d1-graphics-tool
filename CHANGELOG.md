@@ -42,7 +42,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople and Lua mods
 - Guides to monster sounds and replacing the music
 - Overview of what a mod can and can't change
-- Guides to matching the camera and light of the game in 3D renders and rendering monsters, items, objects and tilesets
+- Guides to matching the camera and light of the game in 3D renders and rendering monsters, items, objects, tilesets and load screens
 - Reference of DevilutionX's Lua API
 - Reference of the game's file formats
 - Documentation website

@@ -1,7 +1,8 @@
 # Creating a Load Screen
 
 Each load screen uses a 640×480 CEL and a PAL file with the same base name. The game draws the progress bar over the
-image, so leave space for it and reserve its palette index before you start painting.
+image, so leave space for it and reserve its palette index before you start painting. To make the picture from 3D models,
+see [Rendering a Load Screen](../3d-rendering/rendering-a-load-screen.md).
 
 ## The files
 
@@ -73,7 +74,8 @@ Enable the mod and take the stairs from cathedral level 1 to level 2. The stairs
 ## Wide screens
 
 On wider displays, DevilutionX centers a second image behind the CEL to fill the black margins. Its widescreen
-images measure 1366×480 and use the same palette as the CEL. Append `w` to the base name and use the CLX extension,
+images measure 1366×480 and use the same palette as the CEL. On even larger screens the rest stays black, so let the
+picture fade to black at its edges. Append `w` to the base name and use the CLX extension,
 as in `gendata/cutl1dw.clx` or `nlevels/cutl5w.clx`.
 
 Paint the full image first, reduce it to 256 colors and crop a copy of the center 640×480 for the CEL. Follow the
