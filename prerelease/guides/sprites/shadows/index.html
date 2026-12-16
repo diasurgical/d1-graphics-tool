@@ -18,7 +18,7 @@
         <link rel="prev" href="../items-and-players/">
       
       
-        <link rel="next" href="../../npcs/how-towners-work/">
+        <link rel="next" href="../../3d-rendering/camera-and-light/">
       
       
         
@@ -1425,7 +1425,7 @@
   <span class="md-ellipsis">
     
   
-  NPCs
+  3D Rendering
 
     
   </span>
@@ -1438,6 +1438,88 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  3D Rendering
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../3d-rendering/camera-and-light/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Camera and Light
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  NPCs
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1578,10 +1660,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
         
           
-          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
             
   
   
@@ -1599,8 +1681,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3_7">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_8">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1741,10 +1823,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
         
           
-          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
             
   
   
@@ -1762,8 +1844,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3_8">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2268,7 +2350,8 @@ black pixels next to the body. In the original art it isn't a real shadow: it is
 and slanted to the left. This guide adds the same fake shadow to sprites of your own, so they match the ones of the
 game.</p>
 <p>Use it for frames that have no shadow to begin with, such as drawn or repainted ones. If you render a 3D model, the
-renderer can cast a proper shadow from the shape of the model and a light, and you don't need this.</p>
+renderer can <a href="../../3d-rendering/camera-and-light/#transparency-and-shadows">cast a proper shadow</a> from the shape of
+the model and a light, and you don't need this.</p>
 <p><img alt="The warrior's frame as stored, its body alone, and its whole shadow under an outline of the body" src="../../../assets/images/sprites/shadow-parts.png" /></p>
 <ol>
 <li>The first frame of the warrior standing in town (<code>plrgfx/warrior/wln/wlnst.cl2</code>), as the file stores it.</li>
