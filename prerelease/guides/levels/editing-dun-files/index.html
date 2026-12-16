@@ -1219,10 +1219,71 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#opening-a-dun-file" class="md-nav__link">
+  <a href="#before-you-start" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Opening a DUN file
+        Before you start
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#opening-a-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Opening a map
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Opening a map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#if-something-is-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        If something is wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#making-a-small-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Making a small change
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeing-it-in-the-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Seeing it in the game
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stamps-and-shadows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stamps and shadows
       </span>
     </span>
   </a>
@@ -2815,10 +2876,71 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#opening-a-dun-file" class="md-nav__link">
+  <a href="#before-you-start" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Opening a DUN file
+        Before you start
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#opening-a-map" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Opening a map
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Opening a map">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#if-something-is-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        If something is wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#making-a-small-change" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Making a small change
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#seeing-it-in-the-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Seeing it in the game
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#stamps-and-shadows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Stamps and shadows
       </span>
     </span>
   </a>
@@ -2854,18 +2976,43 @@
 
 
 <h1 id="editing-dun-files">Editing DUN Files<a class="headerlink" href="#editing-dun-files" title="Permanent link">&para;</a></h1>
-<p>Diablo stores fixed maps such as the town and quest areas in DUN files. <a href="../../../getting-started/mod-setup/#setting-up-the-tiled-kit">Set up the Tiled
-kit</a> to open and save these maps in
-<a href="https://www.mapeditor.org/">Tiled</a>.</p>
+<p>Diablo stores fixed maps such as the town and quest areas in DUN files. This guide opens one of them in
+<a href="https://www.mapeditor.org/">Tiled</a>, changes it and shows the result in the game: the town gets a longer wall, next to
+where a new game starts.</p>
 <p><img alt="A Diablo level opened in Tiled" src="../../../assets/images/tiled/tiled.png" /></p>
-<h2 id="opening-a-dun-file">Opening a DUN file<a class="headerlink" href="#opening-a-dun-file" title="Permanent link">&para;</a></h2>
+<h2 id="before-you-start">Before you start<a class="headerlink" href="#before-you-start" title="Permanent link">&para;</a></h2>
+<p><a href="../../../getting-started/mod-setup/#setting-up-the-tiled-kit">Set up the Tiled kit</a>. Leave "DUN files" checked when you
+export the tilesets: the tool then copies the maps of the game into the kit's <code>levels</code> folder, under the same paths as
+in the game, such as <code>levels/towndata/sector1s.dun</code>.</p>
+<p>You also need a mod to put the map in. Make a folder for it in the <code>mods</code> folder of DevilutionX (see <a href="../../../getting-started/mod-setup/#putting-the-mod-in-devilutionx">Putting the mod
+in DevilutionX</a>), with an empty text file named
+<code>init.lua</code> at this path:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>mods/
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>  mymod/
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>    lua/mods/mymod/init.lua
+</code></pre></div>
+<h2 id="opening-a-map">Opening a map<a class="headerlink" href="#opening-a-map" title="Permanent link">&para;</a></h2>
+<div class="admonition warning">
+<p class="admonition-title">Open the tilesets before the map</p>
+<ul>
+<li>Open three tilesets first: the monsters, the objects and the one of the level. Only then open the map.</li>
+<li>Have only <strong>one</strong> level tileset open. Close the tab of any other before you open the map.</li>
+</ul>
+</div>
+<p>A DUN file only holds the numbers of its tiles, monsters and objects, not which tileset they are from. The kit looks
+them up in the tilesets that are open in their own tabs at the moment you open the map. Without them the map comes up
+empty, and with the tileset of another level it is made of the wrong tiles.</p>
 <ol>
-<li>In the graphics tool, choose Tools &gt; Export Tiled Tilesets and leave "DUN files" checked. The tool copies the
-   maps from <code>DIABDAT.MPQ</code> into the kit's <code>levels</code> folder, preserving paths such as <code>levels/l1data/sklkng.dun</code>.
-   Exporting again leaves existing DUN files untouched.</li>
-<li>
-<p>In Tiled, choose File &gt; Open File or Project. Open the monster and object tilesets, then the tileset for your
-   level. Close any other tilesets first because the extension adds all open tilesets to the map.</p>
+<li>Open <code>diablo.tiled-project</code> in Tiled. The Project view on the left lists the files of the kit.</li>
+<li>Under <code>tilesets</code>, double-click <code>monsters.tsx</code>, <code>objects.tsx</code> and the tileset of the level. For the town that is
+    <code>tristram_mega.tsx</code>. Each opens in a tab.</li>
+<li>Under <code>levels/towndata</code>, double-click <code>sector1s.dun</code>.</li>
+</ol>
+<p><img alt="The first part of the town in Tiled, with the three tilesets open in tabs" src="../../../assets/images/tiled/town-sector-open.png" /></p>
+<p>The town is made of four maps, <code>sector1s.dun</code> to <code>sector4s.dun</code>. This one is the southern part, with the well and most
+of the houses.</p>
+<p>To open a map of another level, first close the tab of <code>tristram_mega.tsx</code>, then open the tileset of that level. The
+monsters and objects can stay open.</p>
 <table>
 <thead>
 <tr>
@@ -2875,51 +3022,107 @@ kit</a> to open and save these maps in
 </thead>
 <tbody>
 <tr>
-<td><code>tilesets/monsters.tsx</code></td>
-<td>Always</td>
+<td><code>tristram_mega.tsx</code></td>
+<td>Town (<code>towndata</code>)</td>
 </tr>
 <tr>
-<td><code>tilesets/objects.tsx</code></td>
-<td>Always</td>
+<td><code>cathedral_mega.tsx</code></td>
+<td>Cathedral (<code>l1data</code>)</td>
 </tr>
 <tr>
-<td><code>tilesets/tristram_mega.tsx</code></td>
-<td>Town</td>
+<td><code>catacombs_mega.tsx</code></td>
+<td>Catacombs (<code>l2data</code>)</td>
 </tr>
 <tr>
-<td><code>tilesets/cathedral_mega.tsx</code></td>
-<td>Cathedral</td>
+<td><code>caves_mega.tsx</code></td>
+<td>Caves (<code>l3data</code>)</td>
 </tr>
 <tr>
-<td><code>tilesets/catacombs_mega.tsx</code></td>
-<td>Catacombs</td>
+<td><code>hell_mega.tsx</code></td>
+<td>Hell (<code>l4data</code>)</td>
 </tr>
 <tr>
-<td><code>tilesets/caves_mega.tsx</code></td>
-<td>Caves</td>
-</tr>
-<tr>
-<td><code>tilesets/hell_mega.tsx</code></td>
-<td>Hell</td>
-</tr>
-<tr>
-<td><code>tilesets/crypt.tsx</code></td>
+<td><code>crypt.tsx</code></td>
 <td>Crypt (Hellfire)</td>
 </tr>
 <tr>
-<td><code>tilesets/hive.tsx</code></td>
+<td><code>hive.tsx</code></td>
 <td>Hive (Hellfire)</td>
 </tr>
 </tbody>
 </table>
+<h3 id="if-something-is-wrong">If something is wrong<a class="headerlink" href="#if-something-is-wrong" title="Permanent link">&para;</a></h3>
+<table>
+<thead>
+<tr>
+<th>What you see</th>
+<th>What to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"You must have the dungeon tileset open", or the same for the monster or object tileset</td>
+<td>Close the map without saving, open the tileset and open the map again. Saving now would remove what couldn't be loaded</td>
+</tr>
+<tr>
+<td>The map is a jumble of wrong tiles</td>
+<td>The tileset of another level was open. Close the map without saving, and close that tileset</td>
+</tr>
+<tr>
+<td>"Unknown object id" or "Unknown monster id"</td>
+<td>The map has a number that the kit has no tile for. Click OK each time; it is left out, also when you save. <code>sector2s.dun</code> does this, and the game doesn't use the objects in the maps of the town</td>
+</tr>
+<tr>
+<td>DUN files aren't in the Project view</td>
+<td>The extension is off, see <a href="../../../getting-started/mod-setup/#setting-up-the-tiled-kit">step 4 of the setup</a></td>
+</tr>
+</tbody>
+</table>
+<h2 id="making-a-small-change">Making a small change<a class="headerlink" href="#making-a-small-change" title="Permanent link">&para;</a></h2>
+<p>A new game starts in front of the house by the river. East of it is a short piece of stone wall, which we make longer.</p>
+<ol>
+<li>Zoom in on the wall with Ctrl and the mouse wheel. Hold the space bar and move the mouse to move the map.</li>
+<li>Select "Tile Layer 1" in the Layers view and pick the Stamp Brush (B).</li>
+<li>The wall is two tiles, at 15, 8 and 15, 9. The status bar at the bottom left shows the position of the tile under
+    the mouse. Hold the right mouse button on the first tile, drag to the second and release. This picks up the two
+    tiles, and the brush now draws them.</li>
+<li>
+<p>Move the mouse one tile toward the house, until the status bar shows 15, 10, and click. The new tiles replace the
+    end of the old wall and the grass next to it.</p>
+<p><img alt="Picking up the wall, moving it one tile and the longer wall" src="../../../assets/images/tiled/extend-wall.png" /></p>
 </li>
 <li>
-<p>Open the DUN file. For example, <code>sklkng.dun</code> uses the cathedral tileset.</p>
+<p>Save with File &gt; Save. The map was opened from a DUN file, so it is saved as one.</p>
 </li>
 </ol>
-<p>The kit's <code>stamps</code> folder contains ready-made sections for each level type. Place them with Tiled's Tile Stamps
-view. Choose Map &gt; AutoMap to apply the wall shadows and tile corrections in <code>rules.txt</code>.</p>
-<p>Save the edited map as a DUN file for the game.</p>
+<p>Ctrl+Z takes back a change. To get the original map back later, delete the DUN file from the <code>levels</code> folder and export
+the tilesets again. An export never overwrites a DUN file that is already there, so your changes are safe.</p>
+<h2 id="seeing-it-in-the-game">Seeing it in the game<a class="headerlink" href="#seeing-it-in-the-game" title="Permanent link">&para;</a></h2>
+<ol>
+<li>
+<p>Copy the map from the kit to your mod, under the same path:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>mods/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  mymod/
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>    levels/towndata/sector1s.dun
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>    lua/mods/mymod/init.lua
+</code></pre></div>
+</li>
+<li>
+<p>Start DevilutionX and enable the mod under Settings &gt; Mods.</p>
+</li>
+<li>
+<p>Start a new game. The wall now reaches almost to the house:</p>
+<p><img alt="The longer wall next to the hero at the start of a new game" src="../../../assets/images/tiled/town-wall-game.png" /></p>
+</li>
+</ol>
+<p>You can't walk through the new wall either: whether a tile blocks the way is part of the tileset, so it comes along
+with the tile.</p>
+<p>Each time you change the map, save it and copy it again. If the old map still shows, check that the path in the mod is
+the same as in the <code>levels</code> folder of the kit.</p>
+<h2 id="stamps-and-shadows">Stamps and shadows<a class="headerlink" href="#stamps-and-shadows" title="Permanent link">&para;</a></h2>
+<p>The kit's <code>stamps</code> folder contains ready-made sections for each level type. Place them with Tiled's <a href="../../../getting-started/mod-setup/#setting-up-the-tiled-kit">Tile Stamps
+view</a>. Choose Map &gt; AutoMap to apply the wall shadows and
+tile corrections in <code>rules.txt</code>.</p>
 
 
 

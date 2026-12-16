@@ -3215,8 +3215,12 @@ mod's first.</p>
 </li>
 <li>
 <p><strong>Open the project.</strong> In Tiled, use File &gt; Open File or Project and open <code>diablo.tiled-project</code> from the kit. The
-    project loads the DUN extension from the <code>extensions</code> folder and the automapping rules from <code>rules.txt</code>. If DUN
-    files are not listed when opening a file, check that Project &gt; Project Properties points to them:</p>
+    project loads the DUN extension from the <code>extensions</code> folder and the automapping rules from <code>rules.txt</code>.</p>
+<p>Tiled keeps the extensions of a new project off until you allow them. Click Enable Extensions in the bar at the top
+right:</p>
+<p><img alt="The bar with the Enable Extensions button" src="../../assets/images/tiled/enable-extensions.png" /></p>
+<p>The Project view now also lists the DUN files, under <code>levels</code>. If it doesn't, check that Project &gt; Project
+Properties points to the extensions and the rules:</p>
 <p><img alt="Project Properties with the extensions folder and the automapping rules" src="../../assets/images/tiled/project-properties.png" /></p>
 </li>
 <li>
@@ -3224,6 +3228,26 @@ mod's first.</p>
     to Edit &gt; Preferences &gt; Interface and set Fine grid divisions to <code>2</code>:</p>
 <p><img alt="The Fine grid divisions setting" src="../../assets/images/tiled/fine-grid-divisions.png" /></p>
 <p>Then select View &gt; Snapping &gt; Snap to Fine Grid.</p>
+</li>
+<li>
+<p><strong>Show the stamps.</strong> The <code>stamps</code> folder has ready-made pieces such as walls, doors and stairs. They are placed from
+    the Tile Stamps view, which is hidden at first and only in the menu while a map is open:</p>
+<ol>
+<li>Double-click <code>example.tmx</code> in the Project view. If its rooms, monsters and objects show, the tilesets are in the
+    right place too.</li>
+<li>
+<p>Select View &gt; Views and Toolbars &gt; Tile Stamps:</p>
+<p><img alt="The Views and Toolbars menu" src="../../assets/images/tiled/tile-stamps-menu.png" /></p>
+</li>
+<li>
+<p>The view is empty until it knows where the stamps are. Click the folder button at its bottom right (Set Stamps
+    Folder) and select <code>stamps/cathedral</code> in the kit:</p>
+<p><img alt="The Tile Stamps view with the stamps of the cathedral" src="../../assets/images/tiled/tile-stamps.png" /></p>
+</li>
+</ol>
+<p>There is a folder for each level type: <code>tristram</code>, <code>cathedral</code>, <code>catacombs</code>, <code>caves</code>, <code>hell</code>, <code>crypt</code> and <code>hive</code>.
+Pick another one with the same button when you work on another level. Don't select the <code>stamps</code> folder itself, the
+view doesn't look in subfolders.</p>
 </li>
 </ol>
 <p>If Tiled asks whether to update the number of columns of a tileset when opening a map or tileset, choose No. The DUN
@@ -3259,22 +3283,20 @@ extension finds the tiles by their position in the tileset.</p>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a>  mymod/
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a>    levels/l1data/l1.cel     (with l1.min, l1.til, l1.sol and l1.amp)
 <a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a>    levels/l1data/sklkng1.dun
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    monsters/zombie/plague.trn
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    objects/mychest.cel
+<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a>    lua/mods/mymod/init.lua
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a>    monsters/zombie/plague.trn
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a>    objects/mychest.cel
 </code></pre></div>
 <p>The files of the mod are loaded instead of the game's files with the same path. Leave out the game data JSON of the
 tool, the game doesn't read it.</p>
-<p>Enable the mod in the game under Settings &gt; Mods. A <code>mymod.mpq</code> is listed there by itself. A folder is only listed if
-it has a Lua script at <code>lua/mods/mymod/init.lua</code>; for a mod without one, add it to <code>diablo.ini</code> and restart the game:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="k">[Mods]</span>
-<a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="na">mymod</span><span class="o">=</span><span class="s">1</span>
-</code></pre></div>
+<p>Enable the mod in the game under Settings &gt; Mods. A <code>mymod.mpq</code> is listed there by itself. A folder is only listed and
+loaded if it has a Lua script at <code>lua/mods/mymod/init.lua</code>. For a mod without a script, make it an empty text file.</p>
 <p>To share the mod, pack the folder into an MPQ with Tools &gt; Pack Mod to MPQ...: select the folder, and <code>mymod.mpq</code> is
 written next to it. By default it is compressed as small as DevilutionX can read; for other MPQ tools, pick None under
 Settings &gt; Mod packing. A <code>(listfile)</code> in the folder selects which files go in, otherwise every file under the folder
 does. Files whose names can't be used in an MPQ (not ASCII, or two files in the folder whose names only differ in upper/lower case) and entries of
 the listfile that aren't in the folder are listed when it's done. On the command line:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>D1GraphicsTool<span class="w"> </span>pack<span class="w"> </span>path/to/mymod
+<div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a>D1GraphicsTool<span class="w"> </span>pack<span class="w"> </span>path/to/mymod
 </code></pre></div>
 <h3 id="save-games-and-multiplayer">Save games and multiplayer<a class="headerlink" href="#save-games-and-multiplayer" title="Permanent link">&para;</a></h3>
 <p>How the mod is installed decides which heroes you can play with it, and whether it works in multiplayer:</p>
@@ -3294,7 +3316,7 @@ the listfile that aren't in the folder are listed when it's done. On the command
 </tr>
 <tr>
 <td>Multiplayer</td>
-<td>Not with <code>.lua</code>, <code>.tsv</code> or <code>.sol</code> files in it</td>
+<td>No</td>
 <td>Yes</td>
 </tr>
 </tbody>
