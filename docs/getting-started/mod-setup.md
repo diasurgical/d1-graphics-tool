@@ -182,8 +182,15 @@ from. It doesn't include any of the game's art, so the tilesets are exported fro
     Export again whenever your mod changes a tileset, a monster or an object, so Tiled shows the current graphics.
 
 4. **Open the project.** In Tiled, use File > Open File or Project and open `diablo.tiled-project` from the kit. The
-    project loads the DUN extension from the `extensions` folder and the automapping rules from `rules.txt`. If DUN
-    files are not listed when opening a file, check that Project > Project Properties points to them:
+    project loads the DUN extension from the `extensions` folder and the automapping rules from `rules.txt`.
+
+    Tiled keeps the extensions of a new project off until you allow them. Click Enable Extensions in the bar at the top
+    right:
+
+    ![The bar with the Enable Extensions button](../assets/images/tiled/enable-extensions.png)
+
+    The Project view now also lists the DUN files, under `levels`. If it doesn't, check that Project > Project
+    Properties points to the extensions and the rules:
 
     ![Project Properties with the extensions folder and the automapping rules](../assets/images/tiled/project-properties.png)
 
@@ -193,6 +200,23 @@ from. It doesn't include any of the game's art, so the tilesets are exported fro
     ![The Fine grid divisions setting](../assets/images/tiled/fine-grid-divisions.png)
 
     Then select View > Snapping > Snap to Fine Grid.
+
+6. **Show the stamps.** The `stamps` folder has ready-made pieces such as walls, doors and stairs. They are placed from
+    the Tile Stamps view, which is hidden at first and only in the menu while a map is open:
+    1. Double-click `example.tmx` in the Project view. If its rooms, monsters and objects show, the tilesets are in the
+        right place too.
+    2. Select View > Views and Toolbars > Tile Stamps:
+
+        ![The Views and Toolbars menu](../assets/images/tiled/tile-stamps-menu.png)
+
+    3. The view is empty until it knows where the stamps are. Click the folder button at its bottom right (Set Stamps
+        Folder) and select `stamps/cathedral` in the kit:
+
+        ![The Tile Stamps view with the stamps of the cathedral](../assets/images/tiled/tile-stamps.png)
+
+    There is a folder for each level type: `tristram`, `cathedral`, `catacombs`, `caves`, `hell`, `crypt` and `hive`.
+    Pick another one with the same button when you work on another level. Don't select the `stamps` folder itself, the
+    view doesn't look in subfolders.
 
 If Tiled asks whether to update the number of columns of a tileset when opening a map or tileset, choose No. The DUN
 extension finds the tiles by their position in the tileset.
@@ -218,6 +242,7 @@ mods/
   mymod/
     levels/l1data/l1.cel     (with l1.min, l1.til, l1.sol and l1.amp)
     levels/l1data/sklkng1.dun
+    lua/mods/mymod/init.lua
     monsters/zombie/plague.trn
     objects/mychest.cel
 ```
@@ -225,13 +250,8 @@ mods/
 The files of the mod are loaded instead of the game's files with the same path. Leave out the game data JSON of the
 tool, the game doesn't read it.
 
-Enable the mod in the game under Settings > Mods. A `mymod.mpq` is listed there by itself. A folder is only listed if
-it has a Lua script at `lua/mods/mymod/init.lua`; for a mod without one, add it to `diablo.ini` and restart the game:
-
-```ini
-[Mods]
-mymod=1
-```
+Enable the mod in the game under Settings > Mods. A `mymod.mpq` is listed there by itself. A folder is only listed and
+loaded if it has a Lua script at `lua/mods/mymod/init.lua`. For a mod without a script, make it an empty text file.
 
 To share the mod, pack the folder into an MPQ with Tools > Pack Mod to MPQ...: select the folder, and `mymod.mpq` is
 written next to it. By default it is compressed as small as DevilutionX can read; for other MPQ tools, pick None under
@@ -250,7 +270,7 @@ How the mod is installed decides which heroes you can play with it, and whether 
 | | Folder | MPQ |
 |---|--------|-----|
 | Heroes | Those of the game | Their own (`.msv`) |
-| Multiplayer | Not with `.lua`, `.tsv` or `.sol` files in it | Yes |
+| Multiplayer | No | Yes |
 
 So after packing a mod, your heroes aren't listed while it is enabled; they are back when you turn it off. All packed
 mods share the `.msv` heroes, unless the `manifest.ini` of an enabled mod sets another extension with

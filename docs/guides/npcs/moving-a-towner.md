@@ -41,8 +41,8 @@ Walk to where Griswold should stand and note the numbers. A tile next to the wel
 
     ![Griswold by the well at 62, 68, with the coordinates mod at the top left](../../assets/images/npcs/griswold-moved.png)
 
-The mod needs a Lua script to be listed in Settings > Mods; the one that shows the coordinates will do. A mod with
-only data files is enabled in `diablo.ini`, see
+The mod needs a Lua script to be listed in Settings > Mods; the one that shows the coordinates will do. In a mod with
+only data files it can be empty, see
 [Putting the mod in DevilutionX](../../getting-started/mod-setup.md#putting-the-mod-in-devilutionx).
 
 ## Picking a good tile

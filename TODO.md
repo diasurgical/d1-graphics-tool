@@ -21,21 +21,37 @@ its source files, they go into the [demo mod](#demo-mod).
 
 #### Maps
 
-[Editing DUN Files](docs/guides/levels/editing-dun-files.md) only covers opening a map. Turn it into a tutorial that goes
-from a fresh Tiled to a map in the game, with screenshots:
+[Editing DUN Files](docs/guides/levels/editing-dun-files.md) covers opening a map of the game, a small change to it and
+seeing it in the game. Continue it up to a new map in the game, with screenshots:
 
-- Setup: the [setup page](docs/getting-started/mod-setup.md#setting-up-the-tiled-kit) lacks two steps. Tiled keeps the
-  DUN extension off until you click "Enable Extensions", and the Tile Stamps view is hidden and empty until you pick a
-  stamps folder, one for each level type.
-- Loading a map: open the tilesets first, then change something small in a map of the game and see it there.
 - Stamps: placing one, the ones with variations, making your own from a selection, and AutoMap for the shadows
   afterwards. They show the graphics of the mod after an export with it.
-- A map from scratch: an isometric map with tiles of 128 × 64, the rooms from stamps, then rock, doors and stairs. Empty
-  cells become floor.
-- Monsters and objects: their layers, snapping to subtiles, and that only the monsters of the game can be placed. A mod
-  changes their rows to get its own there.
-- Transparency: without areas in a layer named "Transparency" the walls in front of a room don't fade. What the numbers
-  mean, and that walls take the one of the room behind them.
+- A map from scratch. People always get lost on the settings of a new map, so describe this step by step for beginners:
+    - Every field of the New Map dialog with a screenshot: which value to pick, why, and which ones don't matter. The map
+      must be isometric, with a fixed size and tiles of 128 × 64. The size is in tiles, each 2 × 2 subtiles in the game.
+      How large a map can be, and what to do when a setting was wrong.
+    - Adding the tilesets to the new map, and which layers it needs.
+    - The rooms from stamps, then rock, doors and stairs. Empty cells become floor.
+- Monsters and objects. People always get lost here too, so describe it just as thoroughly, with a screenshot of each step:
+    - Adding an object layer and selecting it, picking a tile in the monster or object tileset, and placing it with
+      Insert Tile. Selecting, moving, copying and deleting what is placed.
+    - Snap to Fine Grid with 2 divisions, and which subtile a monster or object ends up on: the one above the point it
+      is placed at. One monster and one object fit on a subtile.
+    - What goes wrong: the tile layer is selected, so the tools are grayed out or a monster is painted as a tile; no
+      snapping; the tileset isn't in the map; something stands in a wall.
+    - Only the monsters of the game can be placed. A mod changes their rows to get its own there.
+- Rooms in the transparency layer. An advanced part, after the map works in the game:
+    - Drawing the shape of each room as a rectangle or polygon in an object layer named "Transparency", snapped to the
+      subtiles. The name of the shape is the number of the room, without one it is room 1. Where shapes overlap, the
+      later one counts.
+    - Transparency: the walls in front of the room the hero sees into fade. Without shapes nothing does. Walls take the
+      number of the room behind them. Show the same spot with and without, and with a wall in the wrong room.
+    - Monster AI: the game also uses the numbers to tell whether a monster is in the same room as its target. Monsters
+      that circle around the hero only do so in the same room, and stop when the hero leaves it. With several targets, a
+      monster prefers one in its own room. Check each kind of AI in the code and list the monsters it changes.
+    - Choosing numbers: the effect of the same number for two rooms, different numbers within one room, doorways, and 0
+      for everything outside a shape (no fading, but for the AI all of it is one room).
+    - Checking it in the game with `dev.display.tileData("dTransVal")`, which shows the number of each subtile.
 - Exporting: keep the map as TMX and use Export As with the type "Diablo map format". Only typing `.dun` saves a TMX with
   the wrong name.
 - Getting it in the game: the path in the mod, trying it with `dev.level.warp.map`, and where a map can be used without
