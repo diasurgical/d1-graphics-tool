@@ -1191,7 +1191,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2648,7 +2648,7 @@ position has <code>.x</code> and <code>.y</code>.</p>
 </tr>
 <tr>
 <td><code>getHovered()</code></td>
-<td>The monster under the cursor, or nil</td>
+<td>The monster under the cursor, or nil. Only use it in the dungeon, in town the cursor finds towners.</td>
 </tr>
 <tr>
 <td><code>Resistance</code></td>
@@ -2697,7 +2697,7 @@ position has <code>.x</code> and <code>.y</code>.</p>
 <tbody>
 <tr>
 <td><code>add(text, position, style, id, reverseDirection)</code></td>
-<td>Shows text that floats up from a tile. <code>style</code> is <code>render.UiFlags</code>; texts with the same <code>id</code> replace each other.</td>
+<td>Shows text that floats up from a tile. <code>style</code> is <code>render.UiFlags</code>. A text added within a tenth of a second of one with the same <code>id</code> replaces it.</td>
 </tr>
 </tbody>
 </table>

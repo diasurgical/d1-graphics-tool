@@ -1193,7 +1193,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2222,7 +2222,7 @@ need tile coordinates. Write them on every tile:</p>
 <h2 id="check-a-dialog-option">Check a dialog option<a class="headerlink" href="#check-a-dialog-option" title="Permanent link">&para;</a></h2>
 <p>A <a href="../../lua/towner-dialog-option/">dialog option</a> often shows only in some cases. To see "Restore my mana" at
 Cain's, spend some mana first, then open his menu:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">player</span><span class="p">.</span><span class="py">stats</span><span class="p">.</span><span class="nf">adjustMana</span><span class="p">(</span><span class="o">-</span><span class="mi">30</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">player</span><span class="p">.</span><span class="py">stats</span><span class="p">.</span><span class="nf">adjustMana</span><span class="p">(</span><span class="o">-</span><span class="mi">5</span><span class="p">)</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">dev</span><span class="p">.</span><span class="py">towners</span><span class="p">.</span><span class="nf">talk</span><span class="p">(</span><span class="s2">"cain"</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="Cain's menu with the option the mod adds" src="../../../assets/images/lua/cain-option.png" /></p>
@@ -2255,18 +2255,20 @@ palette</a>, read the seed of the level and make the level again from it.</p>
 next to you:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">player</span><span class="p">.</span><span class="nf">god</span><span class="p">(</span><span class="kc">true</span><span class="p">)</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="nv">dev</span><span class="p">.</span><span class="py">level</span><span class="p">.</span><span class="py">warp</span><span class="p">.</span><span class="nf">dungeon</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
-<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="nv">dev</span><span class="p">.</span><span class="py">monsters</span><span class="p">.</span><span class="nf">spawn</span><span class="p">(</span><span class="s2">"Zombie"</span><span class="p">)</span>
+</code></pre></div>
+<p>Once you are there:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">monsters</span><span class="p">.</span><span class="nf">spawn</span><span class="p">(</span><span class="s2">"Zombie"</span><span class="p">)</span>
 </code></pre></div>
 <p><img alt="A Zombie hit by a crushing blow, with the text of the mod above it" src="../../../assets/images/lua/crushing-blow.png" /></p>
 <h2 id="get-an-item-to-use">Get an item to use<a class="headerlink" href="#get-an-item-to-use" title="Permanent link">&para;</a></h2>
 <p>To check an <code>OnItemUse</code> handler, drop the item at your feet and pick it up:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">items</span><span class="p">.</span><span class="nf">spawn</span><span class="p">(</span><span class="s2">"Elixir of Strength"</span><span class="p">)</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">items</span><span class="p">.</span><span class="nf">spawn</span><span class="p">(</span><span class="s2">"Elixir of Strength"</span><span class="p">)</span>
 </code></pre></div>
 <p>Use it from the inventory: in the town, the "No elixirs in town" handler of <a href="../../lua/reacting-to-events/#no-elixirs-in-town">Reacting to Game
 Events</a> stops it.</p>
 <h2 id="start-every-test-the-same-way">Start every test the same way<a class="headerlink" href="#start-every-test-the-same-way" title="Permanent link">&para;</a></h2>
 <p>Put the setup on the command line, and it runs as soon as the first game starts:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>devilutionx<span class="w"> </span><span class="s2">"+dev.player.god(true)"</span><span class="w"> </span><span class="s2">"+dev.level.warp.dungeon(1)"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a>devilutionx<span class="w"> </span><span class="s2">"+dev.player.god(true)"</span><span class="w"> </span><span class="s2">"+dev.level.warp.dungeon(1)"</span>
 </code></pre></div>
 <p>Remember that a changed script needs the game to start again (see <a href="../../lua/first-steps/#trying-changes">Trying
 changes</a>), so the <code>+</code> lines save the most time.</p>

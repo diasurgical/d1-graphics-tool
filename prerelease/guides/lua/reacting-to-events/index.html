@@ -1193,7 +1193,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2186,8 +2186,8 @@
 below is a complete <code>init.lua</code> you can try on its own (see <a href="../first-steps/">First Steps with Lua</a> for setting up the
 mod), and the table of events is in <a href="../first-steps/#events">First Steps</a>.</p>
 <h2 id="adria-refills-your-mana">Adria refills your mana<a class="headerlink" href="#adria-refills-your-mana" title="Permanent link">&para;</a></h2>
-<p><code>StoreOpened</code> happens when a towner's menu opens, with the towner's Lua name. This is the bundled
-<code>adria_refills_mana</code> mod:</p>
+<p><code>StoreOpened</code> happens when a towner's menu opens, with the towner's Lua name. This does the same
+as the bundled <code>adria_refills_mana</code> mod:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="kd">local</span><span class="w"> </span><span class="nv">events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"devilutionx.events"</span><span class="p">)</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="kd">local</span><span class="w"> </span><span class="nv">player</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"devilutionx.player"</span><span class="p">)</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="kd">local</span><span class="w"> </span><span class="nv">audio</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"devilutionx.audio"</span><span class="p">)</span>

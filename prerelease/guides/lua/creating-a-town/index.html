@@ -1193,7 +1193,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2221,8 +2221,8 @@ a number again replaces the town. <code>towns.register</code> returns the number
 <p><strong><code>name</code></strong> is the name of the town.</p>
 <p><strong><code>sectors</code></strong> are the DUN files the map is made of, each at its place on the map. <code>x</code> and <code>y</code> are in the small tiles
 of <a href="../../npcs/moving-a-towner/#coordinates">Moving a Towner</a>, so a DUN file that is 23 tiles wide covers 46 of them.
-The map is 112 by 112. A town needs at least one sector; parts of the map that no sector covers are filled with an
-empty tile.</p>
+The map is 112 by 112. A town needs at least one sector. Parts of the map that no sector covers are filled with
+subtile 427 of the tileset, plain ground in Tristram's.</p>
 <p><strong><code>bounds</code></strong> limit how far the camera and the player go, from <code>min</code> to <code>max</code>. Without them it's the area of Tristram,
 from 10 to 84:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">bounds</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="p">,</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">10</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="nv">max</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">84</span><span class="p">,</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">84</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">},</span>
@@ -2316,7 +2316,8 @@ Tristram's, in front of the cathedral:</p>
 first to last: the role's <a href="../../npcs/animation-order/">animation order</a> belongs to the original sprite.</p>
 <p><strong>Travel</strong>: <code>towns.travel(id)</code> takes the player to a town, <code>towns.current()</code> tells which town the player is in, and
 <code>towns.exists(id)</code> whether a town is registered. In multiplayer, <code>towns.travel</code> takes every player of the game to the
-town, so offer it in town, from a towner, as above. Every player needs the mod.</p>
+town, so offer it in town, from a towner, as above. Every player needs the mod, packed into an MPQ (see <a href="../../../getting-started/mod-setup/#save-games-and-multiplayer">Save Games
+and Multiplayer</a>).</p>
 <h2 id="a-map-of-your-own">A map of your own<a class="headerlink" href="#a-map-of-your-own" title="Permanent link">&para;</a></h2>
 <p>To give the town its own look, make its parts and point the town at them:</p>
 <ol>
@@ -2333,18 +2334,28 @@ town, so offer it in town, from a towner, as above. Every player needs the mod.<
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">  </span><span class="nv">min</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytown.min"</span><span class="p">,</span>
 <a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="nv">megaTile</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytown.til"</span><span class="p">,</span>
 <a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">  </span><span class="nv">sol</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytown.sol"</span><span class="p">,</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nv">palette</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytown.pal"</span><span class="p">,</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nv">microTileLen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span>
-<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nv">loadingScreen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytownload"</span><span class="p">,</span>
-<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="p">},</span>
-<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="nv">sectors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nv">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytown.dun"</span><span class="p">,</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="p">},</span>
-<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="p">},</span>
+<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">  </span><span class="nv">specialCels</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytowns"</span><span class="p">,</span>
+<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">  </span><span class="nv">palette</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytown.pal"</span><span class="p">,</span>
+<a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">  </span><span class="nv">microTileLen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span>
+<a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="nv">loadingScreen</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytownload"</span><span class="p">,</span>
+<a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">},</span>
+<a id="__codelineno-4-11" name="__codelineno-4-11" href="#__codelineno-4-11"></a><span class="nv">sectors</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-12" name="__codelineno-4-12" href="#__codelineno-4-12"></a><span class="w">  </span><span class="p">{</span><span class="w"> </span><span class="nv">path</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">mytown</span><span class="se">\\</span><span class="s2">mytown.dun"</span><span class="p">,</span><span class="w"> </span><span class="nv">x</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="p">,</span><span class="w"> </span><span class="nv">y</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">16</span><span class="w"> </span><span class="p">},</span>
+<a id="__codelineno-4-13" name="__codelineno-4-13" href="#__codelineno-4-13"></a><span class="p">},</span>
 </code></pre></div>
 <p><code>microTileLen</code> is the number of frames in a subtile of the tileset: 16 for a tileset like the town's, 10 for one
 like the cathedral, catacombs, caves or nest, and 12 for hell. <code>loadingScreen</code> is a
 <a href="../../fonts/creating-a-load-screen/">load screen</a> of its own, given without its extension: <code>mytownload.cel</code> and
 <code>mytownload.pal</code>, and <code>mytownloadw.clx</code> for wide screens. What you leave out is taken from Tristram.</p>
+<p>The game treats your tileset like the one of the town, so two of its rules apply:</p>
+<ul>
+<li><strong>Special frames.</strong> <code>specialCels</code> is the CEL of the <a href="../../tilesets/special-frames/">special frames</a>, given
+    without <code>.cel</code>. As in Tristram, the game draws its 18 frames over subtiles 117, 128 to 130, 156 to 158, 160,
+    162, 212, 214, 216, 217, 358 and 360. Make a CEL with frames that fit these subtiles, or with 18 empty
+    frames if you have none. If it is missing, Tristram's tree tops show up on them.</li>
+<li><strong>Uncovered ground.</strong> Subtile 427 fills the map outside your sectors. Make it one that can repeat, or cover
+    everything the camera can see. A tileset with fewer subtiles must cover the whole map.</li>
+</ul>
 </li>
 <li>
 <p><strong>The rest.</strong> Walk your town with the coordinates shown (see

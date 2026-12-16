@@ -1193,7 +1193,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2182,6 +2182,8 @@ A <code>Debug</code> build shows it in the version at the bottom left of the mai
 <h2 id="the-console">The console<a class="headerlink" href="#the-console" title="Permanent link">&para;</a></h2>
 <p>Press <code>`</code> (the key left of 1) in a game to open the console. Type Lua and press Enter; the line runs at once and its
 result is printed. Esc closes the console.</p>
+<p>As you type, the console suggests the modules and functions that fit, with what they do. Type <code>dev.</code> to browse the
+test commands.</p>
 <p><img alt="The Lua console over the town, with two commands and their output" src="../../../assets/images/debug-mode/console.png" /></p>
 <table>
 <thead>
@@ -2193,7 +2195,11 @@ result is printed. Esc closes the console.</p>
 <tbody>
 <tr>
 <td>Enter</td>
-<td>Runs the line</td>
+<td>Runs the line, or fills in the selected suggestion</td>
+</tr>
+<tr>
+<td>Tab</td>
+<td>Fills in the selected suggestion</td>
 </tr>
 <tr>
 <td>Shift+Enter</td>
@@ -2201,7 +2207,7 @@ result is printed. Esc closes the console.</p>
 </tr>
 <tr>
 <td>Up, Down</td>
-<td>Fills in an earlier line</td>
+<td>Selects a suggestion, or fills in an earlier line</td>
 </tr>
 <tr>
 <td>PageUp, PageDown</td>
@@ -2213,15 +2219,16 @@ result is printed. Esc closes the console.</p>
 </tr>
 <tr>
 <td>Esc</td>
-<td>Closes the console</td>
+<td>Closes the suggestions, then the console</td>
 </tr>
 </tbody>
 </table>
-<p>The modules are already loaded under their short names, so you don't need <code>require</code>: <code>player</code>, <code>towners</code>, <code>items</code>,
-<code>monsters</code>, <code>audio</code>, <code>render</code>, <code>message</code>, <code>dev</code> and the others of the <a href="../../../reference/lua-api/">Lua API</a>. Variables
-you set stay for the next lines.</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">player</span><span class="p">.</span><span class="nf">self</span><span class="p">()</span>
-<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nb">print</span><span class="p">(</span><span class="nv">p</span><span class="p">.</span><span class="py">position</span><span class="p">.</span><span class="py">x</span><span class="w"> </span><span class="o">..</span><span class="w"> </span><span class="s2">", "</span><span class="w"> </span><span class="o">..</span><span class="w"> </span><span class="nv">p</span><span class="p">.</span><span class="py">position</span><span class="p">.</span><span class="py">y</span><span class="p">)</span>
+<p>These modules are already loaded under their short names: <code>events</code>, <code>player</code>, <code>towners</code>, <code>items</code>, <code>audio</code>, <code>render</code>,
+<code>message</code>, <code>log</code>, <code>i18n</code>, <code>inspect</code> and <code>dev</code>. The others of the <a href="../../../reference/lua-api/">Lua API</a>, such as
+<code>towns</code>, <code>game</code> and <code>monsters</code>, need <code>require</code> first. Variables you set stay for the next lines.</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="nv">towns</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"devilutionx.towns"</span><span class="p">)</span>
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="nv">p</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nv">player</span><span class="p">.</span><span class="nf">self</span><span class="p">()</span>
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="nb">print</span><span class="p">(</span><span class="nv">p</span><span class="p">.</span><span class="py">position</span><span class="p">.</span><span class="py">x</span><span class="w"> </span><span class="o">..</span><span class="w"> </span><span class="s2">", "</span><span class="w"> </span><span class="o">..</span><span class="w"> </span><span class="nv">p</span><span class="p">.</span><span class="py">position</span><span class="p">.</span><span class="py">y</span><span class="p">)</span>
 </code></pre></div>
 <p><code>print</code> separates several values with a tab, which the console shows as nothing, so join them with <code>..</code> as above.</p>
 <h2 id="commands-on-the-command-line">Commands on the command line<a class="headerlink" href="#commands-on-the-command-line" title="Permanent link">&para;</a></h2>
@@ -2230,7 +2237,8 @@ lines run in order:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>devilutionx<span class="w"> </span><span class="s2">"+dev.player.god(true)"</span><span class="w"> </span><span class="s2">"+dev.level.warp.dungeon(1)"</span>
 </code></pre></div>
 <p>This starts every test game invulnerable, in the first level of the cathedral. Put each line in quotes, so the shell
-leaves the parentheses alone.</p>
+leaves the parentheses alone. Put a <code>warp</code> last: the lines all run before the game changes level, so a monster can't
+be spawned in the dungeon this way.</p>
 <h2 id="the-dev-module">The <code>dev</code> module<a class="headerlink" href="#the-dev-module" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2274,7 +2282,7 @@ leaves the parentheses alone.</p>
 </tr>
 <tr>
 <td><code>dev.level.exportDun()</code></td>
-<td>Saves the current level as a DUN file</td>
+<td>Saves the current level as a DUN file in the folder the game was started from. Delete the file before saving the same level again, as it is added to the end</td>
 </tr>
 <tr>
 <td><code>dev.monsters.spawn(name, count)</code></td>
@@ -2337,8 +2345,8 @@ leaves the parentheses alone.</p>
 <td>Draws the outline of every tile</td>
 </tr>
 <tr>
-<td><code>dev.display.fullbright(on)</code></td>
-<td>Turns lighting off, so everything is fully lit</td>
+<td><code>dev.display.fullbright()</code></td>
+<td>Turns lighting off, so everything is fully lit, or on again</td>
 </tr>
 <tr>
 <td><code>dev.display.tileData(name)</code></td>

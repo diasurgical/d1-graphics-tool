@@ -1193,7 +1193,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2300,8 +2300,9 @@ Mods, where you enable it.</p>
 </code></pre></div>
 <p><img alt="Settings &gt; Mods with My Mod turned on and its description below the list" src="../../../assets/images/lua/settings-mods.png" /></p>
 <p>Other keys of the <code>[mod]</code> section: <code>homepage</code>, <code>license</code>, <code>requires</code> (another mod that must be loaded first, one line
-each), <code>saveExtension</code> (a save file extension of its own, like Hellfire's <code>hsv</code>) and <code>programId</code> (four letters shown
-in the multiplayer game list).</p>
+each), <code>saveExtension</code> (the extension of the <a href="../../../getting-started/mod-setup/#save-games-and-multiplayer">save
+files</a>, like Hellfire's <code>hsv</code>) and <code>programId</code> (four
+letters shown in the multiplayer game list).</p>
 <h2 id="hello-tristram">Hello, Tristram<a class="headerlink" href="#hello-tristram" title="Permanent link">&para;</a></h2>
 <p>Put this in <code>lua/mods/mymod/init.lua</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="kd">local</span><span class="w"> </span><span class="nv">events</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">require</span><span class="p">(</span><span class="s2">"devilutionx.events"</span><span class="p">)</span>
@@ -2372,17 +2373,17 @@ small, as it runs every frame.</p>
 </tr>
 <tr>
 <td><code>OnPlayerTakeDamage</code></td>
-<td>A player is hit</td>
+<td>Your player is hit</td>
 <td>Player, damage, damage type</td>
 </tr>
 <tr>
 <td><code>OnPlayerGainExperience</code></td>
-<td>A player gains experience</td>
+<td>Your player gains experience</td>
 <td>Player, experience</td>
 </tr>
 <tr>
 <td><code>OnItemUse</code></td>
-<td>The player uses an item from the inventory or belt</td>
+<td>Your player uses an item from the inventory or belt</td>
 <td>Player, item</td>
 </tr>
 <tr>
@@ -2413,15 +2414,17 @@ or write it to a file:</p>
 <h2 id="trying-changes">Trying changes<a class="headerlink" href="#trying-changes" title="Permanent link">&para;</a></h2>
 <p>Scripts run when the game starts, and run again whenever a mod is enabled or disabled in Settings &gt; Mods. The game
 keeps each script it has read, so it runs them again as they were when it started: to try a change to a script,
-restart the game. Data files and graphics are read each time they are needed, so for them it is enough to load the
-level again.</p>
+restart the game. Graphics, palettes and <code>towners.tsv</code> are read each time a level loads, so for them it is enough to
+load the level again. The other data files, like those of the items and monsters, are read together with the scripts:
+restart the game, or turn a mod off and on again.</p>
 <p>If you compile DevilutionX yourself, a debug build adds a Lua console and test commands to try things out faster.
 They are not part of the game that players have, so keep them out of your mods: see <a href="../../debug-mode/debug-build/">The Debug
 Build</a>.</p>
 <h2 id="sharing-the-mod">Sharing the mod<a class="headerlink" href="#sharing-the-mod" title="Permanent link">&para;</a></h2>
 <p>Pack the mod folder into an MPQ with Tools &gt; Pack Mod to MPQ... (see
 <a href="../../../getting-started/mod-setup/#putting-the-mod-in-devilutionx">Putting the mod in DevilutionX</a>). The MPQ goes in
-the <code>mods</code> folder like the folder did.</p>
+the <code>mods</code> folder like the folder did. A packed mod can be used in multiplayer and has its own heroes, see <a href="../../../getting-started/mod-setup/#save-games-and-multiplayer">Save Games
+and Multiplayer</a>.</p>
 <h2 id="next-steps">Next steps<a class="headerlink" href="#next-steps" title="Permanent link">&para;</a></h2>
 <ul>
 <li><a href="../towner-dialog-option/">Adding a Dialog Option to a Towner</a></li>

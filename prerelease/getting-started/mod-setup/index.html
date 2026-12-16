@@ -622,6 +622,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Putting the mod in DevilutionX">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#save-games-and-multiplayer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save games and multiplayer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -1345,7 +1362,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2249,6 +2266,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Putting the mod in DevilutionX">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#save-games-and-multiplayer" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Save games and multiplayer
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -2482,6 +2516,32 @@ does. Files whose names can't be used in an MPQ (not ASCII, or two files in the 
 the listfile that aren't in the folder are listed when it's done. On the command line:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a>D1GraphicsTool<span class="w"> </span>pack<span class="w"> </span>path/to/mymod
 </code></pre></div>
+<h3 id="save-games-and-multiplayer">Save games and multiplayer<a class="headerlink" href="#save-games-and-multiplayer" title="Permanent link">&para;</a></h3>
+<p>How the mod is installed decides which heroes you can play with it, and whether it works in multiplayer:</p>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Folder</th>
+<th>MPQ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Heroes</td>
+<td>Those of the game</td>
+<td>Their own (<code>.msv</code>)</td>
+</tr>
+<tr>
+<td>Multiplayer</td>
+<td>Not with <code>.lua</code>, <code>.tsv</code> or <code>.sol</code> files in it</td>
+<td>Yes</td>
+</tr>
+</tbody>
+</table>
+<p>So after packing a mod, your heroes aren't listed while it is enabled; they are back when you turn it off. All packed
+mods share the <code>.msv</code> heroes, unless the <code>manifest.ini</code> of an enabled mod sets another extension with
+<code>saveExtension</code>. Hellfire does, so together with Hellfire a packed mod uses the Hellfire heroes.</p>
 <p>New monsters, objects and levels also need DevilutionX to know about them, in its data files (<code>txtdata</code>) or Lua; the
 graphics alone only replace what is already there. <a href="../../guides/lua/first-steps/">First Steps with Lua</a> shows how a
 mod gets a script and a <code>manifest.ini</code> with its name, and <a href="../../guides/npcs/how-towners-work/">How Towners Work</a> how

@@ -1193,7 +1193,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2211,8 +2211,7 @@ development version, which will be released as 1.6. They are not in 1.5 or older
 </div>
 <p>The people and animals of the town are called towners. In DevilutionX each towner is a row of a data file, a sprite,
 and a behavior that the game provides. A mod can move them, rename them, give them other sprites or animations, and
-change what they say when they gossip. It can't give them new behavior: what happens when you talk to Griswold is
-part of the game.</p>
+change what they say. It can't give them new behavior: what happens when you talk to Griswold is part of the game.</p>
 <h2 id="the-data-file">The data file<a class="headerlink" href="#the-data-file" title="Permanent link">&para;</a></h2>
 <p>The towners of Tristram are listed in <code>txtdata/towners/towners.tsv</code>, a table with one towner per row and tabs between
 the columns. DevilutionX keeps it in <code>assets/txtdata/towners/</code> of its source code. To change it, copy it into your mod
@@ -2369,8 +2368,9 @@ and back up, and the town has your changes.</p>
 <p>The Lua name is how <a href="../../lua/first-steps/">Lua scripts</a> refer to a towner, and the role is how a
 <a href="../../lua/creating-a-town/">town made in Lua</a> places one.</p>
 <p>Some towners only appear at times. The wounded townsman is there until the Butcher quest is done. Lester, the
-Complete Nut and Celia are Hellfire's and come with their quests: the Hellfire mod's own <code>towners.tsv</code> adds their
-rows. The cows are three rows of their own, one per cow.</p>
+Complete Nut and Celia are Hellfire's: the Hellfire mod's own <code>towners.tsv</code> adds their rows. The Complete Nut takes
+Lester's place when the Cow Quest setting is on. Celia needs the Theo Quest setting, and appears once you have been in
+the nest. The cows are three rows of their own, one per cow.</p>
 <h2 id="the-sprite">The sprite<a class="headerlink" href="#the-sprite" title="Permanent link">&para;</a></h2>
 <p>A towner's sprite is a CEL file with one group of frames, all 96 pixels wide. Open it in the tool like any other
 sprite, e.g. <code>towners/smith/smithn.cel</code> from <code>DIABDAT.MPQ</code> (see <a href="../../../getting-started/opening-mpq/">Opening an MPQ</a>).
@@ -2385,7 +2385,7 @@ work in Tristram, but a mod town with its own palette has other colors there, an
 it. Check with "Show all frames hits" in the Palette panel: nothing between 1 and 127 should be used.</p>
 <h2 id="the-shadow">The shadow<a class="headerlink" href="#the-shadow" title="Permanent link">&para;</a></h2>
 <p>Every towner has a shadow in its frames, drawn under the feet of the first frame. A new towner sprite needs one too:
-see <a href="../../sprites/shadows/">Sprite Shadows</a>.</p>
+see <a href="../../sprites/shadows/">Fake Sprite Shadows</a>.</p>
 <h2 id="what-you-can-change">What you can change<a class="headerlink" href="#what-you-can-change" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Where a towner stands: <a href="../moving-a-towner/">Moving a Towner</a>.</li>
@@ -2393,6 +2393,7 @@ see <a href="../../sprites/shadows/">Sprite Shadows</a>.</p>
 <li>What a towner looks like: <a href="../replacing-a-towner-sprite/">Replacing a Towner's Sprite</a>.</li>
 <li>A name and gossip: the <code>name</code>, <code>shortName</code> and <code>gossipTexts</code> columns. The speeches are listed in
   <code>txtdata/text/textdat.tsv</code>.</li>
+<li>What a towner says about a quest: <code>txtdata/towners/quest_dialog.tsv</code>, with a row per towner and a column per quest.</li>
 <li>New options when you talk to a towner: <a href="../../lua/towner-dialog-option/">Adding a Dialog Option</a>.</li>
 <li>Towners in a town of your own: <a href="../../lua/creating-a-town/">Creating a Town</a>.</li>
 </ul>

@@ -1193,7 +1193,7 @@
   <span class="md-ellipsis">
     
   
-  Sprite Shadows
+  Fake Sprite Shadows
 
     
   </span>
@@ -2214,7 +2214,7 @@ mod. It works the same for every towner but the cows and the Complete Nut, see <
     <code>smithn_cel_frame0015.png</code>, one for each of the 16 frames (see <a href="../../../getting-started/exporting/">Exporting</a>).</li>
 </ol>
 <p>On the command line:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>town.pal<span class="w"> </span>smithn.cel<span class="w"> </span>frames/
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>smithn.cel<span class="w"> </span>frames/
 </code></pre></div>
 <h2 id="2-edit-them">2. Edit them<a class="headerlink" href="#2-edit-them" title="Permanent link">&para;</a></h2>
 <p>Paint over the frames in any image editor, or render new ones, and keep:</p>
@@ -2222,22 +2222,24 @@ mod. It works the same for every towner but the cows and the Complete Nut, see <
 <li><strong>The size.</strong> Every frame is 96 × 96 pixels. Leave room on the left for the shadow.</li>
 <li><strong>The feet.</strong> Keep them on the same row in every frame, where the original's are, so he doesn't float or sink.</li>
 <li><strong>The colors.</strong> Use only the shared colors of the palette, 128 to 255, so he looks the same in any town (see
-    <a href="../how-towners-work/#colors">Colors</a>). Colors that are not in the palette are changed to the nearest one when
-    importing, so a smooth gradient can come out banded.</li>
+    <a href="../how-towners-work/#colors">Colors</a>). Other colors are changed to the nearest shared one in step 4, so a smooth
+    gradient can come out banded.</li>
 <li><strong>The background.</strong> Keep it transparent.</li>
 </ul>
-<p>To change only some of the frames, paint over the existing ones and keep the shadow that is already there. To make
-new ones, leave the shadow out: the next step draws it.</p>
+<p>If the outline stays the same, paint over the body, keep the shadow that is already there and skip step 3. If it
+changes, or you draw new frames, leave the shadow out of every frame: the next step draws it.</p>
 <h2 id="3-add-the-shadow">3. Add the shadow<a class="headerlink" href="#3-add-the-shadow" title="Permanent link">&para;</a></h2>
-<p>Run the script of <a href="../../sprites/shadows/#adding-the-shadow-to-a-new-sprite">Sprite Shadows</a> on the folder of new
-frames. Towners take the ground line of their first frame, the default:</p>
+<p>Run the script of <a href="../../sprites/shadows/#adding-the-shadow">Fake Sprite Shadows</a> on the folder of new frames. Its
+default settings are right for towners:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>python<span class="w"> </span>add_shadow.py<span class="w"> </span>frames/<span class="w"> </span>shadowed/
 </code></pre></div>
 <h2 id="4-make-the-cel">4. Make the CEL<a class="headerlink" href="#4-make-the-cel" title="Permanent link">&para;</a></h2>
-<p>Convert the frames back into a CEL with the town palette, at the path of the original in your mod:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>town.pal<span class="w"> </span>shadowed/<span class="w"> </span>mymod/towners/smith/smithn.cel
+<p>Convert the frames back into a CEL, at the path of the original in your mod. Use the folder you edited, <code>frames/</code>,
+if you skipped step 3:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>shadowed/<span class="w"> </span>mymod/towners/smith/smithn.cel
 </code></pre></div>
-<p>The frames are taken in the order of their names. In the tool, you can instead edit the frames of the open
+<p>Without <code>--palette</code>, only the shared colors are used. With <code>town.pal</code>, the tool would also pick from the town's own
+colors. The frames are taken in the order of their names. In the tool, you can instead edit the frames of the open
 <code>smithn.cel</code> in place with Edit &gt; Frame &gt; Replace, one frame at a time, and save it with File &gt; Save As at
 <code>mymod/towners/smith/smithn.cel</code>.</p>
 <p>Open the new CEL in the tool and check it: the frames play in the right order, Show all frames hits uses nothing
