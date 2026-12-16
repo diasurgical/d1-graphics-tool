@@ -37,6 +37,7 @@
 #include "mpq/mpqarchive.h"
 #include "mpq/mpqpacker.h"
 #include "palette/d1pal.h"
+#include "video/smackerconverter.h"
 
 namespace Cli {
 
@@ -46,6 +47,7 @@ using namespace Convert;
 
 constexpr const char *COMMAND = "convert";
 constexpr const char *PACK_COMMAND = "pack";
+constexpr const char *VIDEO_COMMAND = "video";
 constexpr int DEFAULT_FRAME_DELAY = 50;
 
 void print(FILE *stream, const QString &text)
@@ -864,12 +866,13 @@ int printApplicationHelp(const char *program)
                           "Commands:\n"
                           "  %2  Convert between Diablo graphics and standard image formats.\n"
                           "  %3     Pack a mod folder into an MPQ.\n"
+                          "  %4    Convert a video or a folder of frames to a Smacker video (.smk) for the game.\n"
                           "\n"
                           "Options:\n"
                           "  -h, --help  Displays this help.\n"
                           "\n"
                           "Run '%1 %2 --help' for the options of a command.")
-                      .arg(name, COMMAND, PACK_COMMAND));
+                      .arg(name, COMMAND, PACK_COMMAND, VIDEO_COMMAND));
     return 0;
 }
 
@@ -943,11 +946,97 @@ int runPack(const QCoreApplication &app)
     return 0;
 }
 
+int runVideo(const QCoreApplication &app)
+{
+    QCommandLineParser parser;
+    parser.setApplicationDescription(
+        "Convert a video or a folder of frames to a Smacker video (.smk), the format of the game's cutscenes.\n"
+        "\n"
+        "A folder has one image per frame, read in natural order (frame2 before frame10). Videos, and sound that is not a\n"
+        "WAV file, are read with FFmpeg, which has to be installed.");
+    const QCommandLineOption helpOption = parser.addHelpOption();
+    const QCommandLineOption soundOption("sound", "Sound file (default: the sound of the video, none for a folder).", "file");
+    const QCommandLineOption noSoundOption("no-sound", "Leave out the sound of the video.");
+    const QCommandLineOption fpsOption("fps", QString("Frames per second, a whole number (default: %1). For a folder, the frame rate it was rendered at.").arg(Smacker::DEFAULT_FPS), "n");
+    const QCommandLineOption sizeOption("size", QString("Size of the video, multiples of 4 (default: the size of the input, scaled down to fit %1x%2). Other shapes get black borders.").arg(Smacker::DEFAULT_MAX_SIZE.width()).arg(Smacker::DEFAULT_MAX_SIZE.height()), "WxH");
+    const QCommandLineOption qualityOption("quality", QString("1 for the smallest file to 100 for the best picture (default: %1).").arg(Smacker::DEFAULT_QUALITY), "n");
+    const QCommandLineOption noDitherOption("no-dither", "Use the closest color of the palette, instead of patterns that look like the colors in between.");
+    parser.addOptions({ soundOption, noSoundOption, fpsOption, sizeOption, qualityOption, noDitherOption });
+    parser.addPositionalArgument("input", "A video, or a folder with an image per frame.", "<input>");
+    parser.addPositionalArgument("output", "The Smacker video to write.", "<output.smk>");
+
+    QStringList arguments = app.arguments();
+    arguments.removeAt(1);
+    const QString usageHint = QString("Run '%1 %2 --help' for usage.").arg(QFileInfo(arguments[0]).fileName(), VIDEO_COMMAND);
+    if (!parser.parse(arguments)) {
+        print(stderr, parser.errorText());
+        print(stderr, usageHint);
+        return 2;
+    }
+    if (parser.isSet(helpOption) || parser.isSet("help-all")) {
+        QString help = parser.helpText();
+        const int optionsPos = help.indexOf("[options]");
+        if (optionsPos >= 0) {
+            help.insert(optionsPos, QString(VIDEO_COMMAND) + " ");
+        }
+        fputs(help.toLocal8Bit().constData(), stdout);
+        return 0;
+    }
+    const QStringList positional = parser.positionalArguments();
+    if (positional.count() != 2) {
+        print(stderr, "Expected an input and an output.\n" + usageHint);
+        return 2;
+    }
+
+    try {
+        Smacker::Options opts;
+        opts.input = positional[0];
+        opts.output = positional[1];
+        if (QFileInfo(opts.output).suffix().compare("smk", Qt::CaseInsensitive) != 0) {
+            fail("The output must be a .smk file.");
+        }
+        opts.soundPath = parser.value(soundOption);
+        opts.noSound = parser.isSet(noSoundOption);
+        if (opts.noSound && !opts.soundPath.isEmpty()) {
+            fail("Use either --sound or --no-sound, not both.");
+        }
+        if (parser.isSet(fpsOption)) {
+            opts.fps = intOption(parser, fpsOption, 1, Smacker::MAX_FPS);
+        }
+        if (parser.isSet(sizeOption)) {
+            const QStringList size = parser.value(sizeOption).toLower().split('x');
+            opts.size = QSize(size.value(0).toInt(), size.value(1).toInt());
+            if (size.count() != 2 || opts.size.isEmpty() || opts.size.width() > 4096 || opts.size.height() > 4096) {
+                fail("--size expects a width and a height, like 320x240.");
+            }
+        }
+        if (parser.isSet(qualityOption)) {
+            opts.quality = intOption(parser, qualityOption, 1, 100);
+        }
+        opts.dither = !parser.isSet(noDitherOption);
+
+        const Smacker::Result result = Smacker::convert(opts, cliLog);
+        info(QString("Wrote %1: %2x%3, %4 frame(s) at %5 per second, %6 palette(s), %7, %8 KB.")
+                 .arg(opts.output)
+                 .arg(result.size.width())
+                 .arg(result.size.height())
+                 .arg(result.frames)
+                 .arg(opts.fps)
+                 .arg(result.palettes)
+                 .arg(result.channels == 0 ? "no sound" : QString("%1 sound at %2 Hz").arg(result.channels == 2 ? "stereo" : "mono").arg(result.sampleRate))
+                 .arg((result.fileSize + 1023) / 1024));
+    } catch (const Error &e) {
+        print(stderr, QString("Error: ") + e.what());
+        return 1;
+    }
+    return 0;
+}
+
 } // namespace
 
 bool isCliInvocation(int argc, char *argv[])
 {
-    return argc > 1 && (qstrcmp(argv[1], COMMAND) == 0 || qstrcmp(argv[1], PACK_COMMAND) == 0 || isHelpRequest(argv[1]));
+    return argc > 1 && (qstrcmp(argv[1], COMMAND) == 0 || qstrcmp(argv[1], PACK_COMMAND) == 0 || qstrcmp(argv[1], VIDEO_COMMAND) == 0 || isHelpRequest(argv[1]));
 }
 
 int run(int argc, char *argv[])
@@ -963,6 +1052,9 @@ int run(int argc, char *argv[])
     qInstallMessageHandler(messageHandler);
     if (qstrcmp(argv[1], PACK_COMMAND) == 0) {
         return runPack(app);
+    }
+    if (qstrcmp(argv[1], VIDEO_COMMAND) == 0) {
+        return runVideo(app);
     }
 
     QCommandLineParser parser;

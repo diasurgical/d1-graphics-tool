@@ -34,10 +34,11 @@ Mostly text, no new art needed.
 - Translations: short, how a mod brings its own texts in other languages. Refer to DevilutionX's translation guide for
   the rest.
 
-### Smacker encoder
+### Intro video
 
-There are no good encoders for the `.smk` videos of the game. Make a small tool that turns a video or a folder of frames
-plus sound into one, then write a guide for replacing the cutscenes.
+Make a short intro by animating `modeling/menu.blend`, convert it with `D1GraphicsTool video`, and write a guide for
+replacing the cutscenes with it as the example. Include which video plays when, and that `loopdend.smk` must have no
+sound, as it would stop the music of the ending.
 
 ### Demo mod
 

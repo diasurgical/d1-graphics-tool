@@ -43,6 +43,32 @@ D1GraphicsTool pack mymod/
 D1GraphicsTool pack --compression compatible mymod/ build/mymod.mpq
 ```
 
+## Videos
+
+`video` makes a Smacker video (`.smk`), the format of the game's cutscenes, from a video or a folder with an image per
+frame:
+
+```sh
+# a video with its sound
+D1GraphicsTool video intro.mp4 mymod/gendata/diablo1.smk
+# rendered frames (natural order) at 24 frames per second, with a sound file
+D1GraphicsTool video --fps 24 --sound intro.wav frames/ mymod/gendata/diablo1.smk
+# smaller, in size and in quality
+D1GraphicsTool video --size 320x240 --quality 50 intro.mp4 mymod/gendata/diablo1.smk
+```
+
+Videos, and sound that isn't a WAV file, are read with [FFmpeg](https://ffmpeg.org/), which has to be installed. Folders
+of frames with a WAV file work without it.
+
+- **Frame rate.** 15 by default, like the videos of the game. It has to be a whole number. A video is converted to it,
+    but for a folder it must be the rate the frames were rendered at, or the sound won't fit.
+- **Size.** Pictures over 640x480 are scaled down to fit, unless you give another size with `--size`. The game scales the
+    video to the screen. The original videos are 320 pixels wide.
+- **Colors.** Each scene gets a palette of its own, of up to 255 colors. The colors in between are made with dithering,
+    which `--no-dither` turns off.
+- **Quality.** From 1 to 100, 75 by default. The original intro takes about 9 MB at that setting, instead of 12 MB. Large
+    pictures where everything moves take the most space.
+
 ## Special frames
 
 The game draws some frames of a separate CEL (`l1s.cel`, `l2s.cel`, `l5s.cel`, `towndata/towns.cel`) over some subtiles: the arches of the doorways in the dungeons and the tree tops in town. `--specials` draws them into the exported tiles. Which subtiles get which frame is listed in the [game data](game-data.md) for the tilesets of the game, picked by the name of the tileset (`town`, `l1`, `l2` or `l5`). For other tilesets, pass a map with `--specials-map`:

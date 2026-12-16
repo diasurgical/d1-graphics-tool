@@ -146,6 +146,9 @@ set(PROJECT_SOURCES
         source/undostack/command.h
         source/undostack/undomacro.cpp
         source/undostack/undomacro.h
+        source/video/smackerconverter.cpp
+        source/video/smackerencoder.cpp
+        source/video/videopalette.cpp
 )
 
 if(APPLE)

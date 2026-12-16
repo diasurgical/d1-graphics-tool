@@ -14,13 +14,15 @@ built from several more files that describe how its pieces fit together.
 | PCX | A single image with its own palette: menu art and the menu fonts | Diablo, Hellfire, DevilutionX |
 | PAL | A palette of 256 colors | Diablo, Hellfire, DevilutionX |
 | TRN | A translation: a table that swaps each of the 256 colors for another | Diablo, Hellfire, DevilutionX |
+| SMK | A Smacker video, with sound: the intro and the other cutscenes | Diablo, Hellfire, DevilutionX |
 | BIN | The glyph widths of a menu font | Diablo, Hellfire |
 | MIN | The subtiles of a tileset, as columns of tileset frames | Diablo, Hellfire, DevilutionX |
 | TIL | The tiles (megatiles) of a tileset, each made of 2×2 subtiles | Diablo, Hellfire, DevilutionX |
 | SOL | The properties of each subtile, e.g. whether it blocks movement, light or missiles | Diablo, Hellfire, DevilutionX |
 | AMP | The automap shape and flags of each tile | Diablo, Hellfire, DevilutionX |
 
-The tool opens CEL, CL2, CLX and PCX files (File > Open), and the other files together with them. DUN files, which
+The tool opens CEL, CL2, CLX and PCX files (File > Open), and the other files together with them. SMK files are only
+written, from the [command line](command-line.md#videos). DUN files, which
 lay out fixed levels from the tiles of a TIL, are edited with the Tiled kit, see
 [Editing DUN Files](../guides/levels/editing-dun-files.md).
 
