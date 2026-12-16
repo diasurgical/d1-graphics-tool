@@ -18,7 +18,7 @@
         <link rel="prev" href="../monsters-and-objects/">
       
       
-        <link rel="next" href="../../sprites/creating-a-sprite/">
+        <link rel="next" href="../using-a-map/">
       
       
         
@@ -1454,10 +1454,48 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
       
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../using-a-map/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Using a Map
+
+    
+  </span>
+  
+  
+
+      </a>
     </li>
   
 
@@ -3167,6 +3205,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#next" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Next
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -3445,9 +3494,8 @@ which can differ from the rest of their kind.</p>
 <p>Every monster uses the room to pick its target when there is more than one: several heroes, or a hero and a Golem. It
 goes for one in its own room first, even if another one is closer. A Golem picks its enemies the same way.</p>
 <h2 id="checking-it-in-the-game">Checking it in the game<a class="headerlink" href="#checking-it-in-the-game" title="Permanent link">&para;</a></h2>
-<p>In a <a href="../../debug-mode/debug-build/">debug build</a> you can see the numbers. Save the map first with File &gt; Save, then
-choose File &gt; Export As, with the type "Diablo map format", and save it in your mod as
-<code>levels/chapel/chapel.dun</code>. Start a game and type in the console:</p>
+<p>In a <a href="../../debug-mode/debug-build/">debug build</a> you can see the numbers. <a href="../using-a-map/#exporting-the-map">Export the
+map</a> to your mod as <code>levels/chapel/chapel.dun</code>. Start a game and type in the console:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">level</span><span class="p">.</span><span class="py">warp</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">chapel</span><span class="se">\\</span><span class="s2">chapel"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">37</span><span class="p">,</span><span class="w"> </span><span class="mi">30</span><span class="p">)</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="nv">dev</span><span class="p">.</span><span class="py">display</span><span class="p">.</span><span class="nf">tileData</span><span class="p">(</span><span class="s2">"dTransVal"</span><span class="p">)</span>
 </code></pre></div>
@@ -3496,6 +3544,8 @@ wall, so it should be faded.</p>
 </tr>
 </tbody>
 </table>
+<h2 id="next">Next<a class="headerlink" href="#next" title="Permanent link">&para;</a></h2>
+<p><a href="../using-a-map/">Using a Map</a> gives the map a place in the game where players can get to it.</p>
 
 
 
