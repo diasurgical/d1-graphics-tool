@@ -157,9 +157,8 @@ goes for one in its own room first, even if another one is closer. A Golem picks
 
 ## Checking it in the game
 
-In a [debug build](../debug-mode/debug-build.md) you can see the numbers. Save the map first with File > Save, then
-choose File > Export As, with the type "Diablo map format", and save it in your mod as
-`levels/chapel/chapel.dun`. Start a game and type in the console:
+In a [debug build](../debug-mode/debug-build.md) you can see the numbers. [Export the
+map](using-a-map.md#exporting-the-map) to your mod as `levels/chapel/chapel.dun`. Start a game and type in the console:
 
 ```lua
 dev.level.warp.map("levels\\chapel\\chapel", 1, 37, 30)
@@ -188,3 +187,7 @@ Start the game again after each change to the map.
 | A wall fades that doesn't hide anything | It has the number of the room in front of it. Move the upper edge of that shape to the foot of the wall |
 | The numbers are one subtile off | The shape was drawn without snapping. X, Y, W and H must be multiples of 32 |
 | A piece of a room has the number of another | A shape overlaps it. [Change the order](#shapes-on-top-of-each-other) |
+
+## Next
+
+[Using a Map](using-a-map.md) gives the map a place in the game where players can get to it.

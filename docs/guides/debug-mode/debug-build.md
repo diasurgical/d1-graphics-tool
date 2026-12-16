@@ -78,7 +78,7 @@ be spawned in the dungeon this way.
 | `dev.towners.talk(name)` | Opens the towner's menu, wherever you are |
 | `dev.level.warp.dungeon(n)` | Goes to dungeon level `n`, `0` for the town |
 | `dev.level.warp.quest(n)` | Goes to a quest level |
-| `dev.level.warp.map(path, dunType, x, y)` | Goes to a level made from a DUN file of your own |
+| `dev.level.warp.map(path, dunType, x, y)` | Goes to a level made from a [DUN file of your own](../levels/using-a-map.md#trying-it) |
 | `dev.level.seed(n)` | Shows the seed that level `n` is generated from |
 | `dev.level.reset(n, seed)` | Makes level `n` again the next time you enter it, from `seed` if given. Not the level you are on |
 | `dev.level.map.reveal()`, `hide()` | Shows or hides the whole automap |

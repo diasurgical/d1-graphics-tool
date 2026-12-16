@@ -37,7 +37,8 @@ squares in the game.
 - The largest map is **40 × 40** tiles, the size of a whole dungeon level. The game can crash on a larger one. A [town
     of your own](../lua/creating-a-town.md#a-map-of-your-own) has its own limit.
 - Small maps are fine. The game fills everything around the map with rock.
-- A map that takes the place of one of the game's must have the same size as the original.
+- A map that takes the [place of one of the game's](using-a-map.md#giving-it-a-place-in-the-game) mostly has to keep the
+    size of the original.
 
 If you don't know yet, start a bit too large. You can change the size later.
 
@@ -191,4 +192,5 @@ These are the IDs of the tiles in their tileset.
 ## Next
 
 Save the map. Continue with [Stamps](stamps.md) to make the walls less uniform and to add a row of arches with shadows,
-then with [Monsters and Objects](monsters-and-objects.md) and [Rooms](rooms.md).
+then with [Monsters and Objects](monsters-and-objects.md) and [Rooms](rooms.md). [Using a Map](using-a-map.md) gets it
+into the game, which you can do at any point.

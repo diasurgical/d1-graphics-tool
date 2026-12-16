@@ -140,8 +140,9 @@ You can't:
 - Change how the random levels are laid out. The game picks megatiles by their number, so a new tileset has to [keep
     them in place](../guides/tilesets/editing-a-tileset.md#keep-the-numbers-in-place).
 - Add dungeon levels, or change which are cathedral, catacombs, caves or hell.
-- Add a map of your own to the dungeon, or a way into one. Only towns can be added, and they have no monsters. A [debug
-    build](../guides/debug-mode/debug-build.md) can open any map, but only for testing.
+- Add a map of your own to the dungeon, or a way into one. It can only [take the place of a map of the
+    game](../guides/levels/using-a-map.md#giving-it-a-place-in-the-game), such as a quest level or an arena. Only towns can
+    be added, and they have no monsters.
 - Move the stairs and the starting point of most quest maps. They are at fixed places, so keep those parts of the map
     where they are.
 
