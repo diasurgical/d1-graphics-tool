@@ -1672,7 +1672,7 @@
   <span class="md-ellipsis">
     
   
-  NPCs
+  Videos
 
     
   </span>
@@ -1685,6 +1685,88 @@
         
           <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
             <label class="md-nav__title" for="__nav_3_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Videos
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/videos/replacing-the-intro/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Replacing the Intro
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  NPCs
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1825,10 +1907,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10" >
         
           
-          <label class="md-nav__link" for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
             
   
   
@@ -1846,8 +1928,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3_9">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_10">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -1988,10 +2070,10 @@
       
         
         
-        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_10" >
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_11" >
         
           
-          <label class="md-nav__link" for="__nav_3_10" id="__nav_3_10_label" tabindex="0">
+          <label class="md-nav__link" for="__nav_3_11" id="__nav_3_11_label" tabindex="0">
             
   
   
@@ -2009,8 +2091,8 @@
           </label>
         
         
-          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_10_label" aria-expanded="false">
-            <label class="md-nav__title" for="__nav_3_10">
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_11_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_11">
               <span class="md-nav__icon md-icon"></span>
               
   
@@ -2607,6 +2689,7 @@ of frames with a WAV file work without it.</p>
 <li><strong>Quality.</strong> From 1 to 100, 75 by default. The original intro takes about 9 MB at that setting, instead of 12 MB. Large
     pictures where everything moves take the most space.</li>
 </ul>
+<p><a href="../../guides/videos/replacing-the-intro/">Replacing the Intro</a> lists the videos of the game and has a complete example.</p>
 <h2 id="special-frames">Special frames<a class="headerlink" href="#special-frames" title="Permanent link">&para;</a></h2>
 <p>The game draws some frames of a separate CEL (<code>l1s.cel</code>, <code>l2s.cel</code>, <code>l5s.cel</code>, <code>towndata/towns.cel</code>) over some subtiles: the arches of the doorways in the dungeons and the tree tops in town. <code>--specials</code> draws them into the exported tiles. Which subtiles get which frame is listed in the <a href="../game-data/">game data</a> for the tilesets of the game, picked by the name of the tileset (<code>town</code>, <code>l1</code>, <code>l2</code> or <code>l5</code>). For other tilesets, pass a map with <code>--specials-map</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>mylevel.pal<span class="w"> </span>mylevel.cel<span class="w"> </span>tiles.png<span class="w"> </span>--isometric<span class="w"> </span>--specials<span class="w"> </span>mylevels.cel<span class="w"> </span>--specials-map<span class="w"> </span>mylevel_specials.txt
