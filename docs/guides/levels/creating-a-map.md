@@ -87,7 +87,8 @@ The new map has one layer, "Tile Layer 1". It is all you need for now.
 - **Don't add a second tile layer.** The DUN file has room for one, and the top one would replace the whole map, also
     where it is empty.
 
-Monsters and objects go on object layers of their own, which you add when you place the first one.
+[Monsters and objects](monsters-and-objects.md) go on object layers of their own, which you add when you place the first
+one.
 
 ## The rooms
 
@@ -189,4 +190,5 @@ These are the IDs of the tiles in their tileset.
 
 ## Next
 
-Save the map. Continue with [Stamps](stamps.md) to make the walls less uniform and to add a row of arches with shadows.
+Save the map. Continue with [Stamps](stamps.md) to make the walls less uniform and to add a row of arches with shadows,
+then with [Monsters and Objects](monsters-and-objects.md).

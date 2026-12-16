@@ -83,3 +83,7 @@ The other buttons work on the stamp that is selected:
     tiles in the map, then click the button. Use pieces of the same size.
 - **Duplicate** makes a copy to change.
 - **Delete** removes the stamp and its file, also one of the kit.
+
+## Next
+
+Continue with [Monsters and Objects](monsters-and-objects.md) to fill the rooms.

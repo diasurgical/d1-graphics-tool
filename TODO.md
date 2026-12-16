@@ -21,18 +21,11 @@ its source files, they go into the [demo mod](#demo-mod).
 
 #### Maps
 
-[Editing DUN Files](docs/guides/levels/editing-dun-files.md), [Creating a Map](docs/guides/levels/creating-a-map.md) and
-[Stamps](docs/guides/levels/stamps.md) cover changing a map of the game and drawing a new one. Continue with that map up
-to seeing it in the game, with screenshots:
+[Editing DUN Files](docs/guides/levels/editing-dun-files.md), [Creating a Map](docs/guides/levels/creating-a-map.md),
+[Stamps](docs/guides/levels/stamps.md) and [Monsters and Objects](docs/guides/levels/monsters-and-objects.md) cover
+changing a map of the game, drawing a new one and filling it. Continue with that map up to seeing it in the game, with
+screenshots:
 
-- Monsters and objects. People always get lost here too, so describe it just as thoroughly, with a screenshot of each step:
-    - Adding an object layer and selecting it, picking a tile in the monster or object tileset, and placing it with
-      Insert Tile. Selecting, moving, copying and deleting what is placed.
-    - Snap to Fine Grid with 2 divisions, and which subtile a monster or object ends up on: the one above the point it
-      is placed at. One monster and one object fit on a subtile.
-    - What goes wrong: the tile layer is selected, so the tools are grayed out or a monster is painted as a tile; no
-      snapping; the tileset isn't in the map; something stands in a wall.
-    - Only the monsters of the game can be placed. A mod changes their rows to get its own there.
 - Rooms in the transparency layer. An advanced part, after the map works in the game:
     - Drawing the shape of each room as a rectangle or polygon in an object layer named "Transparency", snapped to the
       subtiles. The name of the shape is the number of the room, without one it is room 1. Where shapes overlap, the
@@ -50,6 +43,8 @@ to seeing it in the game, with screenshots:
 - Getting it in the game: the path in the mod, trying it with `dev.level.warp.map`, and where a map can be used without
   the console: in place of a map of the game, which keeps its size and entrance, or as a
   [town](docs/guides/lua/creating-a-town.md#a-map-of-your-own). List the maps of the game and where they are used.
+    - Only one `dev.level.warp.map` per game: the next one brings back the monsters and objects of the first, and stops
+      with an error if their graphics aren't loaded.
 
 ### Demo mod
 
