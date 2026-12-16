@@ -289,6 +289,15 @@ void MainWindow::nextPaletteCycle(D1PAL_CYCLE_TYPE type)
     this->m_palWidget->modify();
 }
 
+void MainWindow::lightPalette(D1Pal &litPal, D1PAL_CYCLE_TYPE type, int lightLevel) const
+{
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        // The translated colors are the ones that get darker, so they need the actual palette entry (see setTrn)
+        const quint8 index = this->m_trnUniqueWidget->trn()->getResultingIndex(this->m_trnWidget->trn()->getResultingIndex(i));
+        litPal.setColor(i, this->m_palWidget->pal()->getLitColor(index, type, lightLevel));
+    }
+}
+
 static QString prepareFilePath(QString filePath, const char *filter)
 {
     if (!filePath.isEmpty()) {

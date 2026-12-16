@@ -153,6 +153,18 @@ void LevelCelView::initialize(D1Gfx *g, D1Min *m, D1Til *t, D1Sol *s, D1Amp *a)
     this->til = t;
     this->sol = s;
     this->amp = a;
+
+    // Start with the level of the tileset, Caves stands for all levels without special lighting
+    const QString name = QFileInfo(g->getFilePath()).completeBaseName().toLower();
+    D1PAL_CYCLE_TYPE type = D1PAL_CYCLE_TYPE::CAVES;
+    if (name.startsWith("l4"))
+        type = D1PAL_CYCLE_TYPE::HELL;
+    else if (name.startsWith("l5"))
+        type = D1PAL_CYCLE_TYPE::CRYPT;
+    else if (name.startsWith("l6"))
+        type = D1PAL_CYCLE_TYPE::NEST;
+    this->ui->playComboBox->setCurrentIndex((int)type);
+
     this->update();
 }
 
@@ -1594,10 +1606,21 @@ void LevelCelView::displayFrame()
 
     this->celScene->clear();
 
+    // The light level only applies to the view, so exports and image imports keep the actual colors
+    D1Pal *pal = this->gfx->getPalette();
+    D1Pal litPal;
+    const int lightLevel = this->ui->lightLevelSpinBox->value();
+    if (lightLevel >= 0) {
+        ((MainWindow *)this->window())->lightPalette(litPal, this->levelType(), lightLevel);
+        this->gfx->setPalette(&litPal);
+    }
+
     // Getting the current frame/sub-tile/tile to display
     QImage celFrame = this->gfx->getFrameImage(this->currentFrameIndex);
     QImage subtile = this->min->getSubtileImage(this->currentSubtileIndex);
     QImage tile = this->til->getTileImage(this->currentTileIndex);
+
+    this->gfx->setPalette(pal);
 
     this->tabSubTileWidget->update();
     this->tabTileWidget->update();
@@ -1684,11 +1707,16 @@ void LevelCelView::displayFrame()
     emit this->frameRefreshed();
 }
 
+D1PAL_CYCLE_TYPE LevelCelView::levelType() const
+{
+    return (D1PAL_CYCLE_TYPE)this->ui->playComboBox->currentIndex();
+}
+
 void LevelCelView::playGroup()
 {
     MainWindow *mw = (MainWindow *)this->window();
 
-    mw->nextPaletteCycle((D1PAL_CYCLE_TYPE)this->ui->playComboBox->currentIndex());
+    mw->nextPaletteCycle(this->levelType());
 
     // this->displayFrame();
 }
@@ -2109,6 +2137,18 @@ void LevelCelView::on_stopButton_clicked()
     this->ui->playButton->setEnabled(true);
     this->ui->playDelayEdit->setReadOnly(false);
     this->ui->playComboBox->setEnabled(true);
+}
+
+void LevelCelView::on_playComboBox_currentIndexChanged(int index)
+{
+    // the levels differ in their lighting
+    if (this->ui->lightLevelSpinBox->value() >= 0)
+        this->displayFrame();
+}
+
+void LevelCelView::on_lightLevelSpinBox_valueChanged(int value)
+{
+    this->displayFrame();
 }
 
 void LevelCelView::dragEnterEvent(QDragEnterEvent *event)

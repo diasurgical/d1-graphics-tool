@@ -260,6 +260,55 @@ QColor D1Pal::getDisplayColor(quint8 index)
     return this->colors[this->cycling ? this->cycledIndex(index) : index];
 }
 
+// Where a color of the range [first, last] comes from after rotating the range by steps, down (towards first) or up
+static quint8 rotatedIndex(quint8 index, int first, int last, unsigned steps, bool down)
+{
+    const unsigned count = last - first + 1;
+    const unsigned offset = (index - first + (down ? steps : count - steps % count)) % count;
+    return first + offset;
+}
+
+// The entry the game draws a color with at a light level, the same as the light tables of the game
+static quint8 litIndex(quint8 index, D1PAL_CYCLE_TYPE type, int lightLevel)
+{
+    if (index == 0)
+        return 0;
+
+    if ((type == D1PAL_CYCLE_TYPE::CRYPT || type == D1PAL_CYCLE_TYPE::NEST) && index < 16) {
+        // The lava stays bright, and is never completely black
+        return lightLevel == D1PAL_DARKEST_LIGHT ? 1 : index;
+    }
+    if (lightLevel == D1PAL_DARKEST_LIGHT)
+        return 0;
+    if (type == D1PAL_CYCLE_TYPE::HELL && index < 32) {
+        // The blood walls use the colors 1-16, and again backwards at 31-17
+        const int step = index <= 16 ? index : 32 - index;
+        return 1 + (D1PAL_DARKEST_LIGHT - lightLevel) * step / 16;
+    }
+    // Fully lit tiles are drawn without a light table, except in hell
+    if (lightLevel == 0 && type != D1PAL_CYCLE_TYPE::HELL)
+        return index;
+
+    // Ramps of 16 colors, but the colors 128-159 are ramps of 8
+    const int rampSize = index >= 128 && index < 160 ? 8 : 16;
+    const int rampEnd = index / rampSize * rampSize + rampSize - 1;
+    const int color = index + lightLevel * rampSize / 16;
+    // The white at 255 is not part of its ramp
+    return color > rampEnd || color == 255 ? 0 : color;
+}
+
+QColor D1Pal::getLitColor(quint8 index, D1PAL_CYCLE_TYPE type, int lightLevel) const
+{
+    if (type == D1PAL_CYCLE_TYPE::HELL) {
+        // Hell cycles its light tables instead of the palette
+        if (this->cycling && index >= 1 && index < 32)
+            index = rotatedIndex(index, 1, 31, this->cycleTicks, true);
+        return this->colors[litIndex(index, type, lightLevel)];
+    }
+    const quint8 lit = litIndex(index, type, lightLevel);
+    return this->colors[this->cycling ? this->cycledIndex(lit) : lit];
+}
+
 void D1Pal::setColor(quint8 index, QColor color)
 {
     this->colors[index] = color;
@@ -290,14 +339,6 @@ void D1Pal::cycleColors(D1PAL_CYCLE_TYPE type)
         this->cycleTicks = 0;
     }
     this->cycleTicks++;
-}
-
-// Where a color of the range [first, last] comes from after rotating the range by steps, down (towards first) or up
-static quint8 rotatedIndex(quint8 index, int first, int last, unsigned steps, bool down)
-{
-    const unsigned count = last - first + 1;
-    const unsigned offset = (index - first + (down ? steps : count - steps % count)) % count;
-    return first + offset;
 }
 
 quint8 D1Pal::cycledIndex(quint8 index) const

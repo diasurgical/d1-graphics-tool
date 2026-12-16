@@ -107,6 +107,7 @@ public:
 
 private:
     void update();
+    [[nodiscard]] D1PAL_CYCLE_TYPE levelType() const;
     void collectFrameUsers(int frameIndex, QList<int> &users) const;
     void collectSubtileUsers(int subtileIndex, QList<int> &users) const;
     void insertFrames(IMAGE_FILE_MODE mode, const QStringList &imagefilePaths, bool append);
@@ -167,6 +168,8 @@ private slots:
     void on_playDelayEdit_textChanged(const QString &text);
     void on_playButton_clicked();
     void on_stopButton_clicked();
+    void on_playComboBox_currentIndexChanged(int index);
+    void on_lightLevelSpinBox_valueChanged(int value);
 
     void on_addTileButton_clicked();
     void on_cloneTileButton_clicked();

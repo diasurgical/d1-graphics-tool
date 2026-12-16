@@ -89,6 +89,8 @@ public:
 
     void nextPaletteCycle(D1PAL_CYCLE_TYPE type);
     void resetPaletteCycle();
+    // Set the colors of litPal to what the pixels look like at a light level of the game, see D1Pal::getLitColor
+    void lightPalette(D1Pal &litPal, D1PAL_CYCLE_TYPE type, int lightLevel) const;
     void updateStatusBar(const QString &status, const QString &styleSheet);
 
     QString getLastFilePath();

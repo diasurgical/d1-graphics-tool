@@ -10,6 +10,8 @@
 #define D1PAL_COLORS 256
 #define D1PAL_COLOR_BITS 8
 #define D1PAL_SIZE_BYTES 768
+// The light level at which everything is black, the darkest of the 16 of the game (0 is fully lit)
+#define D1PAL_DARKEST_LIGHT 15
 
 enum class D1PAL_TYPE {
     REGULAR,
@@ -46,6 +48,8 @@ public:
     QColor getColor(quint8);
     // The color as shown while the colors cycle (see cycleColors), otherwise the same as getColor
     QColor getDisplayColor(quint8);
+    // The color as the game draws it at a light level (0-15) on a level of the type, also while the colors cycle
+    QColor getLitColor(quint8 index, D1PAL_CYCLE_TYPE type, int lightLevel) const;
     void setColor(quint8, QColor);
     // Whether the color only fills an entry without a color of its own (the level colors of the built-in palette), so
     // the colors of images must not be matched to it

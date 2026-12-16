@@ -41,6 +41,8 @@ current frame, the current tile and the current megatile. Each has its own row o
 - Click a tile in the megatile to show that tile, and a frame in the tile to show that frame.
 - **Play** cycles the colors of the palette as the level in the dropdown next to it does, see
     [Color Cycling](../guides/palettes/color-cycling.md).
+- **Light** shows the tileset as dark as the game draws it at a light level, see
+    [Lighting](../guides/palettes/the-palette.md#lighting).
 
 Clicking a part also selects it for editing, shown as "Tile mode" or "MegaTile mode" above the view. While it's
 shown, going to another frame puts that frame into the clicked spot of the tile, and going to another tile puts that

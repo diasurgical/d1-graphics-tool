@@ -39,7 +39,10 @@ Select the level's palette first. The preview cycles whatever colors are loaded,
 cathedral palette will cycle shades of gray.
 
 Choose Caves (L3), Hell (L4), Crypt (L5) or Nest (L6) beside Play. Set the delay to 50 ms for normal game speed and
-click Play. The Hell preview uses full brightness.
+click Play. A tileset named like the game's starts with its own level selected.
+
+For a tileset, set **Light** to preview a light level as well, from 0 (fully lit) to 15 (darkest). In Hell, it shows
+the blood shades as the game does even when stopped. With Light off, the Hell preview uses full brightness.
 
 ![The caves tileset with a lava megatile while the colors cycle](../../assets/images/palettes/cycling.png#only-light)
 ![The caves tileset with a lava megatile while the colors cycle](../../assets/images/palettes/cycling-dark.png#only-dark)

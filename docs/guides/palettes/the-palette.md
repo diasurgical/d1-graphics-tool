@@ -60,6 +60,10 @@ shadows near the end. Use shades from the same ramp for a single surface. Mixing
 hue as a light passes over it. See [Tileset colors](../tilesets/how-tilesets-work.md#colors) for more on building
 ramps, and [A High-Contrast Palette](high-contrast-palette.md) for a mod that changes every ramp of a level at once.
 
+To check a palette before trying it in the game, open a tileset and set **Light** below the view to a light level.
+Try a few: a good ramp darkens evenly, without changing hue. Cathedral and catacombs tilesets use Caves (L3) in the
+dropdown next to it, which has the same lighting. Light only changes the view, so exports keep the full colors.
+
 Town has no dynamic lighting, so its local colors don't need ramps. Hell, the crypt and the nest have [special
 lighting rules](color-cycling.md) for some low indices.
 

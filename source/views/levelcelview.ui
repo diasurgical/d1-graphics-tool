@@ -1087,8 +1087,33 @@
           </property>
          </spacer>
         </item>
-        <item row="0" column="12" colspan="5">
+        <item row="0" column="14" colspan="3">
+         <widget class="QSpinBox" name="lightLevelSpinBox">
+          <property name="toolTip">
+           <string>Light level to show the tileset at, from 0 (fully lit) to 15 (darkest), as on the selected level</string>
+          </property>
+          <property name="specialValueText">
+           <string>Light: off</string>
+          </property>
+          <property name="prefix">
+           <string>Light: </string>
+          </property>
+          <property name="minimum">
+           <number>-1</number>
+          </property>
+          <property name="maximum">
+           <number>15</number>
+          </property>
+          <property name="value">
+           <number>-1</number>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="12" colspan="2">
          <widget class="QComboBox" name="playComboBox">
+          <property name="toolTip">
+           <string>Level whose color cycling and lighting to show. Caves also has the lighting of the cathedral and catacombs.</string>
+          </property>
           <property name="minimumSize">
            <size>
             <width>75</width>
