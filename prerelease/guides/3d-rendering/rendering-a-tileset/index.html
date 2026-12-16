@@ -1,0 +1,3482 @@
+
+
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width,initial-scale=1">
+      
+      
+      
+        <link rel="canonical" href="https://diasurgical.github.io/d1-modding-kit/prerelease/guides/3d-rendering/rendering-a-tileset/">
+      
+      
+      
+      
+        <link rel="prev" href="../rendering-an-item/">
+      
+      
+        <link rel="next" href="../../npcs/how-towners-work/">
+      
+      
+        
+      
+      
+      <link rel="icon" href="../../../assets/icon.svg">
+      <meta name="generator" content="zensical-0.1.6">
+    
+    
+      
+        <title>Rendering a Tileset - D1 Graphics Tool</title>
+      
+    
+    
+      
+        
+      
+      <link rel="stylesheet" href="../../../assets/stylesheets/modern/main.66234c7e.min.css">
+      
+        
+          
+        
+        <link rel="stylesheet" href="../../../assets/stylesheets/modern/palette.b60ce83d.min.css">
+      
+      
+      
+
+
+    
+    
+      
+    
+    
+      
+        
+        
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Inter:300,300i,400,400i,500,500i,700,700i%7CJetBrains+Mono:400,400i,700,700i&amp;display=fallback">
+        <style>:root{--md-text-font:"Inter";--md-code-font:"JetBrains Mono"}</style>
+      
+    
+    
+    <script>__md_scope=new URL("../../..",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce((e,t)=>(e<<5)-e+t.charCodeAt(0),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
+    
+      
+
+    
+    
+  </head>
+  
+  
+    
+    
+      
+    
+    
+    
+    
+    <body dir="ltr" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo">
+  
+    
+    <input class="md-toggle" data-md-toggle="drawer" type="checkbox" id="__drawer" autocomplete="off">
+    <input class="md-toggle" data-md-toggle="search" type="checkbox" id="__search" autocomplete="off">
+    <label class="md-overlay" for="__drawer" aria-hidden="true"></label>
+    <div data-md-component="skip">
+      <a href="#__skip" class="md-skip">
+        Skip to content
+      </a>
+    </div>
+    <div data-md-component="announce">
+      
+    </div>
+    
+      <div data-md-color-scheme="default" data-md-component="outdated" hidden>
+        
+      </div>
+    
+    
+      
+
+  
+
+<header class="md-header md-header--shadow" data-md-component="header">
+  <nav class="md-header__inner md-grid" aria-label="Header">
+    <a href="../../.." title="D1 Graphics Tool" class="md-header__button md-logo" aria-label="D1 Graphics Tool" data-md-component="logo">
+      
+  <img src="../../../assets/icon.svg" alt="D1 Graphics Tool">
+
+    </a>
+    <label class="md-header__button md-icon" for="__drawer">
+      
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-menu" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg>
+      <span class="md-visually-hidden">Navigation</span>
+    </label>
+    <div class="md-header__title" data-md-component="header-title">
+      <div class="md-header__ellipsis">
+        <div class="md-header__topic">
+          <span class="md-ellipsis">
+            D1 Graphics Tool
+          </span>
+        </div>
+        <div class="md-header__topic" data-md-component="header-topic">
+          <span class="md-ellipsis">
+            
+              Rendering a Tileset
+            
+          </span>
+        </div>
+      </div>
+    </div>
+    
+      
+        <form class="md-header__option" data-md-component="palette">
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme)" data-md-color-scheme="default" data-md-color-primary="indigo" data-md-color-accent="indigo"  aria-label="Switch to light mode"  type="radio" name="__palette" id="__palette_0">
+    
+      <label class="md-header__button md-icon" title="Switch to light mode" for="__palette_1" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="m14.3 16-.7-2h-3.2l-.7 2H7.8L11 7h2l3.2 9zM20 8.69V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12zm-9.15 3.96h2.3L12 9z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: light)" data-md-color-scheme="default" data-md-color-primary="red" data-md-color-accent="deep-orange"  aria-label="Switch to dark mode"  type="radio" name="__palette" id="__palette_1">
+    
+      <label class="md-header__button md-icon" title="Switch to dark mode" for="__palette_2" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 8a4 4 0 0 0-4 4 4 4 0 0 0 4 4 4 4 0 0 0 4-4 4 4 0 0 0-4-4m0 10a6 6 0 0 1-6-6 6 6 0 0 1 6-6 6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+    
+    
+    
+    <input class="md-option" data-md-color-media="(prefers-color-scheme: dark)" data-md-color-scheme="slate" data-md-color-primary="red" data-md-color-accent="deep-orange"  aria-label="Switch to system preference"  type="radio" name="__palette" id="__palette_2">
+    
+      <label class="md-header__button md-icon" title="Switch to system preference" for="__palette_0" hidden>
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 18c-.89 0-1.74-.2-2.5-.55C11.56 16.5 13 14.42 13 12s-1.44-4.5-3.5-5.45C10.26 6.2 11.11 6 12 6a6 6 0 0 1 6 6 6 6 0 0 1-6 6m8-9.31V4h-4.69L12 .69 8.69 4H4v4.69L.69 12 4 15.31V20h4.69L12 23.31 15.31 20H20v-4.69L23.31 12z"/></svg>
+      </label>
+    
+  
+</form>
+      
+    
+    
+      <script>var palette=__md_get("__palette");if(palette&&palette.color){if("(prefers-color-scheme)"===palette.color.media){var media=matchMedia("(prefers-color-scheme: light)"),input=document.querySelector(media.matches?"[data-md-color-media='(prefers-color-scheme: light)']":"[data-md-color-media='(prefers-color-scheme: dark)']");palette.color.media=input.getAttribute("data-md-color-media"),palette.color.scheme=input.getAttribute("data-md-color-scheme"),palette.color.primary=input.getAttribute("data-md-color-primary"),palette.color.accent=input.getAttribute("data-md-color-accent")}for(var[key,value]of Object.entries(palette.color))document.body.setAttribute("data-md-color-"+key,value)}</script>
+    
+    
+    
+      
+      
+        <label class="md-header__button md-icon" for="__search">
+          
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-search" viewBox="0 0 24 24"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>
+          <span class="md-visually-hidden">Search</span>
+        </label>
+        <div class="md-search" data-md-component="search" role="dialog" aria-label="Search">
+  <button type="button" class="md-search__button">
+    Search
+  </button>
+</div>
+      
+    
+    <div class="md-header__source">
+      
+        <a href="https://github.com/diasurgical/d1-modding-kit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    diasurgical/d1-modding-kit
+  </div>
+</a>
+      
+    </div>
+  </nav>
+  
+</header>
+    
+    <div class="md-container" data-md-component="container">
+      
+      
+        
+          
+        
+      
+      <main class="md-main" data-md-component="main">
+        <div class="md-main__inner md-grid">
+          
+            
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                <div class="md-sidebar__scrollwrap">
+                  <div class="md-sidebar__inner">
+                    
+
+
+
+<nav class="md-nav md-nav--primary" aria-label="Navigation" data-md-level="0">
+  <label class="md-nav__title" for="__drawer">
+    <a href="../../.." title="D1 Graphics Tool" class="md-nav__button md-logo" aria-label="D1 Graphics Tool" data-md-component="logo">
+      
+  <img src="../../../assets/icon.svg" alt="D1 Graphics Tool">
+
+    </a>
+    D1 Graphics Tool
+  </label>
+  
+    <div class="md-nav__source">
+      <a href="https://github.com/diasurgical/d1-modding-kit" title="Go to repository" class="md-source" data-md-component="source">
+  <div class="md-source__icon md-icon">
+    
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2026 Fonticons, Inc.--><path fill="currentColor" d="M439.6 236.1 244 40.5c-5.4-5.5-12.8-8.5-20.4-8.5s-15 3-20.4 8.4L162.5 81l51.5 51.5c27.1-9.1 52.7 16.8 43.4 43.7l49.7 49.7c34.2-11.8 61.2 31 35.5 56.7-26.5 26.5-70.2-2.9-56-37.3L240.3 199v121.9c25.3 12.5 22.3 41.8 9.1 55-6.4 6.4-15.2 10.1-24.3 10.1s-17.8-3.6-24.3-10.1c-17.6-17.6-11.1-46.9 11.2-56v-123c-20.8-8.5-24.6-30.7-18.6-45L142.6 101 8.5 235.1C3 240.6 0 247.9 0 255.5s3 15 8.5 20.4l195.6 195.7c5.4 5.4 12.7 8.4 20.4 8.4s15-3 20.4-8.4l194.7-194.7c5.4-5.4 8.4-12.8 8.4-20.4s-3-15-8.4-20.4"/></svg>
+  </div>
+  <div class="md-source__repository">
+    diasurgical/d1-modding-kit
+  </div>
+</a>
+    </div>
+  
+  <ul class="md-nav__list" data-md-scrollfix>
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../.." class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Home
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_2" id="__nav_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Getting Started
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Getting Started
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/installation/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Installation
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/main-window/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Main Window
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/opening-mpq/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Opening an MPQ
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/opening-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Opening Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/exporting/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Exporting
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/mod-setup/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Setting Up for Modding
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3" id="__nav_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Guides
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_3_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Guides
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_1" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_1" id="__nav_3_1_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fonts and UI
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_1_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_1">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Fonts and UI
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fonts/importing-a-font/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Importing a Font
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fonts/restoring-original-fonts/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Restoring the Original Menu Fonts
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../fonts/creating-a-load-screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Load Screen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_2" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_2" id="__nav_3_2_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tilesets
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_2_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_2">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Tilesets
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tilesets/how-tilesets-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How Tilesets Work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tilesets/creating-a-tileset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Tileset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tilesets/updating-from-a-sheet/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Updating a Tileset from a Sheet
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tilesets/editing-a-tileset/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Editing a Tileset
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tilesets/tileset-properties/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Tileset Properties
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../tilesets/special-frames/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Special Frames
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_3" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_3" id="__nav_3_3_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Palettes
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_3_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_3">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Palettes
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/the-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/color-cycling/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Color Cycling
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/trn-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Working with TRN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../palettes/high-contrast-palette/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  A High-Contrast Palette
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_4" id="__nav_3_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Levels
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Levels
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../levels/editing-dun-files/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Editing DUN Files
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_5" id="__nav_3_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Sprites
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Sprites
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sprites/creating-a-sprite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Sprite
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sprites/editing-a-sprite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Editing a Sprite
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sprites/items-and-players/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Items and Player Graphics
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../sprites/shadows/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Fake Sprite Shadows
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--active md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_6" checked>
+        
+          
+          <label class="md-nav__link" for="__nav_3_6" id="__nav_3_6_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  3D Rendering
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_6_label" aria-expanded="true">
+            <label class="md-nav__title" for="__nav_3_6">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  3D Rendering
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../camera-and-light/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Camera and Light
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rendering-a-monster/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rendering a Monster
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../rendering-an-item/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rendering an Item or Object
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+    
+  
+  
+  
+    <li class="md-nav__item md-nav__item--active">
+      
+      
+      
+      
+        
+      
+      
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rendering a Tileset
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
+      <a href="././" class="md-nav__link md-nav__link--active">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rendering a Tileset
+
+    
+  </span>
+  
+  
+
+      </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#planning-the-tileset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Planning the tileset
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-megatile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The megatile
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building the blocks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building the blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cutting-the-walls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cutting the walls
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Materials
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#combining-them-on-the-timeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Combining them on the timeline
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Combining them on the timeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The collections
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-rock-around-the-rooms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The rock around the rooms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shadows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shadows
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rendering
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rendering">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-megatile-is-cut" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How a megatile is cut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#making-the-tileset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Making the tileset
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setting-the-properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Setting the properties
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-it-in-the-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Using it in the game
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Using it in the game">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#with-a-map-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        With a map of your own
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#replacing-the-cathedral" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Replacing the cathedral
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_7" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_7" id="__nav_3_7_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  NPCs
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_7_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_7">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  NPCs
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../npcs/how-towners-work/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  How Towners Work
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../npcs/moving-a-towner/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Moving a Towner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../npcs/animation-order/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Animation Order
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../npcs/replacing-a-towner-sprite/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Replacing a Towner's Sprite
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_8" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_8" id="__nav_3_8_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lua
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_8_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_8">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Lua
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/first-steps/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  First Steps with Lua
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/towner-dialog-option/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Adding a Dialog Option to a Towner
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/reacting-to-events/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reacting to Game Events
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/creating-a-town/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Town
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_3_9" >
+        
+          
+          <label class="md-nav__link" for="__nav_3_9" id="__nav_3_9_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Debug Mode
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="2" aria-labelledby="__nav_3_9_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_3_9">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Debug Mode
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../debug-mode/debug-build/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Debug Build
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../debug-mode/testing-with-the-console/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Testing Mods with the Console
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_4" >
+        
+          
+          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Reference
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_4">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Reference
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/file-formats/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  File Formats
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/command-line/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Command Line
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/game-data/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Game Data
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../reference/lua-api/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Lua API
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    
+    
+    
+    
+    
+    <li class="md-nav__item md-nav__item--nested">
+      
+        
+        
+        <input class="md-nav__toggle md-toggle " type="checkbox" id="__nav_5" >
+        
+          
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="0">
+            
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Development
+
+    
+  </span>
+  
+  
+
+            <span class="md-nav__icon md-icon"></span>
+          </label>
+        
+        
+          <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+            <label class="md-nav__title" for="__nav_5">
+              <span class="md-nav__icon md-icon"></span>
+              
+  
+  Development
+
+            </label>
+            <ul class="md-nav__list" data-md-scrollfix>
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/building/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Building from Source
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../development/contributing/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Contributing
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+            </ul>
+          </nav>
+        
+      
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../changelog/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Changelog
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+  </ul>
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+            
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                <div class="md-sidebar__scrollwrap">
+                  
+                    
+                    
+                    
+                      
+                    
+                    
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
+                  
+                  <div class="md-sidebar__inner">
+                    
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#planning-the-tileset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Planning the tileset
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-megatile" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The megatile
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#building-the-blocks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Building the blocks
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Building the blocks">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#cutting-the-walls" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Cutting the walls
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#materials" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Materials
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#combining-them-on-the-timeline" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Combining them on the timeline
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Combining them on the timeline">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#the-collections" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The collections
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#the-rock-around-the-rooms" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The rock around the rooms
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#shadows" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Shadows
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#rendering" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Rendering
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Rendering">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#how-a-megatile-is-cut" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        How a megatile is cut
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#making-the-tileset" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Making the tileset
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#setting-the-properties" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Setting the properties
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#using-it-in-the-game" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Using it in the game
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="Using it in the game">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#with-a-map-of-your-own" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        With a map of your own
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#replacing-the-cathedral" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Replacing the cathedral
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+    </ul>
+  
+</nav>
+                  </div>
+                </div>
+              </div>
+            
+          
+          
+            <div class="md-content" data-md-component="content">
+              
+              <article class="md-content__inner md-typeset">
+                <a id="__skip" tabindex="-1"></a>
+                
+                  
+
+  
+    <a href="https://github.com/diasurgical/d1-modding-kit/edit/master/docs/guides/3d-rendering/rendering-a-tileset.md" title="Edit this page" class="md-content__button md-icon" rel="edit">
+      
+      <span aria-hidden="true">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-file-pen" viewBox="0 0 24 24"><path d="M12.659 22H18a2 2 0 0 0 2-2V8a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 14 2H6a2 2 0 0 0-2 2v9.34"/><path d="M14 2v5a1 1 0 0 0 1 1h5M10.378 12.622a1 1 0 0 1 3 3.003L8.36 20.637a2 2 0 0 1-.854.506l-2.867.837a.5.5 0 0 1-.62-.62l.836-2.869a2 2 0 0 1 .506-.853z"/></svg>
+      </span>
+      <span class="md-visually-hidden">Edit this page</span>
+    </a>
+  
+  
+
+
+<h1 id="rendering-a-tileset">Rendering a Tileset<a class="headerlink" href="#rendering-a-tileset" title="Permanent link">&para;</a></h1>
+<p>This guide turns 3D models of walls and floors into the megatiles of a level: building a few blocks, combining them on
+the timeline, cutting the renders into a sheet and making a tileset of it. Read <a href="../../tilesets/how-tilesets-work/">How Tilesets
+Work</a> first, as it explains frames, subtiles and megatiles.</p>
+<p>You need Blender 5.0 or later and, from the
+<a href="https://github.com/diasurgical/d1-modding-kit/tree/master/modeling">modeling folder</a>, these files:</p>
+<ul>
+<li><code>tileset.blend</code>, a small dungeon of 26 megatiles with the <a href="../camera-and-light/">camera and light</a> of the game. Use it
+    to try the steps below, and replace its blocks with your own.</li>
+<li><code>render-tileset.py</code>, which renders the megatiles and cuts them. It is also included in <code>tileset.blend</code>.</li>
+</ul>
+<p><img alt="The hero under an arch between two rooms, all made from the blocks of the sample" src="../../../assets/images/3d-rendering/tileset-in-game.png" /></p>
+<h2 id="planning-the-tileset">Planning the tileset<a class="headerlink" href="#planning-the-tileset" title="Permanent link">&para;</a></h2>
+<p>The cathedral has 206 megatiles, but you don't have to make that many. Decide first what the level needs.</p>
+<table>
+<thead>
+<tr>
+<th>What you make</th>
+<th>Megatiles</th>
+<th>What to know</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A map of your own, as a <a href="../../levels/editing-dun-files/">DUN file</a> or a <a href="../../lua/creating-a-town/#a-map-of-your-own">town</a></td>
+<td>Only the ones your map uses</td>
+<td>You place every megatile yourself</td>
+</tr>
+<tr>
+<td>Another look for one of the game's levels</td>
+<td>About 37 for the cathedral, with the same numbers. The rest can be <a href="#replacing-the-cathedral">copies</a></td>
+<td>The game generates the levels, so no programming is needed</td>
+</tr>
+<tr>
+<td>A new kind of random level</td>
+<td>Your choice</td>
+<td>Needs a level generator of its own, in the code of the game</td>
+</tr>
+</tbody>
+</table>
+<p>Even for a map of your own, it helps to follow the order of an existing tileset. The sample does: its megatiles 1 to 24
+are the ones of the cathedral, so you can compare the two, and a map made for one works with the other.</p>
+<p>Export the original as a reference with <a href="../../../getting-started/exporting/#tilesets">Type set to 2.5D
+MegaTile</a>, and keep it next to your render.</p>
+<h2 id="the-megatile">The megatile<a class="headerlink" href="#the-megatile" title="Permanent link">&para;</a></h2>
+<p>In <code>tileset.blend</code>, one unit is one subtile. That makes a megatile 2 by 2 units, and it lies around the center of the
+scene. This is different from the other samples, where one unit is one meter. A hero is about 1.6 units tall here.</p>
+<p><img alt="A megatile from above: the V wall runs through the top and left subtiles, the H wall through the top and right ones. The V wall is cut at 45 degrees in the middle of the top subtile" src="../../../assets/images/3d-rendering/tileset-plan.png" /></p>
+<p>Walls don't stand on the edge between two megatiles. They run through the middle of the subtiles along the two edges at
+the back:</p>
+<ul>
+<li>The <strong>vertical</strong> wall (V) runs through the top and left subtiles, along X = -0.5.</li>
+<li>The <strong>horizontal</strong> wall (H) runs through the top and right subtiles, along Y = 0.5.</li>
+<li>Both meet in the middle of the <strong>top</strong> subtile, at (-0.5, 0.5). Corners, ends and pillars stand there.</li>
+<li>The bottom subtile is always floor.</li>
+</ul>
+<p>The walls at the front of a room belong to the next megatiles.</p>
+<p>Some sizes that work:</p>
+<table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Units</th>
+<th>Pixels</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Thickness of a wall</td>
+<td>0.3 to 0.5</td>
+<td></td>
+</tr>
+<tr>
+<td>Height of a wall</td>
+<td>2.25</td>
+<td>88</td>
+</tr>
+<tr>
+<td>Highest point that fits in 160 pixels, above the walls</td>
+<td>3.4</td>
+<td>133</td>
+</tr>
+<tr>
+<td>Width of an archway</td>
+<td>1.35</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>A wall has to repeat every 2 units, or it doesn't join the next one. The same goes for the floor, in both directions.</p>
+<h2 id="building-the-blocks">Building the blocks<a class="headerlink" href="#building-the-blocks" title="Permanent link">&para;</a></h2>
+<p>You don't need a model for each megatile. Build the parts once and combine them:</p>
+<p><img alt="The blocks of the sample: a wall and an arch in both directions, a pier, a pillar, and the neighbors" src="../../../assets/images/3d-rendering/tileset-blocks.png" /></p>
+<table>
+<thead>
+<tr>
+<th>Block</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>V wall</code>, <code>H wall</code></td>
+<td>A wall in each direction. They can't be the same render turned around, since the light comes from one side.</td>
+</tr>
+<tr>
+<td><code>V arch</code>, <code>H arch</code></td>
+<td>The same with a passage.</td>
+</tr>
+<tr>
+<td><code>Pier</code></td>
+<td>The end or the corner of a wall.</td>
+</tr>
+<tr>
+<td><code>Pillar</code></td>
+<td>A freestanding one.</td>
+</tr>
+<tr>
+<td><code>V neighbor</code>, <code>H neighbor</code></td>
+<td>The walls that come out of the megatiles behind this one.</td>
+</tr>
+<tr>
+<td><code>Floor</code></td>
+<td>The ground. It is larger than the megatile, so its edges are never seen.</td>
+</tr>
+<tr>
+<td><code>Rock</code></td>
+<td>The solid ground around the rooms, see <a href="#the-rock-around-the-rooms">below</a>.</td>
+</tr>
+</tbody>
+</table>
+<p>Doors, grates, windows and stairs are further blocks of the same kind.</p>
+<h3 id="cutting-the-walls">Cutting the walls<a class="headerlink" href="#cutting-the-walls" title="Permanent link">&para;</a></h3>
+<p>A wall continues in the next megatile, so it has to stop somewhere. Cut it in the middle of the top subtile, at 45° to
+the wall. That is the direction the camera looks in, so the cut is a straight vertical line in the image, and the pieces
+of two megatiles join without a seam. Two walls cut like this also form a clean corner.</p>
+<ol>
+<li>Model the wall longer than needed, so it passes through the top subtile on one side and leaves the image on the
+    other.</li>
+<li>In Edit Mode, select everything and choose Mesh &gt; Bisect. Draw any line, then open the panel in the lower left
+    corner.</li>
+<li>Set the plane point to the middle of the top subtile and the plane normal to (1, 1, 0). Turn on Clear Outer to keep
+    the V wall, or Clear Inner to keep the H wall.</li>
+</ol>
+<p>Do the same to a copy of the wall and keep the other side: that is the neighbor. Set the origin of all blocks to the
+middle of the top subtile, so that they share one location.</p>
+<h3 id="materials">Materials<a class="headerlink" href="#materials" title="Permanent link">&para;</a></h3>
+<ul>
+<li>Use a few colors, each clearly different from the others. The level has room for <a href="../../palettes/the-palette/">eight ramps of 16
+    shades</a>, and every color needs one.</li>
+<li>Don't make things too bright. The walls and floors of the game are at about half brightness, so the heroes and items
+    stand out.</li>
+<li>Model the larger stones instead of painting them on. At 45 pixels per unit, an edge that catches the light shows up
+    better than a texture.</li>
+<li>Set the color space of image textures to Non-Color. See <a href="../camera-and-light/#colors">Colors</a> for why.</li>
+</ul>
+<h2 id="combining-them-on-the-timeline">Combining them on the timeline<a class="headerlink" href="#combining-them-on-the-timeline" title="Permanent link">&para;</a></h2>
+<p>Each megatile has a frame on the timeline: frame 1 is megatile 1. The blocks it uses are moved in front of the camera at
+that frame, and the others are parked out of view.</p>
+<ol>
+<li>Go to the frame of the megatile.</li>
+<li>Move the blocks it needs to the top subtile, at (-0.5, 0.5, 0), and the others far enough away that their shadow
+    doesn't reach it.</li>
+<li>Add a key for the location (press K and choose Location).</li>
+<li>Select the keys in the Dope Sheet and set Key &gt; Interpolation Mode to Constant, so the blocks jump instead of
+    sliding.</li>
+<li>Set the end of the frame range to the number of megatiles.</li>
+</ol>
+<p>Timeline markers are handy as names. These are the megatiles of the sample:</p>
+<table>
+<thead>
+<tr>
+<th>Megatile</th>
+<th>Blocks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 V wall</td>
+<td>V wall, V neighbor</td>
+</tr>
+<tr>
+<td>2 H wall</td>
+<td>H wall, H neighbor</td>
+</tr>
+<tr>
+<td>3 Corner</td>
+<td>Pier, both neighbors</td>
+</tr>
+<tr>
+<td>4 Both walls</td>
+<td>V wall, H wall</td>
+</tr>
+<tr>
+<td>5 Both arches</td>
+<td>V arch, H arch</td>
+</tr>
+<tr>
+<td>6, 7 End of a wall</td>
+<td>V wall or H wall, Pier</td>
+</tr>
+<tr>
+<td>8, 9 End of an arch</td>
+<td>V arch or H arch, Pier</td>
+</tr>
+<tr>
+<td>10</td>
+<td>V wall, H arch</td>
+</tr>
+<tr>
+<td>11, 12 Arch</td>
+<td>V arch, V neighbor or H arch, H neighbor</td>
+</tr>
+<tr>
+<td>13 Floor</td>
+<td></td>
+</tr>
+<tr>
+<td>14</td>
+<td>V arch, H wall</td>
+</tr>
+<tr>
+<td>15 Pillar</td>
+<td>Pillar</td>
+</tr>
+<tr>
+<td>16, 17 End of a wall that comes from behind</td>
+<td>Pier, V neighbor or H neighbor</td>
+</tr>
+<tr>
+<td>18 to 24</td>
+<td>Rock with the top of the walls</td>
+</tr>
+<tr>
+<td>25, 26</td>
+<td>Floor with the shadow of an arch</td>
+</tr>
+</tbody>
+</table>
+<p>Megatiles 1 to 17 also have the floor. To add one, go to the next free frame and repeat the steps.</p>
+<h3 id="the-collections">The collections<a class="headerlink" href="#the-collections" title="Permanent link">&para;</a></h3>
+<p>The script has to know what each object is. Put it in one of these collections:</p>
+<table>
+<thead>
+<tr>
+<th>Collection</th>
+<th>What is in it</th>
+<th>What the script does with it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Floor</code></td>
+<td>The ground</td>
+<td>Only uses the part inside the megatile</td>
+</tr>
+<tr>
+<td><code>Rock</code></td>
+<td>The ground around the rooms</td>
+<td>The same, 64 pixels higher</td>
+</tr>
+<tr>
+<td><code>Arches</code></td>
+<td>What the player can walk under</td>
+<td>Puts the part over the passage in a <a href="../../tilesets/special-frames/">special frame</a></td>
+</tr>
+<tr>
+<td><code>Neighbors</code></td>
+<td>Walls of the megatiles behind</td>
+<td>Only uses their foot, where it stands on this megatile</td>
+</tr>
+<tr>
+<td>Any other</td>
+<td>Walls, piers, pillars</td>
+<td>Uses all of it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="the-rock-around-the-rooms">The rock around the rooms<a class="headerlink" href="#the-rock-around-the-rooms" title="Permanent link">&para;</a></h3>
+<p>The space between the rooms is filled with solid ground, seen from above. In the cathedral it is 64 pixels higher than
+the floor, which is 1.63 units, and hides all but the top of the walls at the front of a room. The megatiles 18 to 24
+are walls, corners and ends like the ones above, with <code>Rock</code> in place of <code>Floor</code>.</p>
+<p>The game fills the rest of a cathedral map with megatile 22, so always make that one.</p>
+<h3 id="shadows">Shadows<a class="headerlink" href="#shadows" title="Permanent link">&para;</a></h3>
+<p>The light comes from the front right, so shadows fall up and to the left, often on the megatile behind. The shadow
+of a solid wall is hidden by the wall itself, but one that falls through an arch is seen on the other side. It needs a
+floor megatile of its own.</p>
+<p>To render one, place a copy of the arch where it would be in the next megatile, 2 units further along X or -Y. Then turn
+off Ray Visibility &gt; Camera under Visibility in its Object properties: the arch disappears and the shadow stays. These
+are <code>V arch shadow</code> and <code>H arch shadow</code> in the sample, used by megatiles 25 and 26.</p>
+<p>The cathedral has its shadow floors at 139 to 154, and its level generator places them.</p>
+<h2 id="rendering">Rendering<a class="headerlink" href="#rendering" title="Permanent link">&para;</a></h2>
+<ol>
+<li>Set the output path in the Output properties to an empty folder.</li>
+<li>Open the Scripting workspace and press Run Script (the play button) on <code>render-tileset.py</code>.</li>
+</ol>
+<p>Or without opening Blender:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>blender<span class="w"> </span>-b<span class="w"> </span>tileset.blend<span class="w"> </span>-o<span class="w"> </span>/path/to/output/<span class="w"> </span>-P<span class="w"> </span>render-tileset.py
+</code></pre></div>
+<p>You get:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>output/
+<a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>  megatiles/     the render of each megatile, to check them
+<a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a>  sheet.png      the flat megatiles, four per row
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a>  specials.png   the special frames, side by side
+</code></pre></div>
+<p>The script also lists which subtiles the special frames belong to:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a>specials.png frame 1: left of 5, left of 8, left of 11, left of 14
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a>specials.png frame 2: right of 5, right of 9, right of 10, right of 12
+</code></pre></div>
+<p><img alt="The first megatiles of the sheet, each as its top, right, left and bottom subtile" src="../../../assets/images/3d-rendering/tileset-sheet.png" /></p>
+<p>The resolution is 128 by 192: a megatile is 32 pixels higher than its subtiles. For a tileset with subtiles of 256
+pixels, like the ones of the town, set it to 128 by 288.</p>
+<h3 id="how-a-megatile-is-cut">How a megatile is cut<a class="headerlink" href="#how-a-megatile-is-cut" title="Permanent link">&para;</a></h3>
+<p>The rest of this guide doesn't need this, but you do if you use another 3D program, or want to cut something by hand in
+a paint program.</p>
+<p><img alt="Megatiles 1 and 11 as rendered, and the subtiles cut from them. The arch over the left subtile is in a special frame" src="../../../assets/images/3d-rendering/tileset-cut.png" /></p>
+<p>The camera shows 128 pixels for the 2.83 units across a megatile, with the middle of it 32 pixels above the bottom
+edge. Each subtile is an area of 64 by 160 pixels, with its upper left corner here:</p>
+<table>
+<thead>
+<tr>
+<th>Subtile</th>
+<th>X</th>
+<th>Y</th>
+<th>Keep above the floor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Top</td>
+<td>32</td>
+<td>0</td>
+<td>Everything that belongs to this megatile</td>
+</tr>
+<tr>
+<td>Right</td>
+<td>64</td>
+<td>16</td>
+<td>The right half</td>
+</tr>
+<tr>
+<td>Left</td>
+<td>0</td>
+<td>16</td>
+<td>The left half</td>
+</tr>
+<tr>
+<td>Bottom</td>
+<td>32</td>
+<td>32</td>
+<td>Nothing</td>
+</tr>
+</tbody>
+</table>
+<p>Of the floor, keep the diamond at the bottom: 31 rows that are 4, 8, 12 and so on up to 64 pixels wide, and back to 4.
+Everything else becomes transparent.</p>
+<ul>
+<li>Walls that continue into the megatile behind are only kept on the diamond. By hand, erase the right half of the top
+    subtile above it for a V wall, and the left half for an H wall.</li>
+<li>The part of an arch over the left or right subtile goes into a special frame, and the subtile only keeps the floor.
+    Otherwise the arch would be drawn behind the player.</li>
+</ul>
+<p>Everything above the floor in the middle of the megatile goes to the top subtile, so tall things have to stand there or
+along the walls. One on the bottom subtile, or in the inner half of the right and left ones, would be drawn behind a
+player who is standing behind it. Cut those by hand, or keep them low. Often an
+<a href="../rendering-an-item/#objects-in-the-dungeon">object</a> is the better choice.</p>
+<h2 id="making-the-tileset">Making the tileset<a class="headerlink" href="#making-the-tileset" title="Permanent link">&para;</a></h2>
+<p>Convert the sheet on the <a href="../../../reference/command-line/">command line</a>, which also makes a palette from its colors:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>output/sheet.png<span class="w"> </span>mylevel/mylevel.cel<span class="w"> </span>--tiles<span class="w"> </span><span class="m">26</span>
+<a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a>D1GraphicsTool<span class="w"> </span>convert<span class="w"> </span>-p<span class="w"> </span>mylevel/mylevel.pal<span class="w"> </span>--frames<span class="w"> </span><span class="m">2</span><span class="w"> </span>output/specials.png<span class="w"> </span>mylevel/mylevels.cel
+</code></pre></div>
+<p>The number after <code>--tiles</code> is that of the megatiles, and the one after <code>--frames</code> that of the special frames. Both were
+printed by the script.</p>
+<p>To use a palette you already have, choose File &gt; Import &gt; Tileset Sheet and File &gt; Import &gt; Sprite Sheet instead. See
+<a href="../../tilesets/creating-a-tileset/#importing-the-sheet">Creating a Tileset</a>.</p>
+<p>Then open <code>mylevel.cel</code> and go through the megatiles:</p>
+<p><img alt="Megatile 4 of the sample in the main window, with the palette made from the sheet" src="../../../assets/images/3d-rendering/tileset-imported.png#only-light" />
+<img alt="Megatile 4 of the sample in the main window, with the palette made from the sheet" src="../../../assets/images/3d-rendering/tileset-imported-dark.png#only-dark" /></p>
+<ul>
+<li>The 26 megatiles of the sample use only 42 different subtiles. If you get many more, walls that should be the same
+    aren't. Check that each block is at exactly the same place in every megatile.</li>
+<li>If a surface is blotchy, two colors are competing for it. Make the material plainer, or closer to one of the others.</li>
+<li>Try the Light setting to see how it looks further away from the player.</li>
+</ul>
+<h2 id="setting-the-properties">Setting the properties<a class="headerlink" href="#setting-the-properties" title="Permanent link">&para;</a></h2>
+<p>A new tileset has no properties yet: players walk through the walls. <a href="../../tilesets/tileset-properties/">Tileset
+Properties</a> explains the flags. Go through the subtiles with the Tiles row and set
+them in the Tile properties tab. For the sample:</p>
+<table>
+<thead>
+<tr>
+<th>Subtiles</th>
+<th>What they are</th>
+<th>Solid, Block light, Block missile, Transparent</th>
+<th>Also</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2, 4, 7, 11, 12, 20, 37–42</td>
+<td>Floor, also below the arches</td>
+<td>None</td>
+<td></td>
+</tr>
+<tr>
+<td>1, 13, 17</td>
+<td>Top of a V wall</td>
+<td>All</td>
+<td>Left masked</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Left of a V wall</td>
+<td>All</td>
+<td>Left masked, Allow trap</td>
+</tr>
+<tr>
+<td>5, 14, 21</td>
+<td>Top of an H wall</td>
+<td>All</td>
+<td>Right masked</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Right of an H wall</td>
+<td>All</td>
+<td>Right masked, Allow trap</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Top of both walls</td>
+<td>All</td>
+<td>Left masked, Right masked</td>
+</tr>
+<tr>
+<td>8, 10, 15, 16, 18, 19, 23, 24</td>
+<td>Piers and the top of arches</td>
+<td>All</td>
+<td></td>
+</tr>
+<tr>
+<td>22</td>
+<td>Pillar</td>
+<td>All but Block light</td>
+<td></td>
+</tr>
+<tr>
+<td>25–36</td>
+<td>Rock</td>
+<td>All</td>
+<td></td>
+</tr>
+</tbody>
+</table>
+<p>In the MegaTile properties tab, set the <a href="../../tilesets/tileset-properties/#automap">automap</a> of each megatile:</p>
+<table>
+<thead>
+<tr>
+<th>Megatile</th>
+<th>Type</th>
+<th>Flags</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 11</td>
+<td>Vertical wall</td>
+<td>Vertical Arch for 11</td>
+</tr>
+<tr>
+<td>2, 12</td>
+<td>Horizontal wall</td>
+<td>Horizontal Arch for 12</td>
+</tr>
+<tr>
+<td>3, 16, 17</td>
+<td>Corner</td>
+<td></td>
+</tr>
+<tr>
+<td>4, 5, 10, 14</td>
+<td>Wall intersection</td>
+<td>Arch for the sides that have one</td>
+</tr>
+<tr>
+<td>6, 8</td>
+<td>Vertical wall ending</td>
+<td>Vertical Arch for 8</td>
+</tr>
+<tr>
+<td>7, 9</td>
+<td>Horizontal wall ending</td>
+<td>Horizontal Arch for 9</td>
+</tr>
+<tr>
+<td>13, 25, 26</td>
+<td>None</td>
+<td></td>
+</tr>
+<tr>
+<td>15</td>
+<td>Pillar</td>
+<td></td>
+</tr>
+<tr>
+<td>18 to 24</td>
+<td>Like 1, 2, 3, 4, 13, 6 and 7</td>
+<td>Dirt</td>
+</tr>
+</tbody>
+</table>
+<p>Save the tileset when you're done. After rendering it again, use <a href="../../tilesets/updating-from-a-sheet/">Tileset &gt; Update from
+Sheet</a> instead of importing it, so you keep all of this.</p>
+<h2 id="using-it-in-the-game">Using it in the game<a class="headerlink" href="#using-it-in-the-game" title="Permanent link">&para;</a></h2>
+<h3 id="with-a-map-of-your-own">With a map of your own<a class="headerlink" href="#with-a-map-of-your-own" title="Permanent link">&para;</a></h3>
+<p>Save the files under the names of the tileset they replace in your <a href="../../../getting-started/mod-setup/">mod folder</a>:
+<code>levels/l1data/l1.cel</code> with its MIN, TIL, SOL and AMP for the cathedral, the special frames as <code>l1s.cel</code>, and the
+palette as <code>l1_1.pal</code> to <code>l1_4.pal</code>. Make a map from the megatiles in <a href="../../levels/editing-dun-files/">Tiled</a>.</p>
+<p>In a <a href="../../debug-mode/debug-build/">debug build</a>, this takes you to the map <code>mymod/levels/l1data/myroom.dun</code>. <code>1</code> is the
+cathedral, and the last two numbers are where you arrive:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="nv">dev</span><span class="p">.</span><span class="py">level</span><span class="p">.</span><span class="py">warp</span><span class="p">.</span><span class="nf">map</span><span class="p">(</span><span class="s2">"levels</span><span class="se">\\</span><span class="s2">l1data</span><span class="se">\\</span><span class="s2">myroom"</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">32</span><span class="p">,</span><span class="w"> </span><span class="mi">34</span><span class="p">)</span>
+</code></pre></div>
+<p>This replaces the cathedral everywhere, so the normal levels don't work until you <a href="#replacing-the-cathedral">complete the
+tileset</a>. A
+<a href="../../lua/creating-a-town/#a-map-of-your-own">town</a> can have a tileset of its own next to the others.</p>
+<p>The game picks the special frames by the <a href="../../tilesets/special-frames/#which-subtiles-get-them">number of the subtile</a>.
+In the cathedral, 12 gets frame 1 and 11 gets frame 2. In the sample they have the same numbers, because its first
+megatiles are in the same order. If yours differ, put the arches in the same place in the order, or the frames don't
+show up where they should.</p>
+<h3 id="replacing-the-cathedral">Replacing the cathedral<a class="headerlink" href="#replacing-the-cathedral" title="Permanent link">&para;</a></h3>
+<p>The level generator of the cathedral uses 100 of the 206 megatiles, and most of those are the same wall or floor with
+other bricks, cracks or shadows. These 37 are enough for a complete, if plain, cathedral:</p>
+<table>
+<thead>
+<tr>
+<th>Megatiles</th>
+<th>What they are</th>
+<th>In the sample</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1–24</td>
+<td>Walls, arches, pillar, floor and rock</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>25, 26</td>
+<td>A door in a V wall and in an H wall</td>
+<td>No</td>
+</tr>
+<tr>
+<td>175, 176</td>
+<td>The same doors when they are open</td>
+<td>No</td>
+</tr>
+<tr>
+<td>57–60</td>
+<td>Stairs down, 2 by 2 megatiles</td>
+<td>No</td>
+</tr>
+<tr>
+<td>63–66</td>
+<td>Stairs up, 2 by 2 megatiles</td>
+<td>No</td>
+</tr>
+<tr>
+<td>128</td>
+<td>A lamp</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>Make these others look the same as one you have:</p>
+<table>
+<thead>
+<tr>
+<th>Copy of</th>
+<th>Megatiles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 V wall</td>
+<td>35, 100, 101, 107, 109, 111, 113, 122, 124, 146</td>
+</tr>
+<tr>
+<td>2 H wall</td>
+<td>36, 97–99, 108, 110, 112, 114–117, 148, 154</td>
+</tr>
+<tr>
+<td>4 Both walls</td>
+<td>27, 37</td>
+</tr>
+<tr>
+<td>11 V arch</td>
+<td>102, 121, 123, 147</td>
+</tr>
+<tr>
+<td>12 H arch</td>
+<td>118, 149, 153</td>
+</tr>
+<tr>
+<td>13 Floor</td>
+<td>61, 62, 67, 68, 104–106, 125, 129, 130, 133–145, 150–152, 162, 163</td>
+</tr>
+<tr>
+<td>18, 19, 21, 23, 24 Rock with walls</td>
+<td>199, 200, 202, 204, 205, in this order</td>
+</tr>
+</tbody>
+</table>
+<p>The generator never places the others, so leave them as floor.</p>
+<ol>
+<li>Set the end of the frame range to 206 and give the megatiles above their blocks, at the frame with their number.
+    Blocks stay where they are until the next key, so a row of the same megatiles needs keys only at its start. Move the
+    two shadow floors of the sample away from 25 and 26.</li>
+<li>Render it, and open the original <code>l1.cel</code>. Select your palette, then choose <a href="../../tilesets/updating-from-a-sheet/">Tileset &gt; Update from
+    Sheet</a>. This keeps all the properties, and the numbers the game needs for
+    doors, stairs and arches. A new import wouldn't.</li>
+<li>Look at the warnings. The ones about megatiles that are never placed don't matter. A warning about one of the others
+    means it differs where the original has the same subtile twice, usually because a block isn't in exactly the same
+    place.</li>
+<li>Megatiles 27, 35, 36 and 37 are grates in the original, which let light and arrows through. If yours are walls,
+    turn on Block light and Block missile for subtiles 48, 58 and 62 to 64.</li>
+<li>
+<p>Make a sheet of eight <a href="../../tilesets/special-frames/">special frames</a>:</p>
+<table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>What it is</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, 2</td>
+<td>The arches, as the script makes them</td>
+</tr>
+<tr>
+<td>4, 5</td>
+<td>Copies of 1, for the arches in megatiles 121 and 123</td>
+</tr>
+<tr>
+<td>7, 8</td>
+<td>The frames of the open doors, in a V wall and in an H wall</td>
+</tr>
+<tr>
+<td>3, 6</td>
+<td>Not used, leave them empty</td>
+</tr>
+</tbody>
+</table>
+</li>
+</ol>
+<p>From there you can replace the copies one by one, starting with the ones you see most: the shadows behind the arches
+(139 to 154) and some variety in the walls and the floor (162, 163).</p>
+<p>Quests need a few more. Without them, these places show floor where a wall should be:</p>
+<table>
+<thead>
+<tr>
+<th>Quest</th>
+<th>Megatiles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The Butcher</td>
+<td>103, 166–174</td>
+</tr>
+<tr>
+<td>The entrance to King Leoric's tomb</td>
+<td>193, 195, 196</td>
+</tr>
+<tr>
+<td>The tomb itself</td>
+<td>32, 69–78, 83, 93, 94, 131, 132, 193, 194, 201</td>
+</tr>
+<tr>
+<td>Ogden's Sign</td>
+<td>193</td>
+</tr>
+<tr>
+<td>Poisoned Water Supply</td>
+<td>80, 81, 83–85, 203, 206</td>
+</tr>
+<tr>
+<td>Archbishop Lazarus</td>
+<td>29, 32, 33, 43, 201, 203</td>
+</tr>
+</tbody>
+</table>
+<p>The other kinds of levels use other numbers.</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+                
+              </article>
+            </div>
+          
+          
+  <script>var tabs=__md_get("__tabs");if(Array.isArray(tabs))e:for(var set of document.querySelectorAll(".tabbed-set")){var labels=set.querySelector(".tabbed-labels");for(var tab of tabs)for(var label of labels.getElementsByTagName("label"))if(label.innerText.trim()===tab){var input=document.getElementById(label.htmlFor);input.checked=!0;continue e}}</script>
+
+<script>var target=document.getElementById(location.hash.slice(1));target&&target.name&&(target.checked=target.name.startsWith("__tabbed_"))</script>
+        </div>
+        
+          <button type="button" class="md-top md-icon" data-md-component="top" hidden>
+  
+  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-circle-arrow-up" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 12-4-4-4 4M12 16V8"/></svg>
+  Back to top
+</button>
+        
+      </main>
+      
+        <footer class="md-footer">
+  
+  <div class="md-footer-meta md-typeset">
+    <div class="md-footer-meta__inner md-grid">
+      <div class="md-copyright">
+  
+  
+    Made with
+    <a href="https://zensical.org/" target="_blank" rel="noopener">
+      Zensical
+    </a>
+  
+</div>
+      
+    </div>
+  </div>
+</footer>
+      
+    </div>
+    <div class="md-dialog" data-md-component="dialog" role="status" aria-atomic="true">
+      <div class="md-dialog__inner md-typeset"></div>
+    </div>
+    
+    
+    
+      
+      
+      
+      
+        
+        
+      <script id="__config" type="application/json">{"annotate":null,"base":"../../..","features":["content.action.edit","content.code.copy","content.tabs.link","navigation.instant","navigation.top","search.highlight","search.suggest","toc.follow"],"redirect":null,"search":"../../../assets/javascripts/workers/search.719e0d91.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","clipboard.error":"Could not copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":{"alias":true,"provider":"mike"}}</script>
+    
+    
+      <script src="../../../assets/javascripts/bundle.6e080b7b.min.js"></script>
+      
+      
+    
+  </body>
+</html>
