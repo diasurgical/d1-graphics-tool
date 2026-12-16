@@ -14,8 +14,8 @@ static quint8 getPalColor(D1Pal *pal, QColor color)
     int best = INT_MAX;
 
     for (int i = 0; i < D1PAL_COLORS; i++) {
-        if (i == 1 && pal->getFilePath() == D1Pal::DEFAULT_PATH) {
-            i = 128; // skip indices between 1 and 127 from the default palette
+        if (pal->isFiller(i)) {
+            continue;
         }
         QColor palColor = pal->getColor(i);
         int currR = color.red() - palColor.red();

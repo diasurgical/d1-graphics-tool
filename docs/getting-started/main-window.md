@@ -16,9 +16,9 @@ The name of the file is at the top, and the current frame below it. Under the fr
 - **Play** shows the frames of the current group one after the other, with the delay in milliseconds in the field next
     to it. Stop ends it. The dropdown next to it also cycles the colors of the palette as the caves, hell, the crypt
     or the nest do, see [Color Cycling](../guides/palettes/color-cycling.md).
-- **Groups:** a sprite has one group of frames per direction (8 for most monsters, players and towners, 16 for some
-    missiles), or a single group. `|<`, `<`, `>` and `>|` go to the first, previous, next and last group, or type
-    its number and press Enter. Changing the group goes to its first frame.
+- **Groups:** a sprite has one group of frames per direction (8 for monsters and players), or a single group, like
+    objects, missiles and most towners. `|<`, `<`, `>` and `>|` go to the first, previous, next and last group, or
+    type its number and press Enter. Changing the group goes to its first frame.
 - **Frames:** the same for the frames. Frames are numbered through the whole file, so the frames of the second group
     of a monster with 15 frames per direction start at 16. The width and height of the current frame are on the right.
 

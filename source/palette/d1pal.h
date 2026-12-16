@@ -47,6 +47,10 @@ public:
     // The color as shown while the colors cycle (see cycleColors), otherwise the same as getColor
     QColor getDisplayColor(quint8);
     void setColor(quint8, QColor);
+    // Whether the color only fills an entry without a color of its own (the level colors of the built-in palette), so
+    // the colors of images must not be matched to it
+    [[nodiscard]] bool isFiller(quint8 index) const;
+    void setFiller(quint8 index, bool filler);
 
     // A palette as an image: 16x16 pixels, one per color, row by row. Images of a multiple of that size (e.g. 256x256)
     // are read from the middle of each cell, so they can be scaled up for editing.
@@ -73,6 +77,7 @@ private:
     QString palFilePath;
     bool modified;
     QColor colors[D1PAL_COLORS];
+    bool fillers[D1PAL_COLORS] = {};
     bool cycling = false;
     D1PAL_CYCLE_TYPE cycleType = D1PAL_CYCLE_TYPE::CAVES;
     unsigned cycleTicks = 0;

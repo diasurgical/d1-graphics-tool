@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to how tilesets work and creating a tileset
 - Guides to importing a font and creating a load screen
 - Guides to palettes, color cycling and TRN files
-- Guides to sprite shadows, townspeople and Lua mods
+- Guides to creating sprites, sprite shadows, townspeople and Lua mods
 - Reference of DevilutionX's Lua API
 - Reference of the game's file formats
 - Documentation website
@@ -58,6 +58,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Saving CL2 files on big-endian systems
 - Reading past the end of truncated CEL/CL2 files
 - Base monster TRNs not displayed as in game
+- Pink and purple pixels of added frames turning into the magenta of the default palette
 - Wrong frames assigned to sub-tiles when replacing a tile
 - Imported fonts added to the open sprite when keeping its unsaved changes
 - Wrong characters when importing a font's symbols above U+09FF

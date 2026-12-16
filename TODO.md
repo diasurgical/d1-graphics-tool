@@ -31,9 +31,6 @@ Rendering).
 
 #### Sprites
 
-- Creating a sprite: monster, object, missile, with groups per direction (8 or 16) and the animation
-  letters a monster needs (n, w, a, h, d, s); from a folder of frames or a sheet, in the GUI and the CLI; CL2 vs CLX.
-  Link Fake Sprite Shadows for frames without a shadow, and Replacing a Towner's Sprite for towners.
 - Editing a sprite: insert, append, replace and delete frames and groups, Regroup, Resize Frames, Optimize Frames,
   clipping header.
 - Items and player graphics: `objcurs.cel` (cursor/inventory), item drop animations, the many `plrgfx` files per class,

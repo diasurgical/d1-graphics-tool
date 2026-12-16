@@ -39,6 +39,7 @@ nav = [
       { "Editing DUN Files" = "guides/levels/editing-dun-files.md" },
     ]},
     { "Sprites" = [
+      { "Creating a Sprite" = "guides/sprites/creating-a-sprite.md" },
       { "Fake Sprite Shadows" = "guides/sprites/shadows.md" },
     ]},
     { "NPCs" = [

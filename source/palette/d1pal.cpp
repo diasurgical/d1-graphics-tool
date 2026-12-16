@@ -1,5 +1,8 @@
 #include "d1pal.h"
 
+#include <algorithm>
+#include <iterator>
+
 #include <QDataStream>
 #include <QFileInfo>
 #include <QImage>
@@ -26,6 +29,7 @@ bool D1Pal::load(QString filePath)
             return false;
         }
         this->palFilePath = filePath;
+        std::fill(std::begin(this->fillers), std::end(this->fillers), false);
         this->modified = false;
         return true;
     }
@@ -46,6 +50,9 @@ bool D1Pal::load(QString filePath)
     }
 
     this->palFilePath = filePath;
+    for (int i = 0; i < D1PAL_COLORS; i++) {
+        this->fillers[i] = filePath == DEFAULT_PATH && i >= 1 && i < 128;
+    }
     this->modified = false;
     return true;
 }
@@ -257,6 +264,17 @@ void D1Pal::setColor(quint8 index, QColor color)
 {
     this->colors[index] = color;
     this->modified = true;
+}
+
+bool D1Pal::isFiller(quint8 index) const
+{
+    // an entry that was given another color is used like any other
+    return this->fillers[index] && this->colors[index] == QColor(255, 0, 255);
+}
+
+void D1Pal::setFiller(quint8 index, bool filler)
+{
+    this->fillers[index] = filler;
 }
 
 void D1Pal::resetColors()
