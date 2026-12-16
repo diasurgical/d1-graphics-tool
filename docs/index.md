@@ -18,6 +18,7 @@ You may want to jump to:
 1. [Install the tool](getting-started/installation.md), get to know [the main window](getting-started/main-window.md)
    and [open the game's MPQ archives](getting-started/opening-mpq.md).
 2. [Set it up for your mod](getting-started/mod-setup.md), including the Tiled kit if you want to edit levels.
-3. Pick a guide from the menu, or look up how the [file formats](reference/file-formats.md) fit together.
+3. See [what a mod can and can't change](getting-started/what-a-mod-can-change.md) before you plan a large one.
+4. Pick a guide from the menu, or look up how the [file formats](reference/file-formats.md) fit together.
 
 Questions and help: the [Diasurgical Discord](https://discord.gg/devilutionx).

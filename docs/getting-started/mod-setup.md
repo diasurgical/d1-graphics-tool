@@ -257,6 +257,7 @@ mods share the `.msv` heroes, unless the `manifest.ini` of an enabled mod sets a
 `saveExtension`. Hellfire does, so together with Hellfire a packed mod uses the Hellfire heroes.
 
 New monsters, objects and levels also need DevilutionX to know about them, in its data files (`txtdata`) or Lua; the
-graphics alone only replace what is already there. [First Steps with Lua](../guides/lua/first-steps.md) shows how a
+graphics alone only replace what is already there. See [What a Mod Can and Can't Change](what-a-mod-can-change.md) for
+what is possible. [First Steps with Lua](../guides/lua/first-steps.md) shows how a
 mod gets a script and a `manifest.ini` with its name, and [How Towners Work](../guides/npcs/how-towners-work.md) how
 the data of the townspeople is changed.

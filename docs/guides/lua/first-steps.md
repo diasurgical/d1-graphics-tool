@@ -114,6 +114,9 @@ Scripts run in a sandbox. They have Lua's `string`, `table`, `math`, `utf8` and 
 game. To split a large mod into several scripts, put them in its `lua` folder and `require` them by name:
 `require("mods.mymod.towns")` loads `lua/mods/mymod/towns.lua`.
 
+What a script can change in the game is listed in [What a Mod Can and Can't
+Change](../../getting-started/what-a-mod-can-change.md).
+
 ## When something goes wrong
 
 An error in a script doesn't stop the game. It is written to the log as `Lua error ...` with the file and the line,

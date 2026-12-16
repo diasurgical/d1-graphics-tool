@@ -40,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to importing a font and creating a load screen
 - Guides to palettes, color cycling and TRN files
 - Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople and Lua mods
+- Overview of what a mod can and can't change
 - Guides to matching the camera and light of the game in 3D renders and rendering monsters, items, objects and tilesets
 - Reference of DevilutionX's Lua API
 - Reference of the game's file formats
