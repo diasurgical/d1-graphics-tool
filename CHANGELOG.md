@@ -37,7 +37,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guide to editing levels with Tiled
 - Guides to the main window, opening MPQs, opening files, exporting and setting up a mod
 - Guides to how tilesets work and creating a tileset
-- Guides to importing a font and creating a load screen
+- Guides to importing a font and creating a load screen and a main menu
 - Guides to palettes, color cycling and TRN files
 - Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople and Lua mods
 - Guides to monster sounds and replacing the music

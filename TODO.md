@@ -34,10 +34,6 @@ Mostly text, no new art needed.
 - Translations: short, how a mod brings its own texts in other languages. Refer to DevilutionX's translation guide for
   the rest.
 
-#### Art
-
-- Main menu (maybe): background, title screen, logo and the wide screen versions.
-
 ### Smacker encoder
 
 There are no good encoders for the `.smk` videos of the game. Make a small tool that turns a video or a folder of frames

@@ -26,7 +26,8 @@ Compare the colors on either side of the gap in each palette.
 For levels with four palettes, the game picks one at random each time it generates a level. Some quests have their
 own palettes, such as `l3pfoul.pal` for the poisoned water supply.
 
-Menus and [load screens](../fonts/creating-a-load-screen.md) can use all 256 entries for their own artwork.
+[Load screens](../fonts/creating-a-load-screen.md) can use all 256 entries for their own artwork, and
+[menus](../fonts/creating-a-menu.md#the-palette) 80 of them.
 
 When you [open a file](../../getting-started/opening-files.md#palettes-and-translations), the tool selects its
 palette. The Palette panel lists other matching palettes in the dropdown.

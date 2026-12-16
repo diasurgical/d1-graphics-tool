@@ -39,8 +39,9 @@ have to release your own version of the game.
 
 You can replace every graphic: [sprites](../guides/sprites/creating-a-sprite.md),
 [tilesets](../guides/tilesets/creating-a-tileset.md), [palettes](../guides/palettes/the-palette.md),
-[fonts](../guides/fonts/importing-a-font.md), [load screens](../guides/fonts/creating-a-load-screen.md), the menus and
-the control panel. The size and number of frames can change where a data table has them, as for monsters.
+[fonts](../guides/fonts/importing-a-font.md), [load screens](../guides/fonts/creating-a-load-screen.md), the
+[menus](../guides/fonts/creating-a-menu.md) and the control panel. The size and number of frames can change
+where a data table has them, as for monsters.
 
 You can't:
 

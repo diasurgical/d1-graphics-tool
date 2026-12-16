@@ -21,6 +21,7 @@ nav = [
       { "Importing a Font" = "guides/fonts/importing-a-font.md" },
       { "Restoring the Original Menu Fonts" = "guides/fonts/restoring-original-fonts.md" },
       { "Creating a Load Screen" = "guides/fonts/creating-a-load-screen.md" },
+      { "Creating a Main Menu" = "guides/fonts/creating-a-menu.md" },
     ]},
     { "Tilesets" = [
       { "How Tilesets Work" = "guides/tilesets/how-tilesets-work.md" },
