@@ -49,6 +49,15 @@
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/3d-rendering/rendering-an-item/</loc>
       </url>
       <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/data/classes-and-spells/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/data/items/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/data/monsters/</loc>
+      </url>
+      <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/debug-mode/debug-build/</loc>
       </url>
       <url>
@@ -146,6 +155,9 @@
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/command-line/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/data-tables/</loc>
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/reference/file-formats/</loc>
