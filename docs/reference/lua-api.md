@@ -171,7 +171,8 @@ A monster has `position`, `id`, `typeId`, `name`, `health`, `maxHealth`, `level`
 ## i18n
 
 `devilutionx.i18n`: `language_code()`, `translate(text)`, `plural_translate(singular, plural, count)`,
-`particular_translate(context, text)` and `is_small_font_tall()`, to show text in the player's language.
+`particular_translate(context, text)` and `is_small_font_tall()`, to show text in the player's language. See
+[Translating a Mod](../guides/lua/translating-a-mod.md).
 
 ## Others
 

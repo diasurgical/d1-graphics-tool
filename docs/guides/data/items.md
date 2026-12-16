@@ -115,6 +115,12 @@ To change an item of the game, copy
 What you leave out in `addItemData` is 0, `None` or `false`. Only `dropRate` is 1. Numbers can't be over 255, except for
 the value, which goes up to 65535.
 
+!!! warning "Turning items off"
+    With `dropRate` 0 for many items, keep at least one with a low `minMonsterLevel` of each `itemType`, the potions,
+    scrolls and books, and a few up to level 7 for Griswold. The game crashes when nothing fits. Also keep Breast Plate,
+    Long Battle Bow, War Staff, Bastard Sword and Battle Axe: the slain hero on level 9 has one of them, and the game
+    freezes if it can't be found.
+
 ## Unique items
 
 A unique item is an item with a name and fixed powers. It can turn up in place of any item that has the same

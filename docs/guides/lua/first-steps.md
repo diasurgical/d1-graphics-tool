@@ -158,4 +158,5 @@ and Multiplayer](../../getting-started/mod-setup.md#save-games-and-multiplayer).
 - [Adding a Dialog Option to a Towner](towner-dialog-option.md)
 - [Reacting to Game Events](reacting-to-events.md)
 - [Creating a Town](creating-a-town.md)
+- [Translating a Mod](translating-a-mod.md)
 - [Moving a Towner](../npcs/moving-a-towner.md)

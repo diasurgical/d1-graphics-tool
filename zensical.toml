@@ -76,6 +76,7 @@ nav = [
       { "Adding a Dialog Option to a Towner" = "guides/lua/towner-dialog-option.md" },
       { "Reacting to Game Events" = "guides/lua/reacting-to-events.md" },
       { "Creating a Town" = "guides/lua/creating-a-town.md" },
+      { "Translating a Mod" = "guides/lua/translating-a-mod.md" },
     ]},
     { "Debug Mode" = [
       { "The Debug Build" = "guides/debug-mode/debug-build.md" },

@@ -117,9 +117,14 @@ Leave at least one kind of damage open, or a sorcerer has no way to kill it.
 0 is firebolt, 1 charged bolt, 2 lightning and 3 fireball. Don't go over 3.
 
 Some behaviors play the special animation, so the monster needs an [`s`
-file](../sprites/creating-a-sprite.md#the-animations-of-a-monster) and `hasSpecial`: `Fallen`, `Fat`, `GoatMelee`,
-`Gargoyle`, `SkeletonKing`, `Magma`, `Storm`, `Acid`, `BoneDemon` and `Mega`. The easiest way to a new monster is to
-copy the row of one that already behaves as you want, and to make the same animations.
+file](../sprites/creating-a-sprite.md#the-animations-of-a-monster) and `hasSpecial`: `Fallen`, `Scavenger`, `Fat`,
+`GoatMelee`, `Gargoyle`, `Sneak`, `SkeletonKing`, `Magma`, `Storm`, `Acid`, `BoneDemon`, `Mega` and `Counselor`. A copy
+of the attack will do. The easiest way to a new monster is to copy the row of one that already behaves as you want, and
+to make the same animations.
+
+Only give `Magma`, `Storm`, `Acid` and `BoneDemon` to the monsters of the game that have them. The game loads their
+missiles just for those, so a new monster crashes it with the first throw. `Succubus`, `Counselor` and the ones with
+arrows work for all.
 
 Don't use the ones named after a quest monster, such as `Gharbad` or `Lazarus`, as they wait for their quest. `Golem` and
 `FireMan` don't work either.
@@ -188,6 +193,12 @@ Start the id with something from the name of your mod. With the id of a monster 
 monster. If two mods add the same new id, the game stops with an error.
 
 There is room for 62 new monsters, for all mods together.
+
+Several monsters can share their graphics, each with its own [TRN file](../palettes/trn-files.md) in `trnFile`:
+
+- Give them all the same `hasSpecial` and the same number of `frames`. The game loads the files once for all of them,
+    and crashes if one lacks an animation that another has.
+- No more than 8 of them can be on one level. For more, make a copy of the files with another name.
 
 ## Unique monsters
 

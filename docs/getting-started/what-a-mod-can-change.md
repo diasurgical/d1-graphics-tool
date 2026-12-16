@@ -183,6 +183,8 @@ them all and explains their columns.
     tables](../reference/data-tables.md#the-order-of-the-rows) go by the name.
 - **Add with a script where you can.** Monsters, unique monsters, items, unique items and classes can be added with
     [Lua](../reference/lua-api.md). Your mod then works together with others that do the same.
+- **New texts are in one language.** The game has no translations for them. Only texts from a script can be
+    [translated](../guides/lua/translating-a-mod.md).
 - **One table, one mod.** A table is always replaced as a whole. If two mods replace the same one, the changes of only
     one of them are used. This is also true for Hellfire, which is a mod itself: for a mod that is played with it, start
     from Hellfire's table if it has one.
