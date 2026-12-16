@@ -40,6 +40,8 @@ nav = [
     ]},
     { "Sprites" = [
       { "Creating a Sprite" = "guides/sprites/creating-a-sprite.md" },
+      { "Editing a Sprite" = "guides/sprites/editing-a-sprite.md" },
+      { "Items and Player Graphics" = "guides/sprites/items-and-players.md" },
       { "Fake Sprite Shadows" = "guides/sprites/shadows.md" },
     ]},
     { "NPCs" = [

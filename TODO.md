@@ -29,13 +29,6 @@ The docs should grow a set of task guides, written one at a time, each with scre
 group (Getting Started, or Guides grouped as Tilesets, Sprites, NPCs, Lua, Fonts and UI, Palettes, Levels, 3D
 Rendering).
 
-#### Sprites
-
-- Editing a sprite: insert, append, replace and delete frames and groups, Regroup, Resize Frames, Optimize Frames,
-  clipping header.
-- Items and player graphics: `objcurs.cel` (cursor/inventory), item drop animations, the many `plrgfx` files per class,
-  armour and weapon.
-
 #### 3D Rendering
 
 - Rendering animations in 8 directions: the `modeling/template.blend` camera and lighting, setting the output path,

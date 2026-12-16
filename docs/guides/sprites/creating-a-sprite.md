@@ -3,8 +3,10 @@
 Monsters, objects and missiles are sprites: frames of equal size, played one after the other. This guide turns your
 own frames into one, from a sheet or a folder of images, and puts it in the game.
 
-For towners, see [Replacing a Towner's Sprite](../npcs/replacing-a-towner-sprite.md). To only change the colors of a
-monster, you don't need a new sprite: use a [TRN file](../palettes/trn-files.md).
+To change a sprite of the game, see [Editing a Sprite](editing-a-sprite.md). For items and heroes, see [Items and
+Player Graphics](items-and-players.md), and for towners, see [Replacing a Towner's
+Sprite](../npcs/replacing-a-towner-sprite.md). To only change the colors of a monster, you don't need a new sprite: use
+a [TRN file](../palettes/trn-files.md).
 
 ## What the game expects
 

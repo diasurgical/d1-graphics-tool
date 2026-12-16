@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to how tilesets work and creating a tileset
 - Guides to importing a font and creating a load screen
 - Guides to palettes, color cycling and TRN files
-- Guides to creating sprites, sprite shadows, townspeople and Lua mods
+- Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople and Lua mods
 - Reference of DevilutionX's Lua API
 - Reference of the game's file formats
 - Documentation website
