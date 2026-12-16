@@ -59,7 +59,8 @@ frames in a text file, one per line in the order of the frames. Copy
 
 In `txtdata/items/itemdat.tsv`, `cursorGraphic` is the icon of an item, by name: `SHORT_SWORD`, `GREAT_AXE`. In
 `unique_itemdat.tsv`, an empty one means the item looks like its base item. Copy the table to the same path in your mod
-and enter the name another item uses. New names can't be added.
+and enter the name another item uses. New names can't be added to the table, but a new item can get [an icon of its
+own](../data/items.md#adding-an-item) from Lua.
 
 ## Items on the ground
 

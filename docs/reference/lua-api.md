@@ -41,7 +41,7 @@ position has `.x` and `.y`.
 | --- | --- |
 | `self()` | Your own player |
 | `walk_to(x, y)` | Makes your player walk to a tile |
-| `addClassDataFromTsv(path)` | Adds the classes of a `classdat.tsv`-style file. Call it in a `PlayerDataLoaded` handler. |
+| `addClassDataFromTsv(path)` | Adds the classes of a `classdat.tsv`-style file. Call it in a `PlayerDataLoaded` handler. See [Adding a class](../guides/data/classes-and-spells.md#adding-a-class). |
 | `HeroSpeech` | The lines a hero can say, for `say` |
 
 A player has:
@@ -102,7 +102,8 @@ A player has:
 | `registerDropGraphic(cursorGraphic, path, numFrames)` | Loads the animation of the item when it drops |
 | `registerItemSounds(cursorGraphic, invSound, dropSound)` | Sounds of the item, from `audio.SfxID` |
 
-Add item data in an `ItemDataLoaded` handler. The module also has the enums `ItemIndex`, `ItemType`, `ItemClass`,
+Add item data in an `ItemDataLoaded` handler, and unique items in a `UniqueItemDataLoaded` one. See
+[Items](../guides/data/items.md) for an example. The module also has the enums `ItemIndex`, `ItemType`, `ItemClass`,
 `ItemEquipType`, `ItemMiscID`, `SpellID`, `ItemEffectType`, `ItemSpecialEffect` and `ItemSpecialEffectHf`.
 
 An item has, among others, `name`, `type`, `class`, `miscId`, `spell`, `value`, `minDam`, `maxDam`, `AC`,
@@ -117,7 +118,7 @@ An item has, among others, `name`, `type`, `class`, `miscId`, `spell`, `value`, 
 
 | | |
 | --- | --- |
-| `addMonsterDataFromTsv(path)`, `addUniqueMonsterDataFromTsv(path)` | Adds monsters from a TSV file of the mod. Call them in a `MonsterDataLoaded` or `UniqueMonsterDataLoaded` handler. |
+| `addMonsterDataFromTsv(path)`, `addUniqueMonsterDataFromTsv(path)` | Adds monsters from a TSV file of the mod. Call them in a `MonsterDataLoaded` or `UniqueMonsterDataLoaded` handler. See [Adding a monster](../guides/data/monsters.md#adding-a-monster). |
 | `getNameByTypeId(typeId)` | The name of a monster type |
 | `getTypeKillCount(typeId)` | How many of the type the player has killed |
 | `getTypeHpRange(typeId)` | Its least and most hit points, as two values |

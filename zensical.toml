@@ -53,6 +53,11 @@ nav = [
       { "Rendering a Tileset" = "guides/3d-rendering/rendering-a-tileset.md" },
       { "Rendering a Load Screen" = "guides/3d-rendering/rendering-a-load-screen.md" },
     ]},
+    { "Monsters, Items and Classes" = [
+      { "Monsters" = "guides/data/monsters.md" },
+      { "Items" = "guides/data/items.md" },
+      { "Classes and Spells" = "guides/data/classes-and-spells.md" },
+    ]},
     { "Sound" = [
       { "Sounds for a Monster" = "guides/sound/monster-sounds.md" },
       { "Replacing the Music" = "guides/sound/music.md" },
@@ -80,6 +85,7 @@ nav = [
   { "Reference" = [
     { "File Formats" = "reference/file-formats.md" },
     { "Command Line" = "reference/command-line.md" },
+    { "Data Tables" = "reference/data-tables.md" },
     { "Game Data" = "reference/game-data.md" },
     { "Lua API" = "reference/lua-api.md" },
   ]},

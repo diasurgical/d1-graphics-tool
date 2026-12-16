@@ -42,9 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to palettes, color cycling and TRN files
 - Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople and Lua mods
 - Guides to monster sounds, replacing the music and replacing the intro
+- Guides to changing and adding monsters, items, classes and spells
 - Overview of what a mod can and can't change
 - Guides to matching the camera and light of the game in 3D renders and rendering monsters, items, objects, tilesets and load screens
-- Reference of DevilutionX's Lua API
+- Reference of DevilutionX's Lua API and data tables
 - Reference of the game's file formats
 - Documentation website
 - AppImage for Linux and MSI installer for Windows

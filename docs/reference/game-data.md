@@ -1,5 +1,9 @@
 # Game Data
 
+!!! note "Not the tables of the game"
+    This page is about a file that this tool reads. For the tables that DevilutionX reads, with the stats of monsters
+    and items, see [Data Tables](data-tables.md).
+
 The tables about the files of the game come from a JSON file: which palettes and translations a graphics file is opened with, the monsters (and unique monsters) and their translations for the "Variant" selector, the special frames of the tilesets, and the tiles of the Tiled tilesets. The ones of retail Diablo and Hellfire are built in (see [resources/gamedata](https://github.com/diasurgical/d1-modding-kit/tree/master/resources/gamedata)). A mod can use its own copy: pick it in the settings under "Game data", or pass `--game-data mod.json` on the command line.
 
 All paths are relative to the folder of the extracted MPQ (or the root of the MPQ when it is opened directly) and matched case-insensitively. `files` are patterns matched against the end of a path: `*` matches anything but `/`, `**` also matches `/`, and `?` matches one character. So `levels/l1data/*` matches every file of that folder, and `l1.cel` matches any file with that name. The first entry that matches and whose files exist is used:

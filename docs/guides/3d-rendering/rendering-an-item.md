@@ -133,6 +133,9 @@ Then put it in `objcurs.cel`:
 If the icon has another size than the old one, change its line in
 [`objcurs-widths.txt`](../sprites/items-and-players.md#the-size-of-an-icon) as well.
 
+This changes the club of the game. To make it a new item, with both graphics in files of their own, see [Adding an
+item](../data/items.md#adding-an-item).
+
 ## Trying the item
 
 Enable the mod and start a game. In a [debug build](../debug-mode/debug-build.md), this drops a club next to you:

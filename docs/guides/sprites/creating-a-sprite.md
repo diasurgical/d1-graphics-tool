@@ -156,8 +156,8 @@ In `monsters/monstdat.tsv`:
 | `animFrameNumSpecial` | The same for the special animation | `5` |
 
 Several monsters can share a sprite: all four kinds of Fallen One with a spear have `falspear\phall` in their rows. To
-add a monster next to the ones of the game, instead of changing one, give the new row to
-[`addMonsterDataFromTsv`](../../reference/lua-api.md#monsters) in a Lua script.
+add a monster next to the ones of the game, instead of changing one, and for the columns not listed here, see
+[Monsters](../data/monsters.md#adding-a-monster).
 
 ### Objects
 

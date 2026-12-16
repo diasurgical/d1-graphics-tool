@@ -12,7 +12,7 @@ There are three ways to change the game:
 
 - **Files.** A graphic, sound, map or palette in your mod is used instead of the game's file with the same path.
 - **Data tables.** The TSV files in `txtdata` hold the numbers and names of monsters, items, spells and more. They are
-    replaced like any other file.
+    replaced like any other file. See [Data Tables](../reference/data-tables.md).
 - **Lua scripts.** A script adds to the tables, adds towns and dialog options, and reacts to what happens in the game.
     See [First Steps with Lua](../guides/lua/first-steps.md).
 
@@ -68,7 +68,8 @@ frames](../reference/command-line.md#videos).
 ## Monsters
 
 You can change everything in `monsters/monstdat.tsv`: the sprite, hit points, damage, resistances, experience and the
-dungeon levels a monster appears on. A script can add new monsters, up to 62 of them, and unique monsters.
+dungeon levels a monster appears on. A script can add new monsters, up to 62 of them, and unique monsters. See
+[Monsters](../guides/data/monsters.md).
 
 You can't:
 
@@ -77,12 +78,13 @@ You can't:
 - Choose what it drops. A monster drops random items or nothing, apart from the two unique items the game has for this:
     the Butcher's cleaver and the Skeleton King's crown.
 - Place a monster from a script. Monsters come from their dungeon levels in the table, or from a
-    [map](../guides/levels/editing-dun-files.md).
+    [map](../guides/levels/editing-dun-files.md). A map can only have the monsters of the game, not new ones.
 
 ## Items
 
 You can change all items, unique items, prefixes and suffixes. A script can add new items and unique items, with their
-own [icon, drop animation](../guides/3d-rendering/rendering-an-item.md) and sounds.
+own [icon, drop animation](../guides/3d-rendering/rendering-an-item.md) and sounds. See
+[Items](../guides/data/items.md).
 
 You can't:
 
@@ -97,15 +99,15 @@ belt](../guides/lua/reacting-to-events.md#no-elixirs-in-town), within what the [
 ## Classes
 
 You can change the starting stats, growth, starting items, animations and voice of each class, and the experience needed
-for each level. A script can add new classes.
+for each level. A script can add new classes. See [Classes and Spells](../guides/data/classes-and-spells.md).
 
 You can't make new abilities. A class can have the ones of the game: critical strikes, two weapons, iron skin, natural
 resistance and sensing traps. Its skill is one of the existing spells.
 
 ## Spells and missiles
 
-You can change the name, mana cost, price and requirements of a spell, and which missiles it casts. Missiles can have
-other graphics and sounds.
+You can change the [name, mana cost, price and requirements](../guides/data/classes-and-spells.md#spells) of a spell,
+and which missiles it casts. Missiles can have other graphics and sounds.
 
 You can't:
 
@@ -173,10 +175,12 @@ Apart from the limits above, keep these in mind:
 
 DevilutionX keeps its tables in [assets/txtdata](https://github.com/diasurgical/devilutionX/tree/master/assets/txtdata),
 and the ones of Hellfire in [mods/hf/txtdata](https://github.com/diasurgical/devilutionX/tree/master/mods/hf/txtdata).
-Copy a table into your mod under the same path and change the copy.
+Copy a table into your mod under the same path and change the copy. [Data Tables](../reference/data-tables.md) lists
+them all and explains their columns.
 
 - **Keep the rows in order.** Most tables are read by the position of the row, and the name in the first column is
-    ignored. A row that is moved, added or removed shifts all the ones below it.
+    ignored. A row that is moved, added or removed shifts all the ones below it. [A few
+    tables](../reference/data-tables.md#the-order-of-the-rows) go by the name.
 - **Add with a script where you can.** Monsters, unique monsters, items, unique items and classes can be added with
     [Lua](../reference/lua-api.md). Your mod then works together with others that do the same.
 - **One table, one mod.** A table is always replaced as a whole. If two mods replace the same one, the changes of only

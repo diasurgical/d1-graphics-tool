@@ -12,17 +12,6 @@ its tilesets, so the two should live and be released together. This repository k
 What the docs still lack to make a whole mod. Add each guide to the nav in `zensical.toml`. Keep every example asset and
 its source files, they go into the [demo mod](#demo-mod).
 
-#### Game data
-
-Mostly text, no new art needed.
-
-- Overview of the data tables: every file in `txtdata` and what its columns do, building on
-  [What a Mod Can and Can't Change](docs/getting-started/what-a-mod-can-change.md). Make clear how it differs from the
-  [Game Data](docs/reference/game-data.md) page, which is about the tool's own JSON.
-- Monsters: stats, AI, resistances, dungeon levels, treasure, and unique monsters with their packs.
-- Items: adding a new item with its own icon and drop animation from Lua, unique items, prefixes and suffixes.
-- Classes and spells: starting stats and loadout, experience, adding a class, and the costs and requirements of spells.
-
 #### Text and quests
 
 - Speeches: changing and adding them in `textdat.tsv`, using them as gossip and for quests (`quest_dialog.tsv`), and
