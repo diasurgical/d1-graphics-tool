@@ -479,6 +479,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../../getting-started/what-a-mod-can-change/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  What a Mod Can and Can't Change
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -2645,6 +2672,8 @@ and has no effect. See <a href="../reacting-to-events/">Reacting to Game Events<
 <code>os.time</code> and <code>os.difftime</code>. They can't read or write files, start programs, or load Lua libraries from outside the
 game. To split a large mod into several scripts, put them in its <code>lua</code> folder and <code>require</code> them by name:
 <code>require("mods.mymod.towns")</code> loads <code>lua/mods/mymod/towns.lua</code>.</p>
+<p>What a script can change in the game is listed in <a href="../../../getting-started/what-a-mod-can-change/">What a Mod Can and Can't
+Change</a>.</p>
 <h2 id="when-something-goes-wrong">When something goes wrong<a class="headerlink" href="#when-something-goes-wrong" title="Permanent link">&para;</a></h2>
 <p>An error in a script doesn't stop the game. It is written to the log as <code>Lua error ...</code> with the file and the line,
 and the rest of the script, or that call of the handler, is skipped. To see the log, start the game from a terminal,
