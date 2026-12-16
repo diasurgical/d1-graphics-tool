@@ -125,6 +125,8 @@ determines which pixels stay opaque.
 For example, a wall along the top-left edge often has a left trapezoid at its base. Set Left masked to let the upper
 part of that frame fade with the wall.
 
+On a map of your own, you also [draw the rooms](../levels/rooms.md), or no wall fades.
+
 ## Keeping the properties
 
 A new sheet import starts with empty subtile flags and automap data. To repaint an existing tileset and keep those

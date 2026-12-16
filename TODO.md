@@ -22,22 +22,10 @@ its source files, they go into the [demo mod](#demo-mod).
 #### Maps
 
 [Editing DUN Files](docs/guides/levels/editing-dun-files.md), [Creating a Map](docs/guides/levels/creating-a-map.md),
-[Stamps](docs/guides/levels/stamps.md) and [Monsters and Objects](docs/guides/levels/monsters-and-objects.md) cover
-changing a map of the game, drawing a new one and filling it. Continue with that map up to seeing it in the game, with
-screenshots:
+[Stamps](docs/guides/levels/stamps.md), [Monsters and Objects](docs/guides/levels/monsters-and-objects.md) and
+[Rooms](docs/guides/levels/rooms.md) cover changing a map of the game, drawing a new one and filling it. Continue with
+that map up to seeing it in the game, with screenshots:
 
-- Rooms in the transparency layer. An advanced part, after the map works in the game:
-    - Drawing the shape of each room as a rectangle or polygon in an object layer named "Transparency", snapped to the
-      subtiles. The name of the shape is the number of the room, without one it is room 1. Where shapes overlap, the
-      later one counts.
-    - Transparency: the walls in front of the room the hero sees into fade. Without shapes nothing does. Walls take the
-      number of the room behind them. Show the same spot with and without, and with a wall in the wrong room.
-    - Monster AI: the game also uses the numbers to tell whether a monster is in the same room as its target. Monsters
-      that circle around the hero only do so in the same room, and stop when the hero leaves it. With several targets, a
-      monster prefers one in its own room. Check each kind of AI in the code and list the monsters it changes.
-    - Choosing numbers: the effect of the same number for two rooms, different numbers within one room, doorways, and 0
-      for everything outside a shape (no fading, but for the AI all of it is one room).
-    - Checking it in the game with `dev.display.tileData("dTransVal")`, which shows the number of each subtile.
 - Exporting: keep the map as TMX and use Export As with the type "Diablo map format". Only typing `.dun` saves a TMX with
   the wrong name.
 - Getting it in the game: the path in the mod, trying it with `dev.level.warp.map`, and where a map can be used without

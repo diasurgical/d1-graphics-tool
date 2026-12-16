@@ -191,4 +191,4 @@ These are the IDs of the tiles in their tileset.
 ## Next
 
 Save the map. Continue with [Stamps](stamps.md) to make the walls less uniform and to add a row of arches with shadows,
-then with [Monsters and Objects](monsters-and-objects.md).
+then with [Monsters and Objects](monsters-and-objects.md) and [Rooms](rooms.md).

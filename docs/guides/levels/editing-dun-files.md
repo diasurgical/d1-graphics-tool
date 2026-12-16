@@ -110,3 +110,4 @@ the same as in the `levels` folder of the kit.
 - [Creating a Map](creating-a-map.md) makes a map from scratch.
 - [Stamps](stamps.md) are ready-made walls, stairs and rooms, for new maps and the ones of the game.
 - [Monsters and Objects](monsters-and-objects.md) places, moves and removes them.
+- [Rooms](rooms.md) decide which walls fade when they hide the hero.

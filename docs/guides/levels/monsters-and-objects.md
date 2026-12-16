@@ -170,5 +170,5 @@ A monster is as strong as its row says, no matter which level the map is on.
 
 ## Next
 
-Save the map. [Monsters](../data/monsters.md) shows how to change the ones you have placed: their strength, their
-behavior and what they drop.
+Save the map. [Rooms](rooms.md) makes the walls fade when they hide the hero. [Monsters](../data/monsters.md) shows how
+to change the ones you have placed: their strength, their behavior and what they drop.

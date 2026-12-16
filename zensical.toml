@@ -42,6 +42,7 @@ nav = [
       { "Creating a Map" = "guides/levels/creating-a-map.md" },
       { "Stamps" = "guides/levels/stamps.md" },
       { "Monsters and Objects" = "guides/levels/monsters-and-objects.md" },
+      { "Rooms" = "guides/levels/rooms.md" },
     ]},
     { "Sprites" = [
       { "Creating a Sprite" = "guides/sprites/creating-a-sprite.md" },
