@@ -1570,6 +1570,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../3d-rendering/rendering-a-load-screen/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Rendering a Load Screen
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -2541,7 +2568,8 @@
 
 <h1 id="creating-a-load-screen">Creating a Load Screen<a class="headerlink" href="#creating-a-load-screen" title="Permanent link">&para;</a></h1>
 <p>Each load screen uses a 640×480 CEL and a PAL file with the same base name. The game draws the progress bar over the
-image, so leave space for it and reserve its palette index before you start painting.</p>
+image, so leave space for it and reserve its palette index before you start painting. To make the picture from 3D models,
+see <a href="../../3d-rendering/rendering-a-load-screen/">Rendering a Load Screen</a>.</p>
 <h2 id="the-files">The files<a class="headerlink" href="#the-files" title="Permanent link">&para;</a></h2>
 <table>
 <thead>
@@ -2659,7 +2687,8 @@ transparent in PCX files.</p>
 <code>cuttt.cel</code>.</p>
 <h2 id="wide-screens">Wide screens<a class="headerlink" href="#wide-screens" title="Permanent link">&para;</a></h2>
 <p>On wider displays, DevilutionX centers a second image behind the CEL to fill the black margins. Its widescreen
-images measure 1366×480 and use the same palette as the CEL. Append <code>w</code> to the base name and use the CLX extension,
+images measure 1366×480 and use the same palette as the CEL. On even larger screens the rest stays black, so let the
+picture fade to black at its edges. Append <code>w</code> to the base name and use the CLX extension,
 as in <code>gendata/cutl1dw.clx</code> or <code>nlevels/cutl5w.clx</code>.</p>
 <p>Paint the full image first, reduce it to 256 colors and crop a copy of the center 640×480 for the CEL. Follow the
 steps above to save the CEL and its palette.</p>
