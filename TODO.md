@@ -15,7 +15,5 @@ Rendering).
 
 #### 3D Rendering
 
-- Creating an object from a 3D model: rendering it with the template camera and lighting, single frame vs animated
-  (e.g. a chest opening), fitting the palette, saving it as a CEL and hooking it up in the game data.
 - Creating a tileset from 3D models: rendering floor and wall pieces at the isometric angle onto the megatile grid,
   splitting the render into a megatile sheet, then Tileset > Import from a sheet and setting the tileset properties.

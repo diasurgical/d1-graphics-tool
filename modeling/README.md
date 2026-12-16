@@ -1,4 +1,4 @@
-# Diablo 1 monster modeling with Blender
+# Diablo 1 modeling with Blender
 
 `template.blend` has the camera, lighting and shadow floor set up to match the game. It is saved with Blender 5.3 and opens in 5.0 and later. For older versions, open it in Blender 4.5 LTS and save it again from there.
 
@@ -10,6 +10,6 @@
 - `Safe area` shows the space that is visible from all 8 directions at the current resolution, and `Treadmill` how fast the floor passes below a walking monster. Neither is rendered.
 - Give each action a manual frame range and a custom property `frames`, the number of frames it has in the game. Run `render-sprite.py`, also included in the template, to render all of them from 8 directions. The instructions are at the top of the script.
 
-`mannequin.blend` is the template with a sample model that has all the animations of a monster.
+`mannequin.blend` is the template with a sample model that has all the animations of a monster. `club.blend` has an item, with its drop animation and its inventory icon in two scenes.
 
-[Rendering a Monster](../docs/guides/3d-rendering/rendering-a-monster.md) explains all the steps, from placing the model to adding the monster to the game.
+[Rendering a Monster](../docs/guides/3d-rendering/rendering-a-monster.md) explains all the steps, from placing the model to adding the monster to the game. [Rendering an Item or Object](../docs/guides/3d-rendering/rendering-an-item.md) does the same for items and the objects of the dungeon.

@@ -7,7 +7,8 @@ To change a sprite of the game, see [Editing a Sprite](editing-a-sprite.md). For
 Player Graphics](items-and-players.md), and for towners, see [Replacing a Towner's
 Sprite](../npcs/replacing-a-towner-sprite.md). To only change the colors of a monster, you don't need a new sprite: use
 a [TRN file](../palettes/trn-files.md). To make the frames from a 3D model, see [Rendering a
-Monster](../3d-rendering/rendering-a-monster.md).
+Monster](../3d-rendering/rendering-a-monster.md) and [Rendering an Item or
+Object](../3d-rendering/rendering-an-item.md).
 
 ## What the game expects
 
