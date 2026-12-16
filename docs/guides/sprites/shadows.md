@@ -6,7 +6,8 @@ and slanted to the left. This guide adds the same fake shadow to sprites of your
 game.
 
 Use it for frames that have no shadow to begin with, such as drawn or repainted ones. If you render a 3D model, the
-renderer can cast a proper shadow from the shape of the model and a light, and you don't need this.
+renderer can [cast a proper shadow](../3d-rendering/camera-and-light.md#transparency-and-shadows) from the shape of
+the model and a light, and you don't need this.
 
 ![The warrior's frame as stored, its body alone, and its whole shadow under an outline of the body](../../assets/images/sprites/shadow-parts.png)
 

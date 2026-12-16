@@ -15,10 +15,9 @@ Rendering).
 
 #### 3D Rendering
 
-- Rendering animations in 8 directions: the `modeling/template.blend` camera and lighting, setting the output path,
-  selecting the rig and running `modeling/render-sprite.py`, the output folder per direction, then building the CL2 in
-  D1GT (import the frames, Regroup, save) and the monster data that goes with it (`modeling/README.md`). Cover
-  rendering a proper shadow from the model, and link it from Fake Sprite Shadows.
+- Rendering animations in 8 directions: placing the model in `modeling/template.blend`, setting the resolution and
+  output path and running `modeling/render-sprite.py`, the output folder per direction, then building the CL2 in D1GT
+  (import the frames, Regroup, save) and the monster data that goes with it (`modeling/README.md`).
 - Creating an object from a 3D model: rendering it with the template camera and lighting, single frame vs animated
   (e.g. a chest opening), fitting the palette, saving it as a CEL and hooking it up in the game data.
 - Creating a tileset from 3D models: rendering floor and wall pieces at the isometric angle onto the megatile grid,

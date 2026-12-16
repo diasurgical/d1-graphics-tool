@@ -44,6 +44,9 @@ nav = [
       { "Items and Player Graphics" = "guides/sprites/items-and-players.md" },
       { "Fake Sprite Shadows" = "guides/sprites/shadows.md" },
     ]},
+    { "3D Rendering" = [
+      { "Camera and Light" = "guides/3d-rendering/camera-and-light.md" },
+    ]},
     { "NPCs" = [
       { "How Towners Work" = "guides/npcs/how-towners-work.md" },
       { "Moving a Towner" = "guides/npcs/moving-a-towner.md" },

@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Adjusting the hue, saturation and brightness of palette colors, and evening out their ramps
 - Export of tilesets for Tiled, including arches and tree tops
 - Tiled level editing kit, previously diasurgical/modding-tools
+- Blender template for rendering monster sprites
 - Export of every tileset of the Tiled kit at once, including monsters and objects, along with the game's DUN files, also for mods
 - Export of all graphics of a game folder or MPQ at once
 - Opening graphics directly from MPQ archives, loaded together with mods in the order of the game
@@ -39,6 +40,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to importing a font and creating a load screen
 - Guides to palettes, color cycling and TRN files
 - Guides to creating and editing sprites, items and heroes, sprite shadows, townspeople and Lua mods
+- Guide to matching the camera and light of the game in 3D renders
 - Reference of DevilutionX's Lua API
 - Reference of the game's file formats
 - Documentation website
