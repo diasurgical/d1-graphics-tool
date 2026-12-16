@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Conversion of tile sheets to tilesets, including updating the open tileset
 - Command line conversion of tile sheets to tilesets with a palette made from the sheet
 - Importing and exporting palettes as 16x16 images
+- Adjusting the hue, saturation and brightness of palette colors, and evening out their ramps
 - Export of tilesets for Tiled, including arches and tree tops
 - Tiled level editing kit, previously diasurgical/modding-tools
 - Export of every tileset of the Tiled kit at once, including monsters and objects, along with the game's DUN files, also for mods

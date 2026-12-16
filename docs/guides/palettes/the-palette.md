@@ -64,6 +64,9 @@ To check a palette before trying it in the game, open a tileset and set **Light*
 Try a few: a good ramp darkens evenly, without changing hue. Cathedral and catacombs tilesets use Caves (L3) in the
 dropdown next to it, which has the same lighting. Light only changes the view, so exports keep the full colors.
 
+To fix an uneven ramp, double-click one of its colors in the Palette panel to select it, click **Adjust...** and turn on
+**Even steps to black**. The sliders above it change the hue, saturation and brightness of the ramp.
+
 Town has no dynamic lighting, so its local colors don't need ramps. Hell, the crypt and the nest have [special
 lighting rules](color-cycling.md) for some low indices.
 

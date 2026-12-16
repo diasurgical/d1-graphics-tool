@@ -32,6 +32,8 @@ public:
     void addMacro(UndoMacroFactory &macroFactory);
 
 signals:
+    // emitted before a command is added, undone or redone, so pending changes can be added to the stack first
+    void aboutToChange();
     void updateWidget(bool &userCancelled);
     void initializeWidget(std::unique_ptr<UserData> &userData, enum OperationType opType);
 

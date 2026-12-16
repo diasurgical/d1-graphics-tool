@@ -7,6 +7,8 @@
 #include <QObject>
 #include <QString>
 
+#include <utility>
+
 #define D1PAL_COLORS 256
 #define D1PAL_COLOR_BITS 8
 #define D1PAL_SIZE_BYTES 768
@@ -39,6 +41,7 @@ public:
     virtual bool save(QString);
 
     [[nodiscard]] virtual bool isModified() const;
+    void setModified(bool modified);
 
     virtual QString getFilePath();
 
@@ -51,6 +54,9 @@ public:
     // The color as the game draws it at a light level (0-15) on a level of the type, also while the colors cycle
     QColor getLitColor(quint8 index, D1PAL_CYCLE_TYPE type, int lightLevel) const;
     void setColor(quint8, QColor);
+    // The first and last color of the ramp of shades the game darkens the color along. The black at 0 and the white at
+    // 255 are not part of a ramp, they are on their own.
+    static std::pair<int, int> rampOf(quint8 index);
     // Whether the color only fills an entry without a color of its own (the level colors of the built-in palette), so
     // the colors of images must not be matched to it
     [[nodiscard]] bool isFiller(quint8 index) const;

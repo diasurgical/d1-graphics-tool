@@ -235,6 +235,11 @@ bool D1Pal::isModified() const
     return this->modified;
 }
 
+void D1Pal::setModified(bool modified)
+{
+    this->modified = modified;
+}
+
 QString D1Pal::getFilePath()
 {
     return this->palFilePath;
@@ -258,6 +263,22 @@ QColor D1Pal::getColor(quint8 index)
 QColor D1Pal::getDisplayColor(quint8 index)
 {
     return this->colors[this->cycling ? this->cycledIndex(index) : index];
+}
+
+// Ramps of 16 colors, but the colors 128-159 are ramps of 8
+static int rampSize(quint8 index)
+{
+    return index >= 128 && index < 160 ? 8 : 16;
+}
+
+std::pair<int, int> D1Pal::rampOf(quint8 index)
+{
+    if (index == 0 || index == D1PAL_COLORS - 1)
+        return { index, index };
+
+    const int size = rampSize(index);
+    const int first = index / size * size;
+    return { std::max(first, 1), std::min(first + size - 1, D1PAL_COLORS - 2) };
 }
 
 // Where a color of the range [first, last] comes from after rotating the range by steps, down (towards first) or up
@@ -289,12 +310,8 @@ static quint8 litIndex(quint8 index, D1PAL_CYCLE_TYPE type, int lightLevel)
     if (lightLevel == 0 && type != D1PAL_CYCLE_TYPE::HELL)
         return index;
 
-    // Ramps of 16 colors, but the colors 128-159 are ramps of 8
-    const int rampSize = index >= 128 && index < 160 ? 8 : 16;
-    const int rampEnd = index / rampSize * rampSize + rampSize - 1;
-    const int color = index + lightLevel * rampSize / 16;
-    // The white at 255 is not part of its ramp
-    return color > rampEnd || color == 255 ? 0 : color;
+    const int color = index + lightLevel * rampSize(index) / 16;
+    return color > D1Pal::rampOf(index).second ? 0 : color;
 }
 
 QColor D1Pal::getLitColor(quint8 index, D1PAL_CYCLE_TYPE type, int lightLevel) const

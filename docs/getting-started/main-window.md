@@ -77,7 +77,13 @@ UI share on every level, the tool asks whether to keep the current ones. Undo re
 takes such an image as a palette too.
 
 Click a color to see its index and RGB value, or drag to select a range. Click a pixel of the frame to select its
-color in all three panels.
+color in all three panels. Double-click a color to select its whole [ramp](../guides/palettes/the-palette.md#lighting),
+and keep the button down to drag over more ramps.
+
+**Adjust...** in the Palette panel changes the hue, saturation and brightness of the selected colors. The panel and the
+graphic show the result while you move the sliders, and you can still switch frames, zoom or change the light. **Even
+steps to black** first fills each selected ramp from its brightest color, so it darkens evenly. Black stays black.
+Selecting other colors applies the adjustment too, and Undo reverts the whole adjustment.
 
 The dropdown at the top right of the Palette panel shows the **palette hits**: which colors the graphic uses. "Show
 all frames hits" hides the colors that no frame uses, and "Show current frame hits" the ones the current frame

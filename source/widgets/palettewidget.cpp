@@ -14,6 +14,7 @@
 #include "config/config.h"
 #include "mainwindow.h"
 #include "ui_palettewidget.h"
+#include "widgets/adjustcolorswidget.h"
 
 enum class COLORFILTER_TYPE {
     NONE,
@@ -253,6 +254,15 @@ bool PaletteScene::event(QEvent *event)
     return QGraphicsScene::event(event);
 }
 
+void PaletteScene::mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event)
+{
+    if (event->button() != Qt::LeftButton) {
+        return;
+    }
+
+    ((PaletteWidget *)this->view)->startRampSelection(getColorIndexFromCoordinates(event->scenePos()));
+}
+
 void PaletteScene::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
 {
     if (event->button() != Qt::LeftButton) {
@@ -334,6 +344,15 @@ PaletteWidget::PaletteWidget(std::shared_ptr<UndoStack> us, QString title)
     this->addButton(QStyle::SP_DialogSaveButton, "Save As", &PaletteWidget::on_saveAsPushButtonClicked);
     this->addButton(QStyle::SP_DialogCloseButton, "Close", &PaletteWidget::on_closePushButtonClicked); // use SP_DialogDiscardButton ?
 
+    // Takes the place of the color and index fields while adjusting
+    this->adjustColorsWidget = new AdjustColorsWidget();
+    this->adjustColorsWidget->hide();
+    ui->verticalLayout_2->insertWidget(0, this->adjustColorsWidget);
+    QObject::connect(this->adjustColorsWidget, &AdjustColorsWidget::adjustmentChanged, this, &PaletteWidget::previewColorAdjustment);
+    QObject::connect(this->adjustColorsWidget, &AdjustColorsWidget::accepted, this, [this]() { this->finishColorAdjustment(true); });
+    QObject::connect(this->adjustColorsWidget, &AdjustColorsWidget::rejected, this, [this]() { this->finishColorAdjustment(false); });
+    QObject::connect(this->undoStack.get(), &UndoStack::aboutToChange, this, [this]() { this->finishColorAdjustment(true); });
+
     // When there is a modification to the PAL or TRNs then UI must be refreshed
     QObject::connect(this, &PaletteWidget::modified, this, &PaletteWidget::refresh);
 
@@ -354,6 +373,8 @@ PaletteWidget::~PaletteWidget()
 
 void PaletteWidget::setPal(const QString &path)
 {
+    this->finishColorAdjustment(true);
+
     m_pal = m_palettes_map[path].second;
 
     emit this->modified();
@@ -415,6 +436,7 @@ void PaletteWidget::initializeUi()
     this->ui->colorLineEdit->setReadOnly(trnMode);
     this->ui->colorPickPushButton->setVisible(!trnMode);
     this->ui->colorClearPushButton->setVisible(!trnMode);
+    this->ui->colorAdjustPushButton->setVisible(!trnMode);
     this->ui->translationIndexLineEdit->setVisible(trnMode);
     this->ui->translationLabel->setVisible(trnMode);
 
@@ -470,6 +492,8 @@ void PaletteWidget::reloadConfig()
 
 void PaletteWidget::selectColor(quint8 index)
 {
+    this->finishColorAdjustment(true);
+
     this->selectedFirstColorIndex = index;
     this->selectedLastColorIndex = index;
 
@@ -581,6 +605,8 @@ int PaletteWidget::shadowSelectionStart(int colorIndex) const
 
 void PaletteWidget::startColorSelection(int colorIndex)
 {
+    this->finishColorAdjustment(true);
+
     if (this->shadowSelectionLength != 0) {
         // Picking a translation: select a range matching the length of the translated colors
         this->changeColorSelection(colorIndex);
@@ -593,11 +619,24 @@ void PaletteWidget::startColorSelection(int colorIndex)
     this->refreshInformationLabel();
 }
 
+void PaletteWidget::startRampSelection(int colorIndex)
+{
+    // Picking a translation selects a fixed number of colors
+    if (this->shadowSelectionLength == 0)
+        this->rampSelectionStart = colorIndex;
+
+    this->changeColorSelection(colorIndex);
+}
+
 void PaletteWidget::changeColorSelection(int colorIndex)
 {
     if (this->shadowSelectionLength != 0) {
         this->selectedFirstColorIndex = this->shadowSelectionStart(colorIndex);
         this->selectedLastColorIndex = this->selectedFirstColorIndex + this->shadowSelectionLength - 1;
+    } else if (this->rampSelectionStart >= 0) {
+        const int current = std::clamp(colorIndex, 0, D1PAL_COLORS - 1);
+        this->selectedFirstColorIndex = D1Pal::rampOf(std::min(this->rampSelectionStart, current)).first;
+        this->selectedLastColorIndex = D1Pal::rampOf(std::max(this->rampSelectionStart, current)).second;
     } else {
         this->selectedLastColorIndex = colorIndex;
     }
@@ -611,6 +650,8 @@ void PaletteWidget::changeColorSelection(int colorIndex)
 
 void PaletteWidget::finishColorSelection()
 {
+    this->rampSelectionStart = -1;
+
     // If second selected color has an index less than the first one swap them
     if (this->selectedFirstColorIndex > this->selectedLastColorIndex) {
         std::swap(this->selectedFirstColorIndex, this->selectedLastColorIndex);
@@ -646,6 +687,8 @@ void PaletteWidget::setTrnPalette(D1Pal *pal)
 
 void PaletteWidget::save()
 {
+    this->finishColorAdjustment(true);
+
     PaletteFileInfo fileInfo = paletteFileInfo();
 
     QString selectedPath = getSelectedPath();
@@ -683,6 +726,8 @@ void PaletteWidget::performSave(const QString &palFilePath, const PaletteFileInf
 
 void PaletteWidget::newOrSaveAsFile(const PWIDGET_CALLBACK_TYPE action)
 {
+    this->finishColorAdjustment(true);
+
     PaletteFileInfo fileInfo = paletteFileInfo();
 
     QString actionStr;
@@ -841,6 +886,8 @@ void PaletteWidget::exportImage()
 
 void PaletteWidget::importImage()
 {
+    this->finishColorAdjustment(true);
+
     auto *mw = dynamic_cast<MainWindow *>(this->window());
     const QString path = mw->fileDialog(FILE_DIALOG_MODE::OPEN, "Import Palette from Image", MainWindow::imageNameFilter().toLatin1().data());
     if (path.isEmpty()) {
@@ -889,6 +936,8 @@ void PaletteWidget::importImage()
 
 bool PaletteWidget::isOkToQuit()
 {
+    this->finishColorAdjustment(true);
+
     for (const auto &pair : m_palettes_map) {
         D1Pal *pal = pair.second.second;
         if (!mw::QuestionDiscardChanges(pal->isModified(), pal->getFilePath())) {
@@ -901,6 +950,8 @@ bool PaletteWidget::isOkToQuit()
 
 void PaletteWidget::closePalette()
 {
+    this->finishColorAdjustment(true);
+
     QString selectedPath = getSelectedPath();
     if (selectedPath == getWidgetsDefaultPath())
         return;
@@ -1307,6 +1358,78 @@ void PaletteWidget::on_colorClearPushButton_clicked()
         this->m_pal, this->selectedFirstColorIndex, this->selectedLastColorIndex, this->paletteDefaultColor, this->paletteDefaultColor);
     QObject::connect(command.get(), &EditColorsCommand::modified, this, &PaletteWidget::modify);
 
+    this->undoStack->push(std::move(command));
+}
+
+void PaletteWidget::on_colorAdjustPushButton_clicked()
+{
+    this->adjustedPal = this->m_pal;
+    this->adjustedPalWasModified = this->m_pal->isModified();
+    this->adjustedFirstColorIndex = this->selectedFirstColorIndex;
+    this->colorsBeforeAdjustment.clear();
+    for (int i = this->selectedFirstColorIndex; i <= this->selectedLastColorIndex; i++)
+        this->colorsBeforeAdjustment.append(this->m_pal->getColor(i));
+
+    this->adjustColorsWidget->reset();
+    this->showColorAdjustment(true);
+    this->adjustColorsWidget->setFocus();
+}
+
+void PaletteWidget::showColorAdjustment(bool show)
+{
+    // Hide before showing, the window would grow to fit both otherwise
+    if (!show)
+        this->adjustColorsWidget->hide();
+    for (QWidget *widget : std::initializer_list<QWidget *> { ui->colorLabel, ui->colorLineEdit, ui->colorPickPushButton,
+             ui->colorClearPushButton, ui->indexLabel, ui->indexLineEdit, ui->colorAdjustPushButton })
+        widget->setVisible(!show);
+    if (show)
+        this->adjustColorsWidget->show();
+}
+
+void PaletteWidget::setAdjustedColors(const QList<QColor> &colors)
+{
+    for (int i = 0; i < colors.size(); i++)
+        this->adjustedPal->setColor(this->adjustedFirstColorIndex + i, colors[i]);
+}
+
+void PaletteWidget::previewColorAdjustment()
+{
+    if (this->adjustedPal.isNull())
+        return;
+
+    // The preview changes the palette itself, so every view shows it
+    this->setAdjustedColors(this->adjustColorsWidget->adjustment().apply(this->colorsBeforeAdjustment, this->adjustedFirstColorIndex));
+    emit this->modified();
+}
+
+void PaletteWidget::finishColorAdjustment(bool apply)
+{
+    if (this->adjustedPal.isNull())
+        return;
+
+    // Take the preview back, so the undo command starts from the colors before it
+    this->setAdjustedColors(this->colorsBeforeAdjustment);
+    this->adjustedPal->setModified(this->adjustedPalWasModified);
+
+    D1Pal *pal = this->adjustedPal;
+    // Adding the command to the undo stack ends up here again
+    this->adjustedPal.clear();
+    this->showColorAdjustment(false);
+
+    const QList<QColor> adjustedColors = this->adjustColorsWidget->adjustment().apply(this->colorsBeforeAdjustment, this->adjustedFirstColorIndex);
+    if (!apply || adjustedColors == this->colorsBeforeAdjustment) {
+        emit this->modified();
+        return;
+    }
+
+    QList<QColor> colors;
+    for (int i = 0; i < D1PAL_COLORS; i++)
+        colors.append(pal->getColor(i));
+    std::copy(adjustedColors.cbegin(), adjustedColors.cend(), colors.begin() + this->adjustedFirstColorIndex);
+
+    std::unique_ptr<SetColorsCommand> command = std::make_unique<SetColorsCommand>(pal, colors);
+    QObject::connect(command.get(), &SetColorsCommand::modified, this, &PaletteWidget::modify);
     this->undoStack->push(std::move(command));
 }
 

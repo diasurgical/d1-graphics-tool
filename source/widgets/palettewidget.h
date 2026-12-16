@@ -5,6 +5,7 @@
 #include <QDirIterator>
 #include <QGraphicsScene>
 #include <QMouseEvent>
+#include <QPointer>
 #include <QStyle>
 #include <QWidget>
 
@@ -25,6 +26,8 @@ enum class PWIDGET_CALLBACK_TYPE {
     PWIDGET_CALLBACK_SAVEAS,
     PWIDGET_CALLBACK_CLOSE,
 };
+
+class AdjustColorsWidget;
 
 namespace Ui {
 class PaletteScene;
@@ -128,6 +131,7 @@ protected:
 private slots:
     void mousePressEvent(QGraphicsSceneMouseEvent *event);
     void mouseMoveEvent(QGraphicsSceneMouseEvent *event);
+    void mouseDoubleClickEvent(QGraphicsSceneMouseEvent *event);
     void mouseReleaseEvent(QGraphicsSceneMouseEvent *event);
     void dragEnterEvent(QGraphicsSceneDragDropEvent *event);
     void dragMoveEvent(QGraphicsSceneDragDropEvent *event);
@@ -183,6 +187,7 @@ public:
 
     // color selection handlers
     void startColorSelection(int colorIndex);
+    void startRampSelection(int colorIndex); // selects whole ramps until the selection is finished
     void changeColorSelection(int colorIndex);
     void finishColorSelection();
     void hoverColor(int colorIndex); // -1 when the mouse leaves the palette
@@ -249,6 +254,11 @@ signals:
 private:
     [[nodiscard]] PaletteFileInfo paletteFileInfo() const;
     void performSave(const QString &palFilePath, const PaletteFileInfo &fileInfo);
+    void showColorAdjustment(bool show);
+    void setAdjustedColors(const QList<QColor> &colors);
+    void previewColorAdjustment();
+    // Ends the adjustment of the selected colors, if there is one. Anything else that uses the colors applies it first.
+    void finishColorAdjustment(bool apply);
     void drawSelection(int first, int last, const QPen &pen);
     [[nodiscard]] int shadowSelectionStart(int colorIndex) const;
     QPushButton *addButton(QStyle::StandardPixmap type, QString tooltip, void (PaletteWidget::*callback)(void));
@@ -276,6 +286,7 @@ private slots:
     void on_colorLineEdit_returnPressed();
     void on_colorPickPushButton_clicked();
     void on_colorClearPushButton_clicked();
+    void on_colorAdjustPushButton_clicked();
     void on_translationIndexLineEdit_returnPressed();
     void on_translationPickPushButton_clicked();
     void on_translationClearPushButton_clicked();
@@ -297,12 +308,19 @@ private:
     QColor selectionBorderColor = Qt::red;
     quint8 selectedFirstColorIndex = 0;
     quint8 selectedLastColorIndex = 0;
+    int rampSelectionStart = -1; // the color the selection of whole ramps started at, -1 when selecting colors
     int hoveredColorIndex = -1;
     QString infoMessage;
 
     bool pickingTranslationColor = false;
     bool temporarilyDisplayingAllColors = false;
     int shadowSelectionLength = 0; // length of the selection being picked for in the widget below, 0 when not picking
+
+    AdjustColorsWidget *adjustColorsWidget;
+    QPointer<D1Pal> adjustedPal; // null when not adjusting
+    bool adjustedPalWasModified = false;
+    int adjustedFirstColorIndex = 0;
+    QList<QColor> colorsBeforeAdjustment;
 
     D1Pal *m_pal;
     D1Trn *m_trn;

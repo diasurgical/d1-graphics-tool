@@ -110,6 +110,7 @@ set(PROJECT_SOURCES
         source/d1formats/d1min.cpp
         source/d1formats/d1pcx.cpp
         source/d1formats/d1pcxplugin.cpp
+        source/palette/coloradjustment.cpp
         source/palette/d1pal.cpp
         source/palette/d1palhits.cpp
         source/palette/monstertrnvariants.cpp
@@ -128,6 +129,7 @@ set(PROJECT_SOURCES
         source/dialogs/mpqmanagerdialog.cpp
         source/views/view.cpp
         source/views/levelcelview.cpp
+        source/widgets/adjustcolorswidget.cpp
         source/widgets/leveltabframewidget.cpp
         source/widgets/leveltabsubtilewidget.cpp
         source/widgets/leveltabtilewidget.cpp

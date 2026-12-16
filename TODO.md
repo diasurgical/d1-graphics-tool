@@ -7,12 +7,6 @@ its tilesets, so the two should live and be released together. This repository k
 
 - Afterwards: move the open modding-tools issues over, archive modding-tools and point its README to the docs.
 
-### Palettes
-
-- Ramp tools in the palette panel: select one or more ramps and adjust their hue, saturation and brightness with a
-  live preview, or fill a ramp from its brightest color in even steps to black. A quick option for simple mods, not a
-  paint program, so pick the few tools that matter.
-
 ### Documentation
 
 The docs should grow a set of task guides, written one at a time, each with screenshots. Add each to the nav under its

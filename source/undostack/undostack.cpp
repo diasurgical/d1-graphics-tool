@@ -11,6 +11,8 @@
  */
 void UndoStack::push(std::unique_ptr<Command> cmd)
 {
+    emit aboutToChange();
+
     try {
         cmd->redo();
     } catch (...) {
@@ -37,6 +39,8 @@ void UndoStack::push(std::unique_ptr<Command> cmd)
  */
 void UndoStack::undo()
 {
+    emit aboutToChange();
+
     // Erase any command that was previously set as obsolete
     std::erase_if(m_cmds, [](const auto &cmd) { return cmd->isObsolete(); });
 
@@ -76,6 +80,11 @@ void UndoStack::undo()
  */
 void UndoStack::redo()
 {
+    emit aboutToChange();
+    // a pending change that was added replaces the commands to redo
+    if (!m_canRedo)
+        return;
+
     // erase any command that was previously set as obsolete
     std::erase_if(m_cmds, [](const auto &cmd) { return cmd->isObsolete(); });
 
@@ -145,6 +154,8 @@ void UndoStack::clear()
  */
 void UndoStack::addMacro(UndoMacroFactory &macroFactory)
 {
+    emit aboutToChange();
+
     eraseRedundantCmds();
 
     emit initializeWidget(macroFactory.userdata(), OperationType::Redo);
