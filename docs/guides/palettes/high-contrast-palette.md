@@ -33,7 +33,7 @@ so the mod replaces all four.
     ![The Color menu with Import Palette from Image and Export Palette as Image highlighted](../../assets/images/palettes/color-menu-dark.png#only-dark)
 
 3. Make the colors stronger. In a paint program, raise the contrast and saturation of the image, the same for every
-   pixel. Or run the script below, which does it with numbers you can tune.
+   pixel. Or skip these steps and run the script below on the PAL files, which does it with numbers you can tune.
 
 4. Choose Color > Import Palette from Image and pick the edited image. The tile in the view changes at once. If the
    image also changed colors from 128 up, the tool asks whether to keep the current ones: keep them.
@@ -48,59 +48,36 @@ so the mod replaces all four.
 
 ## The script
 
-This script needs Python and [Pillow](https://pillow.readthedocs.io/). It reads a palette, changes colors 1–127 and
-writes the result. Both files can be PAL files or 16×16 images from Export Palette as Image, so you can skip the
-export and import and convert the four game palettes directly.
+This script needs only Python. It reads a PAL file, changes colors 1–127 and writes the result, so you can skip the
+export and import and convert the four game palettes directly. A PAL file is 256 colors of three bytes each (red,
+green, blue), so the script reads and writes it as plain bytes.
 
 ```python
 """Make a high-contrast copy of a level palette.
 
 usage: python high_contrast.py l1_1.pal mymod/levels/l1data/l1_1.pal
-Both files can be a PAL file or a 16x16 image from Color > Export Palette as Image.
 Only the level colors 1-127 change. Black (0) and the shared colors 128-255 stay as they are.
 """
 import colorsys
 import sys
 
-from PIL import Image
-
 LIFT = 0.7        # below 1 brightens the dark shades, so dim areas stay readable
 CONTRAST = 1.35   # above 1 pushes the light and dark shades apart
 SATURATION = 1.4  # above 1 makes colors stronger, so materials differ more
 
-
-def read(path):
-    if path.lower().endswith('.pal'):
-        data = open(path, 'rb').read()
-        return [tuple(data[i * 3:i * 3 + 3]) for i in range(256)]
-    img = Image.open(path).convert('RGB')
-    return [img.getpixel((i % 16, i // 16)) for i in range(256)]
-
-
-def write(path, colors):
-    if path.lower().endswith('.pal'):
-        open(path, 'wb').write(bytes(c for color in colors for c in color))
-        return
-    img = Image.new('RGB', (16, 16))
-    for i, color in enumerate(colors):
-        img.putpixel((i % 16, i // 16), color)
-    img.save(path)
-
-
-colors = read(sys.argv[1])
+data = bytearray(open(sys.argv[1], 'rb').read())
 for i in range(1, 128):
-    r, g, b = (c / 255 for c in colors[i])
+    r, g, b = (c / 255 for c in data[i * 3:i * 3 + 3])
     h, l, s = colorsys.rgb_to_hls(r, g, b)
     l = l ** LIFT
     l = min(max(0.5 + (l - 0.5) * CONTRAST, 0.0), 1.0)
     s = min(s * SATURATION, 1.0)
-    colors[i] = tuple(round(c * 255) for c in colorsys.hls_to_rgb(h, l, s))
-write(sys.argv[2], colors)
+    data[i * 3:i * 3 + 3] = bytes(round(c * 255) for c in colorsys.hls_to_rgb(h, l, s))
+open(sys.argv[2], 'wb').write(data)
 ```
 
-A PAL file is 256 colors of three bytes each (red, green, blue), so the script reads and writes it directly. To
-convert the four palettes, save them from the tool with Color > Save Palette As... or extract them from the game's
-MPQ, then run:
+To convert the four palettes, save them from the tool with Color > Save Palette As... or extract them from the
+game's MPQ, then run:
 
 ```sh
 for n in 1 2 3 4; do
