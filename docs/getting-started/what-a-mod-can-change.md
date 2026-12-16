@@ -50,8 +50,9 @@ You can't:
 
 ## Sounds, music and videos
 
-You can replace every sound and voice line, and the music. There is one track for each kind of level, one for the town
-and one for the menu. New monsters and items can have sounds of their own.
+You can replace every sound and voice line, and the [music](../guides/sound/music.md). There is one track for each kind
+of level, one for the town and one for the menu. New [monsters](../guides/sound/monster-sounds.md) and items can have
+sounds of their own.
 
 You can't:
 

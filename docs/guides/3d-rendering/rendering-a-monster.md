@@ -184,12 +184,13 @@ columns are:
 | Column | Value |
 | --- | --- |
 | `assetsSuffix` | `mannequin\mannequin` |
-| `soundSuffix` | `zombie\zombie`, to borrow the sounds of the zombie |
+| `soundSuffix` | `zombie\zombie`, to borrow the sounds of the zombie until it has [its own](../sound/monster-sounds.md) |
 | `trnFile` | Empty |
 | `width` | `128` |
 | `hasSpecial` | `false` |
 | `frames[6]` | `12,8,14,7,16,0` |
 | `rate[6]` | `3,1,1,1,1,1` |
+| `ai` | `SkeletonMelee`, to fight like a skeleton instead of shuffling along like a zombie |
 | `animFrameNum` | `8` |
 
 `frames[6]` has the `frames` of your actions, in the order standing, walking, attack, hit, death and special. Then

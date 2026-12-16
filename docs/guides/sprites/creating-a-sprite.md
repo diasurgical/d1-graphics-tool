@@ -146,7 +146,7 @@ In `monsters/monstdat.tsv`:
 | Column | Value | For the imp |
 | --- | --- | --- |
 | `assetsSuffix` | The path in `monsters`, without the letter and `.cl2` | `imp\imp` |
-| `soundSuffix` | The same for the sounds. Empty means they are next to the sprite, so name the old path to keep its sounds | `falspear\phall` |
+| `soundSuffix` | The same for the sounds. Empty means they are next to the sprite, so name the old path to keep its sounds. See [Sounds for a Monster](../sound/monster-sounds.md) | `falspear\phall` |
 | `trnFile` | The TRN file it is recolored with. Empty it to see your own colors | |
 | `width` | The width of the frames | `128` |
 | `hasSpecial` | `true` if there is an `s` file | `true` |

@@ -26,19 +26,13 @@ Mostly text, no new art needed.
 #### Text and quests
 
 - Speeches: changing and adding them in `textdat.tsv`, using them as gossip and for quests (`quest_dialog.tsv`), and
-  replacing the voice lines. The example speech has no voice. `None` as its sound makes DevilutionX read outside the
-  sound table, so fix that there first, or point the row of an unused sound (`Tremain0`) to a silent file. The length of
-  the sound sets how fast the text scrolls.
+  replacing the voice lines. The example speech has no voice.
+    - Blocked by a fix in DevilutionX: with `None` as the sound of a speech, `PlaySFX` and `GetSFXLength` read outside the
+      sound table. They should return early, the text then scrolls at the speed for speeches without sound.
 - Changing the existing quests in `questdat.tsv`, and a small task of your own in Lua with a dialog option, a kill count
   or item to bring, and a reward. It can't be in the quest log.
 - Translations: short, how a mod brings its own texts in other languages. Refer to DevilutionX's translation guide for
   the rest.
-
-#### Sound
-
-- Sounds for the wooden mannequin: attack, hit and death, two of each, as WAV or MP3, and `soundSuffix` in
-  `monstdat.tsv`. Only cover what the game expects, not sound editing.
-- Music: text only, the file of each track, the formats and looping.
 
 #### Art
 
@@ -53,8 +47,15 @@ plus sound into one, then write a guide for replacing the cutscenes.
 
 ### Demo mod
 
-The last step, when the guides above are done: one small mod made of the example assets of all the guides.
+The last step, when the guides above are done: one small mod made of the example assets of all the guides. It shows the
+new things instead of adding them to the old ones.
 
+- Turn off most of the game's monsters (`availability` `Never`) and items (`dropRate` 0) in their tables, so the new ones
+  are what you meet and what drops. Keep the rows, as the game finds most of them by position.
+    - Leave at least one low-level item of each kind the shops and drops pick from. DevilutionX reads outside its list
+      when nothing matches.
+    - Quest monsters and the ones of level 16 appear anyway, so keep the mod to the first levels or replace their
+      sprites.
 - Pack it as an MPQ and offer it for download at the end of a guide that goes through the mod from start to finish,
   including versions, save games and sharing it.
 - Offer the source files as well: the Blender files, sheets, mixed sounds, maps, data tables and scripts.
