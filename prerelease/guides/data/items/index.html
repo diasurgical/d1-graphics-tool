@@ -1567,7 +1567,7 @@
   <span class="md-ellipsis">
     
   
-  Monsters, Items and Classes
+  Monsters, Items and Quests
 
     
   </span>
@@ -1583,7 +1583,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Monsters, Items and Classes
+  Monsters, Items and Quests
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1798,6 +1798,33 @@
     
   
   Classes and Spells
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quests
 
     
   </span>
@@ -2307,6 +2334,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../lua/creating-a-task/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Task
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../lua/creating-a-town/" class="md-nav__link">
         
   
@@ -2315,6 +2369,33 @@
     
   
   Creating a Town
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/translating-a-mod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Translating a Mod
 
     
   </span>
@@ -3106,6 +3187,13 @@ it:</p>
 </table>
 <p>What you leave out in <code>addItemData</code> is 0, <code>None</code> or <code>false</code>. Only <code>dropRate</code> is 1. Numbers can't be over 255, except for
 the value, which goes up to 65535.</p>
+<div class="admonition warning">
+<p class="admonition-title">Turning items off</p>
+<p>With <code>dropRate</code> 0 for many items, keep at least one with a low <code>minMonsterLevel</code> of each <code>itemType</code>, the potions,
+scrolls and books, and a few up to level 7 for Griswold. The game crashes when nothing fits. Also keep Breast Plate,
+Long Battle Bow, War Staff, Bastard Sword and Battle Axe: the slain hero on level 9 has one of them, and the game
+freezes if it can't be found.</p>
+</div>
 <h2 id="unique-items">Unique items<a class="headerlink" href="#unique-items" title="Permanent link">&para;</a></h2>
 <p>A unique item is an item with a name and fixed powers. It can turn up in place of any item that has the same
 <code>uniqueBaseItem</code>. To add one for the new club:</p>

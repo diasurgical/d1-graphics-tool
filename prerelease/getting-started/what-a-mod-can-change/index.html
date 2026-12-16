@@ -1766,7 +1766,7 @@
   <span class="md-ellipsis">
     
   
-  Monsters, Items and Classes
+  Monsters, Items and Quests
 
     
   </span>
@@ -1782,7 +1782,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Monsters, Items and Classes
+  Monsters, Items and Quests
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1856,6 +1856,33 @@
     
   
   Classes and Spells
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/data/quests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quests
 
     
   </span>
@@ -2365,6 +2392,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../guides/lua/creating-a-task/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Task
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../guides/lua/creating-a-town/" class="md-nav__link">
         
   
@@ -2373,6 +2427,33 @@
     
   
   Creating a Town
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../guides/lua/translating-a-mod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Translating a Mod
 
     
   </span>
@@ -3230,8 +3311,8 @@ of the quests, with their monsters and objects.</p>
     where they are.</li>
 </ul>
 <h2 id="quests-and-speeches">Quests and speeches<a class="headerlink" href="#quests-and-speeches" title="Permanent link">&para;</a></h2>
-<p>You can change the name of a quest, everything that is said about it, and the level it is on. Keep it on the same kind of
-level, as its rooms are made for that. You can also add speeches of your own, for a towner's gossip or about one of the
+<p>You can <a href="../../guides/data/quests/">change</a> the name of a quest, everything that is said about it, and the level it is on.
+Keep it on the same kind of level, as its rooms are made for that. You can also add speeches of your own, for a towner's gossip or about one of the
 quests.</p>
 <p>You can't:</p>
 <ul>
@@ -3239,7 +3320,7 @@ quests.</p>
 <li>Change how a quest plays out. The game decides who starts it, what has to be done and what the reward is.</li>
 <li>Open a speech from a script. It can show a <a href="../../guides/lua/first-steps/#hello-tristram">line of text</a> instead.</li>
 </ul>
-<p>A script can make a small task: an option in a towner's menu that asks for an item or a number of killed monsters, and
+<p>A script can make <a href="../../guides/lua/creating-a-task/">a small task</a>: an option in a towner's menu that asks for an item or a number of killed monsters, and
 gives a reward.</p>
 <h2 id="scripts">Scripts<a class="headerlink" href="#scripts" title="Permanent link">&para;</a></h2>
 <p>Apart from the limits above, keep these in mind:</p>
@@ -3262,6 +3343,8 @@ them all and explains their columns.</p>
     tables</a> go by the name.</li>
 <li><strong>Add with a script where you can.</strong> Monsters, unique monsters, items, unique items and classes can be added with
     <a href="../../reference/lua-api/">Lua</a>. Your mod then works together with others that do the same.</li>
+<li><strong>New texts are in one language.</strong> The game has no translations for them. Only texts from a script can be
+    <a href="../../guides/lua/translating-a-mod/">translated</a>.</li>
 <li><strong>One table, one mod.</strong> A table is always replaced as a whole. If two mods replace the same one, the changes of only
     one of them are used. This is also true for Hellfire, which is a mod itself: for a mod that is played with it, start
     from Hellfire's table if it has one.</li>

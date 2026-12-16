@@ -58,6 +58,9 @@
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/data/monsters/</loc>
       </url>
       <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/data/quests/</loc>
+      </url>
+      <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/debug-mode/debug-build/</loc>
       </url>
       <url>
@@ -79,6 +82,9 @@
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/levels/editing-dun-files/</loc>
       </url>
       <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/creating-a-task/</loc>
+      </url>
+      <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/creating-a-town/</loc>
       </url>
       <url>
@@ -89,6 +95,9 @@
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/towner-dialog-option/</loc>
+      </url>
+      <url>
+        <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/lua/translating-a-mod/</loc>
       </url>
       <url>
         <loc>https://diasurgical.github.io/d1-modding-kit/prerelease/guides/npcs/animation-order/</loc>

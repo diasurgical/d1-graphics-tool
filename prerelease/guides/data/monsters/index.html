@@ -1567,7 +1567,7 @@
   <span class="md-ellipsis">
     
   
-  Monsters, Items and Classes
+  Monsters, Items and Quests
 
     
   </span>
@@ -1583,7 +1583,7 @@
               <span class="md-nav__icon md-icon"></span>
               
   
-  Monsters, Items and Classes
+  Monsters, Items and Quests
 
             </label>
             <ul class="md-nav__list" data-md-scrollfix>
@@ -1820,6 +1820,33 @@
     
   
   Classes and Spells
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../quests/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Quests
 
     
   </span>
@@ -2329,6 +2356,33 @@
   
   
     <li class="md-nav__item">
+      <a href="../../lua/creating-a-task/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Creating a Task
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../lua/creating-a-town/" class="md-nav__link">
         
   
@@ -2337,6 +2391,33 @@
     
   
   Creating a Town
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../lua/translating-a-mod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Translating a Mod
 
     
   </span>
@@ -3269,9 +3350,13 @@ high value leave room for fewer kinds. The ones of the game are between 364 and 
 <p><code>intelligence</code> goes from 0 to 3. A higher one waits less and attacks more. For <code>Counselor</code> it also picks the spell:
 0 is firebolt, 1 charged bolt, 2 lightning and 3 fireball. Don't go over 3.</p>
 <p>Some behaviors play the special animation, so the monster needs an <a href="../../sprites/creating-a-sprite/#the-animations-of-a-monster"><code>s</code>
-file</a> and <code>hasSpecial</code>: <code>Fallen</code>, <code>Fat</code>, <code>GoatMelee</code>,
-<code>Gargoyle</code>, <code>SkeletonKing</code>, <code>Magma</code>, <code>Storm</code>, <code>Acid</code>, <code>BoneDemon</code> and <code>Mega</code>. The easiest way to a new monster is to
-copy the row of one that already behaves as you want, and to make the same animations.</p>
+file</a> and <code>hasSpecial</code>: <code>Fallen</code>, <code>Scavenger</code>, <code>Fat</code>,
+<code>GoatMelee</code>, <code>Gargoyle</code>, <code>Sneak</code>, <code>SkeletonKing</code>, <code>Magma</code>, <code>Storm</code>, <code>Acid</code>, <code>BoneDemon</code>, <code>Mega</code> and <code>Counselor</code>. A copy
+of the attack will do. The easiest way to a new monster is to copy the row of one that already behaves as you want, and
+to make the same animations.</p>
+<p>Only give <code>Magma</code>, <code>Storm</code>, <code>Acid</code> and <code>BoneDemon</code> to the monsters of the game that have them. The game loads their
+missiles just for those, so a new monster crashes it with the first throw. <code>Succubus</code>, <code>Counselor</code> and the ones with
+arrows work for all.</p>
 <p>Don't use the ones named after a quest monster, such as <code>Gharbad</code> or <code>Lazarus</code>, as they wait for their quest. <code>Golem</code> and
 <code>FireMan</code> don't work either.</p>
 <p><code>abilityFlags</code> is a list of extras, mostly empty:</p>
@@ -3409,6 +3494,12 @@ or a book.</p>
 <p>Start the id with something from the name of your mod. With the id of a monster of the game, your row replaces that
 monster. If two mods add the same new id, the game stops with an error.</p>
 <p>There is room for 62 new monsters, for all mods together.</p>
+<p>Several monsters can share their graphics, each with its own <a href="../../palettes/trn-files/">TRN file</a> in <code>trnFile</code>:</p>
+<ul>
+<li>Give them all the same <code>hasSpecial</code> and the same number of <code>frames</code>. The game loads the files once for all of them,
+    and crashes if one lacks an animation that another has.</li>
+<li>No more than 8 of them can be on one level. For more, make a copy of the files with another name.</li>
+</ul>
 <h2 id="unique-monsters">Unique monsters<a class="headerlink" href="#unique-monsters" title="Permanent link">&para;</a></h2>
 <p>A unique monster is a stronger version of another one, with a name, its own color and often a pack of followers. They are
 in <code>monsters/unique_monstdat.tsv</code>:</p>
