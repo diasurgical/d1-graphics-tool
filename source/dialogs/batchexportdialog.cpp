@@ -8,13 +8,13 @@
 #include <QFileInfo>
 #include <QFormLayout>
 #include <QHBoxLayout>
-#include <QImageWriter>
 #include <QJsonArray>
 #include <QTemporaryDir>
 #include <QVBoxLayout>
 
 #include "config/config.h"
 #include "convert/convert.h"
+#include "d1formats/imagefile.h"
 #include "gamedata/gamedata.h"
 #include "mpq/gamefiles.h"
 #include "mpq/mpqarchive.h"
@@ -108,13 +108,8 @@ BatchExportDialog::BatchExportDialog(QWidget *parent)
     this->formatLabel = new QLabel("Format:");
     this->formatComboBox = new QComboBox();
     QStringList formats;
-    for (const QByteArray &format : QImageWriter::supportedImageFormats()) {
-        formats.append(QString(format).toUpper());
-    }
-    // GIF is written by D1Gif (Qt can only read it)
-    if (!formats.contains("GIF")) {
-        formats.append("GIF");
-        formats.sort();
+    for (const QString &format : writableImageFormats()) {
+        formats.append(format.toUpper());
     }
     this->formatComboBox->addItems(formats);
     this->formatComboBox->setCurrentText("PNG");

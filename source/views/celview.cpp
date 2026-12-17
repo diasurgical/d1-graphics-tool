@@ -7,13 +7,13 @@
 #include <QDebug>
 #include <QFileInfo>
 #include <QGraphicsPixmapItem>
-#include <QImageReader>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
 #include <utility>
 
 #include "config/config.h"
+#include "d1formats/imagefile.h"
 #include "ui_celview.h"
 #include "undostack/framecmds.h"
 #include "undostack/undomacro.h"
@@ -236,7 +236,7 @@ void CelView::removeFrames(int index)
 
 void CelView::sendAddFrameCmd(IMAGE_FILE_MODE mode, int index, const QString &imagefilePath)
 {
-    QImageReader reader = QImageReader(imagefilePath);
+    ImageReader reader(imagefilePath);
 
     auto readImage = [&](QImage &img) -> bool {
         if (!reader.read(&img)) {
@@ -300,7 +300,7 @@ void CelView::replaceCurrentFrame(int frameIdx, const QImage &image)
 
 void CelView::sendReplaceCurrentFrameCmd(const QString &imagefilePath)
 {
-    QImage image = QImage(imagefilePath);
+    QImage image = ImageReader(imagefilePath).read();
 
     if (image.isNull()) {
         return;
@@ -373,7 +373,7 @@ void CelView::sendAddGroupCmd(const QStringList &imagefilePaths, bool append)
 {
     QList<QImage> images;
     for (const QString &imagefilePath : imagefilePaths) {
-        QImageReader reader = QImageReader(imagefilePath);
+        ImageReader reader(imagefilePath);
         const int imageCount = std::max(1, reader.imageCount());
         for (int i = 0; i < imageCount; i++) {
             QImage image;

@@ -2,14 +2,10 @@
 #include <QDebug>
 #include <QFile>
 #include <QPalette>
-#include <QtPlugin>
 
 #include "cli/cli.h"
 #include "config/config.h"
 #include "mainwindow.h"
-
-// PCX support for QImage, QImageReader and QImageWriter (d1formats/d1pcxplugin.cpp)
-Q_IMPORT_PLUGIN(D1PcxPlugin)
 
 int main(int argc, char *argv[])
 {

@@ -12,6 +12,7 @@
 #include <QPushButton>
 
 #include "config/config.h"
+#include "d1formats/imagefile.h"
 #include "mainwindow.h"
 #include "ui_palettewidget.h"
 #include "widgets/adjustcolorswidget.h"
@@ -893,7 +894,7 @@ void PaletteWidget::importImage()
     if (path.isEmpty()) {
         return;
     }
-    QImage image(path);
+    const QImage image = ImageReader(path).read();
     QList<QColor> colors;
     if (image.isNull()) {
         QMessageBox::critical(this, "Error", "Could not read " + QDir::toNativeSeparators(path));

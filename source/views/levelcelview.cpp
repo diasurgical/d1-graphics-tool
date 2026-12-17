@@ -5,6 +5,7 @@
 
 #include "config/config.h"
 #include "d1formats/d1image.h"
+#include "d1formats/imagefile.h"
 #include "mainwindow.h"
 #include "ui_levelcelview.h"
 #include "undostack/framecmds.h"
@@ -13,7 +14,6 @@
 #include <QDebug>
 #include <QFileInfo>
 #include <QGraphicsPixmapItem>
-#include <QImageReader>
 #include <QMenu>
 #include <QMessageBox>
 #include <QMimeData>
@@ -386,7 +386,7 @@ void LevelCelView::insertFrames(IMAGE_FILE_MODE mode, const QStringList &imagefi
 
 void LevelCelView::sendAddFrameCmd(IMAGE_FILE_MODE mode, int index, const QString &imagefilePath)
 {
-    QImageReader reader = QImageReader(imagefilePath);
+    ImageReader reader(imagefilePath);
 
     auto readImage = [&](QImage &img) -> bool {
         if (!reader.read(&img)) {
@@ -608,7 +608,7 @@ void LevelCelView::insertSubtiles(IMAGE_FILE_MODE mode, int index, const QImage 
 
 void LevelCelView::insertSubtiles(IMAGE_FILE_MODE mode, int index, const QString &imagefilePath)
 {
-    QImageReader reader = QImageReader(imagefilePath);
+    ImageReader reader(imagefilePath);
     int numImages = 0;
 
     while (true) {
@@ -782,7 +782,7 @@ void LevelCelView::insertTiles(IMAGE_FILE_MODE mode, int index, const QImage &im
 
 void LevelCelView::insertTiles(IMAGE_FILE_MODE mode, int index, const QString &imagefilePath)
 {
-    QImageReader reader = QImageReader(imagefilePath);
+    ImageReader reader(imagefilePath);
     int numImages = 0;
 
     while (true) {
@@ -831,7 +831,7 @@ void LevelCelView::insertTiles(IMAGE_FILE_MODE mode, const QStringList &imagefil
 
 void LevelCelView::sendReplaceCurrentFrameCmd(const QString &imagefilePath)
 {
-    QImage image = QImage(imagefilePath);
+    QImage image = ImageReader(imagefilePath).read();
 
     if (image.isNull()) {
         QMessageBox::critical(nullptr, "Error", "Failed open image file: " + imagefilePath);
@@ -956,7 +956,7 @@ void LevelCelView::cloneSubtile()
 
 void LevelCelView::replaceCurrentSubtile(const QString &imagefilePath)
 {
-    QImage image = QImage(imagefilePath);
+    QImage image = ImageReader(imagefilePath).read();
 
     if (image.isNull()) {
         QMessageBox::critical(nullptr, "Error", "Failed open image file: " + imagefilePath);
@@ -1053,7 +1053,7 @@ void LevelCelView::cloneTile()
 
 void LevelCelView::replaceCurrentTile(const QString &imagefilePath)
 {
-    QImage image = QImage(imagefilePath);
+    QImage image = ImageReader(imagefilePath).read();
 
     if (image.isNull()) {
         QMessageBox::critical(nullptr, "Error", "Failed open image file: " + imagefilePath);

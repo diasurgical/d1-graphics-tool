@@ -14,8 +14,6 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QHash>
-#include <QImageReader>
-#include <QImageWriter>
 #include <QPainter>
 #include <QTemporaryDir>
 #include <QXmlStreamWriter>
@@ -27,6 +25,7 @@
 #include "d1formats/d1image.h"
 #include "d1formats/d1pcx.h"
 #include "d1formats/d1trn.h"
+#include "d1formats/imagefile.h"
 #include "mpq/mpqarchive.h"
 #include "palette/d1pal.h"
 #include "palette/monstertrnvariants.h"
@@ -96,13 +95,12 @@ GfxType gfxTypeFromSuffix(const QString &suffix)
 
 bool isReadableImage(const QString &path)
 {
-    return QImageReader::supportedImageFormats().contains(QFileInfo(path).suffix().toLower().toLatin1());
+    return ImageReader::supportedSuffixes().contains(QFileInfo(path).suffix().toLower());
 }
 
 bool isWritableImageSuffix(const QString &suffix)
 {
-    const QString s = suffix.toLower();
-    return s == "gif" || QImageWriter::supportedImageFormats().contains(s.toLatin1());
+    return writableImageFormats().contains(suffix.toLower());
 }
 
 QString siblingPath(const QString &path, const QString &extension)
@@ -122,7 +120,7 @@ void ensureWritable(const QString &path)
 
 QList<QImage> readImages(const QString &path)
 {
-    QImageReader reader(path);
+    ImageReader reader(path);
     QList<QImage> images;
     while (true) {
         QImage image = reader.read();

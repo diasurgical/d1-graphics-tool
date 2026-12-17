@@ -9,7 +9,7 @@
 class D1Gfx;
 
 // PCX reader/writer (the format of Diablo's UI art)
-// It is also registered as a Qt image format plugin (see d1pcxplugin.cpp), so anything loading images through Qt can read PCX files.
+// Qt can not read or write PCX files, use ImageReader (imagefile.h) instead of QImage or QImageReader to load any image.
 class D1Pcx {
 public:
     static bool canRead(QIODevice *device);

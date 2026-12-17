@@ -109,7 +109,6 @@ set(PROJECT_SOURCES
         source/d1formats/d1image.cpp
         source/d1formats/d1min.cpp
         source/d1formats/d1pcx.cpp
-        source/d1formats/d1pcxplugin.cpp
         source/palette/coloradjustment.cpp
         source/palette/d1pal.cpp
         source/palette/d1palhits.cpp
@@ -122,6 +121,7 @@ set(PROJECT_SOURCES
         source/d1formats/d1specials.cpp
         source/d1formats/d1til.cpp
         source/d1formats/d1trn.cpp
+        source/d1formats/imagefile.cpp
         source/dialogs/batchexportdialog.cpp
         source/dialogs/exportdialog.cpp
         source/dialogs/importdialog.cpp

@@ -369,6 +369,10 @@ bool MainWindow::hasImageUrl(const QMimeData *mimeData)
     QMimeDatabase mimeDB;
 
     for (const QUrl &url : mimeData->urls()) {
+        // also covers the formats Qt does not know (PCX)
+        if (Convert::isReadableImage(url.toLocalFile())) {
+            return true;
+        }
         QMimeType mimeType = mimeDB.mimeTypeForFile(url.toLocalFile());
         for (const QByteArray &mimeTypeName : supportedMimeTypes) {
             if (mimeType.inherits(mimeTypeName)) {
@@ -1352,7 +1356,7 @@ QString MainWindow::imageNameFilter()
 
     // compose filter for all supported types
     QMimeDatabase mimeDB;
-    QStringList allSupportedFormats;
+    QStringList allSupportedFormats = { "*.pcx", "*.PCX" }; // not read by Qt
     for (const QString &mimeTypeFilter : mimeTypeFilters) {
         QMimeType mimeType = mimeDB.mimeTypeForName(mimeTypeFilter);
         if (mimeType.isValid()) {

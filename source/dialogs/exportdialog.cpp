@@ -2,7 +2,6 @@
 
 #include <QDir>
 #include <QFileDialog>
-#include <QImageWriter>
 #include <QMessageBox>
 #include <QPainter>
 #include <QStandardItemModel>
@@ -12,6 +11,7 @@
 #include "convert/convert.h"
 #include "d1formats/d1gif.h"
 #include "d1formats/d1pcx.h"
+#include "d1formats/imagefile.h"
 #include "ui_exportdialog.h"
 
 ExportDialog::ExportDialog(QWidget *parent)
@@ -36,16 +36,9 @@ void ExportDialog::initialize(D1Gfx *g, D1Min *m, D1Til *t, D1Sol *s, D1Amp *a, 
     this->gameData = gd;
 
     // initialize the format combobox
-    QList<QByteArray> formats = QImageWriter::supportedImageFormats();
     QStringList formatTxts;
-    for (QByteArray &format : formats) {
-        QString fmt = format;
-        formatTxts.append(fmt.toUpper());
-    }
-    // GIF is written by D1Gif (Qt can only read it)
-    if (!formatTxts.contains("GIF")) {
-        formatTxts.append("GIF");
-        formatTxts.sort();
+    for (const QString &format : writableImageFormats()) {
+        formatTxts.append(format.toUpper());
     }
     // - remember the last selected format
     QComboBox *fmtBox = this->ui->formatComboBox;
