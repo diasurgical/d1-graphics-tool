@@ -1,10 +1,22 @@
-# Contributing to D1GT (Diablo 1 Graphics Tool)
+# Contributing to the Diablo Modding Kit
 
-Whenever you want to contribute to the project, whether it's by editing a simple file and fixing a typo, or implementing a huge feature which will add something new to the application - be sure that the change you are making is in a direction that the project is heading. You can make sure by either opening an issue and discussing it here first, or by asking on our discord sever, on an appropriate channel, like `#development`.
+You can help by improving a guide, sharing an example, reporting a bug or working on the tools.
+For a larger change, discuss the idea in a [GitHub issue](https://github.com/diasurgical/d1-modding-kit/issues)
+or on the [Diasurgical Discord](https://discord.gg/devilutionx) in `#development` first.
 
-## Communication
+## Contributing a guide
 
-Join our Discord server: [Diasurgical Discord](https://discord.gg/devilutionx)
+If you had to figure out a step on your own, add it to the guide you followed. For a new guide, pick one thing
+the reader will make and show how to check the result in the game.
+
+1. Edit the Markdown file in `docs/guides/` or add one alongside guides on the same topic.
+   List any tools, game files and version requirements the reader needs.
+2. Link to existing setup instructions. Include the paths of files you change and a small example readers can try.
+   If the demo mod does something similar, point to the relevant files in `demo-mod/`.
+3. Put screenshots in `docs/assets/images/` under the topic name. Add new pages to the matching section of
+   `nav` in `zensical.toml`.
+4. Run `uv run zensical serve` from the repository root and open <http://127.0.0.1:8000>.
+   Follow the steps from the beginning, check the links and images, then open a pull request.
 
 ## Creating an issue - guidelines
 
@@ -53,6 +65,6 @@ We're all working on this project in our free time, many of us are frustrated af
 * If your contribution is not getting attention, you can always ask people to take a look on the `#development` channel on our Discord, maybe someone will have some time and will give you a review. Just don't expect someone to do that immediately and don't spam the link, that may annoy people.
 * Try to treat everyone with respect, this way we can develop things with professionalism, and in a faster, straight to the point way
 
-If you see someone breaking the rules, contact one of the following maintainers that take a part in D1GT:
+If you see someone breaking the rules, contact one of the following project maintainers:
 - [@AJenbo](https://github.com/AJenbo)
 - [@StephenCWills](https://github.com/StephenCWills)

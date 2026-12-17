@@ -1,8 +1,7 @@
 # Sounds for a Monster
 
-This guide gives a monster its own sounds: which files the game looks for, when it plays them, and how to connect them
-to the monster. The example is the wooden mannequin of [Rendering a
-Monster](../3d-rendering/rendering-a-monster.md), which borrows the voice of the zombie until now.
+Give the wooden mannequin from [Rendering a Monster](../3d-rendering/rendering-a-monster.md) its own sound
+effects. The example replaces the zombie sounds it currently uses.
 
 ## The files
 
@@ -17,8 +16,8 @@ are the ones of the mannequin, click them to listen:
 | `d` | When it dies, as the animation starts | [`mannequind1.wav`](../../assets/sounds/mannequin/mannequind1.wav), [`mannequind2.wav`](../../assets/sounds/mannequin/mannequind2.wav) |
 | `s` | With its special ability, only if `hasSpecialSound` is `true` | |
 
-All of them have to be there. If you only have one sound for something, save it under both numbers. Monsters have no
-sounds for standing and walking.
+Supply both numbered files for each sound the monster uses. If you have one recording, save a copy under each
+name. Standing and walking have no sound files.
 
 ## What to aim for
 
@@ -44,7 +43,7 @@ Most audio programs can save in this format. With [FFmpeg](https://ffmpeg.org/),
 ffmpeg -i attack.flac -ac 1 -ar 22050 -c:a pcm_s16le mannequina1.wav
 ```
 
-Check the license of sounds you didn't record yourself. It has to allow sharing them as a part of your mod.
+Check that the license allows you to distribute any third-party audio with the mod.
 
 ## Putting them in the game
 

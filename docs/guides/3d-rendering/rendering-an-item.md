@@ -1,8 +1,8 @@
 # Rendering an Item or Object
 
-This guide turns a 3D model into the graphics of an item: the animation of it dropping to the ground and its icon in
-the inventory. The [last part](#objects-in-the-dungeon) does the same for the objects of the dungeon, such as chests
-and torches. Both are seen from one side only, so they take less work than a [monster](rendering-a-monster.md).
+Render an inventory icon and a drop animation from a 3D model. Items need one viewing angle, while
+[monsters](rendering-a-monster.md) need eight. Dungeon objects such as chests also use [one viewing
+angle](#objects-in-the-dungeon).
 
 You need Blender 5.0 or later and, from the
 [modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling), one of these:
@@ -190,7 +190,7 @@ Set the frame range to the number of frames. For a loop, make the pose one frame
 frame 1: for a torch with 9 frames, put that key at frame 10. The last image then leads back to the first without
 showing it twice.
 
-The game shows each frame for the number of ticks in `animDelay`, 1 tick is 50 ms. To see the right speed in Blender
+The game holds each frame for `animDelay` ticks of 50 ms each. To see the right speed in Blender
 with 2 ticks, set the frame rate in the Output properties to 10.
 
 ### Putting it in the game
@@ -207,4 +207,4 @@ columns for the kinds of objects:
 | `OBJ_BARREL` | No | `1`, the first frame | `9`, the frames of it breaking |
 | `OBJ_TORCHL` | Yes | `1`, ticks per frame | `9`, the frames of the loop |
 
-The game decides which frame belongs to which state, so keep the number of frames of objects with states.
+Keep the original frame count for objects with states because the game expects each state at a fixed frame.

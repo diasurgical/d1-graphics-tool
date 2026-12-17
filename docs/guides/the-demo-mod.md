@@ -1,8 +1,7 @@
 # The Demo Mod
 
-The Crash-Test Cathedral is a small mod with an example of nearly everything in the guides. Play it to see what is
-possible, take it apart to see how it is done, or use it as the start of your own. This guide goes through the mod from
-start to finish, up to sharing it.
+The Crash-Test Cathedral is a playable mod with a custom main menu, a cathedral map, new monsters and items, and
+Lua scripts. Use its files alongside the guides to see how those changes fit into one mod.
 
 !!! note "DevilutionX 1.6"
     The mod needs DevilutionX's development version, which will be released as 1.6.
@@ -22,8 +21,8 @@ from is in [`demo-mod`](https://github.com/diasurgical/d1-modding-kit/tree/maste
 
 ## What is in it
 
-Dummies have taken over the cathedral. Ogden has a Workshop where they are built, and wants to know how much they can
-take.
+Training dummies have taken over the cathedral. Talk to Ogden about testing how much damage they can take, and
+visit the Workshop where they're built.
 
 ![The hero among dummies on level 1](../assets/images/demo-mod/dummies.png)
 
@@ -50,8 +49,8 @@ take.
 
 ![The hero in the Workshop, with three of the towners](../assets/images/demo-mod/workshop.png)
 
-The scripts are in `lua/mods/crashtest`. `init.lua` only loads the others, so each part has a file of its own that you can
-copy to your mod, or leave out with `--` in front of its line.
+In `lua/mods/crashtest`, `init.lua` loads the individual scripts. Copy the files you need into your mod, or
+disable a script in the demo by commenting out its load line with `--`.
 
 ## Leaving out what you don't replace
 

@@ -1,10 +1,10 @@
 # Monsters
 
-This guide changes how strong a monster is, how it behaves and where it appears, and adds a new monster and a unique
-one that leads a pack.
+Change a monster's stats, behavior and spawn locations, or add a new monster and a unique variant that leads a
+pack.
 
-It is about the numbers. For the graphics, see [Creating a Sprite](../sprites/creating-a-sprite.md), for the sounds
-[Sounds for a Monster](../sound/monster-sounds.md).
+For the artwork, see [Creating a Sprite](../sprites/creating-a-sprite.md). For audio, see [Sounds for a
+Monster](../sound/monster-sounds.md).
 
 !!! note "DevilutionX 1.6"
     This page is about DevilutionX's development version, which will be released as 1.6.
@@ -30,8 +30,8 @@ table](https://github.com/diasurgical/devilutionX/blob/master/mods/hf/txtdata/mo
 | `minDunLvl`, `maxDunLvl` | The first and last dungeon level: 1–4 is the cathedral, 5–8 the catacombs, 9–12 the caves, 13–15 hell. In Hellfire, 17–20 is the hive and 21–24 the crypt |
 | `image` | How much room it takes on a level |
 
-Each level picks its monsters at random from those that fit, until the `image` values add up to 4000. So monsters with a
-high value leave room for fewer kinds. The ones of the game are between 364 and 2220.
+Each level picks eligible monsters at random with a total `image` budget of 4000. A high value leaves room for
+fewer monster types. The original values range from 364 to 2220.
 
 Level 16 always has the same monsters, and levels with a map of their own have the ones on the map. A
 [map](../levels/editing-dun-files.md) can only place the monsters of the game, not new ones.
@@ -64,7 +64,7 @@ The chance to hit you in percent is `toHit` + 30 + 2 × (its level − your leve
 
 ### Nightmare and hell
 
-You only enter the values for normal. The game works out the others:
+Enter Normal difficulty values. The game derives the Nightmare and Hell values from them.
 
 | | Nightmare | Hell |
 | --- | --- | --- |

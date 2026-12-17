@@ -1,12 +1,12 @@
 # Creating a Task
 
-A script can't add a quest to the quest log, but it can give a towner something to ask for. This guide makes two tasks:
-Ogden wants 20 skeletons gone, and Pepin gives a potion for every rotten brain you bring.
+Use towner dialogue to give players objectives outside the quest log. In the first example, Ogden asks the hero
+to kill 20 skeletons. In the second, Pepin trades a potion for each rotten brain the hero brings him.
 
 ![Ogden's menu with "Skeletons: 4 of 20" above "Leave the tavern"](../../assets/images/lua/task-ogden.png)
 
-You need a mod with a script, see [First Steps with Lua](first-steps.md), and should know how to [add a dialog
-option](towner-dialog-option.md). To change the quests of the game instead, see [Quests](../data/quests.md).
+Before starting, [set up a Lua script](first-steps.md) and try [adding a dialog
+option](towner-dialog-option.md). For edits to existing quests, see [Quests](../data/quests.md).
 
 ## Remembering the task
 
@@ -202,8 +202,8 @@ towners.addDialogOption("pepin",
 
 ![Pepin's menu with "Trade brains for potions"](../../assets/images/lua/task-pepin.png)
 
-`removeItem` returns how many it took, and each one is worth a potion. A script can't count the items without taking
-them, so a trade for each item is easier than "bring me five".
+`removeItem` returns the number of items removed. Give the player one potion for each. This implements the trade
+using the return value, since Lua only gets the count when it removes the items.
 
 ## Good to know
 

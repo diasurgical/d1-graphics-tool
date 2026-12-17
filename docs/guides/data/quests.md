@@ -1,7 +1,7 @@
 # Quests
 
-This guide changes the quests of the game: their name, what is said about them, and the level they are on. New quests
-can't be added, but a script can make [a small task](../lua/creating-a-task.md) of your own.
+Edit a quest's name, text and dungeon level. The quest list is fixed. For an extra objective, use Lua to [give a
+towner a task](../lua/creating-a-task.md).
 
 !!! note "DevilutionX 1.6"
     This page is about DevilutionX's development version, which will be released as 1.6.
@@ -25,8 +25,8 @@ The quests are in `quests/questdat.tsv`. Copy
 Leave the other columns as they are. Only `qlvlt` can change, for [a map of your
 own](../levels/using-a-map.md#the-poisoned-water-supply) in the Poisoned Water Supply.
 
-How a quest plays out is part of the game: who starts it, what you have to do and what you get. What you can change
-around it is in other tables:
+The game code determines who starts a quest, its objective and its reward. The following tables let you edit the
+dialogue, monsters and items the quest refers to.
 
 - **What the towners say** is in [`text/textdat.tsv`](../../reference/data-tables.md#texts). Change the text of the id,
     and leave the id itself.
@@ -39,8 +39,8 @@ around it is in other tables:
 
 ## Example: a fallen star
 
-In The Magic Rock, Griswold asks for a piece of the heavens that fell to earth. This gives the quest a new name, and
-moves it from level 5 to level 7.
+Rename Griswold's Magic Rock quest to The Fallen Star and move it from level 5 to level 7. Move the stand that
+holds the rock to the same level.
 
 Find the row that ends in `The Magic Rock`, and change two values:
 

@@ -1,14 +1,69 @@
 # Setting Up for Modding
 
-Out of the box, the tool knows the files of retail Diablo and Hellfire: which palette each graphic is shown with, the
-monsters and their color variants, and the tiles of the Tiled tilesets. A mod that changes these can tell the tool
-about it, and the Tiled kit needs a one-time setup before you can edit levels.
+Start with a folder for your mod. You can edit the files there and try them in DevilutionX as you go.
+When you're ready to share the mod, [Diablo 1 Graphics Tool (D1GT)](installation.md) can pack it into a single MPQ.
+
+## Putting the mod in DevilutionX
+
+DevilutionX loads mods from the `mods` folder in its data folder, the one with `diablo.ini` and the save games:
+
+| System | Data folder |
+|--------|-------------|
+| Windows | `%APPDATA%\diasurgical\devilution` |
+| Linux | `~/.local/share/diasurgical/devilution` |
+| macOS | `~/Library/Application Support/diasurgical/devilution` |
+
+A mod is a folder or an MPQ named after the mod, holding its files under the same paths as in the game's MPQs:
+
+```
+mods/
+  mymod/
+    levels/l1data/l1.cel     (with l1.min, l1.til, l1.sol and l1.amp)
+    levels/l1data/sklkng1.dun
+    lua/mods/mymod/init.lua
+    monsters/zombie/plague.trn
+    objects/mychest.cel
+```
+
+The files of the mod are loaded instead of the game's files with the same path. Keep D1GT's [game data JSON](#game-data-of-your-mod)
+outside this folder. DevilutionX doesn't read it.
+
+Enable the mod in the game under Settings > Mods. A `mymod.mpq` is listed there by itself. A folder is only listed and
+loaded if it has a Lua script at `lua/mods/mymod/init.lua`. For a mod without a script, make it an empty text file.
+
+To share the mod, open D1GT and use Tools > Pack Mod to MPQ... and select the folder.
+D1GT writes `mymod.mpq` next to it. By default it is compressed as small as DevilutionX can read; for other MPQ tools, pick None under
+Settings > Mod packing. A `(listfile)` in the folder selects which files go in, otherwise every file under the folder
+does. Files whose names can't be used in an MPQ (not ASCII, or two files in the folder whose names only differ in upper/lower case) and entries of
+the listfile that aren't in the folder are listed when it's done. On the command line:
+
+```sh
+D1GraphicsTool pack path/to/mymod
+```
+
+### Save games and multiplayer
+
+How the mod is installed decides which heroes you can play with it, and whether it works in multiplayer:
+
+| | Folder | MPQ |
+|---|--------|-----|
+| Heroes | Those of the game | Their own (`.msv`) |
+| Multiplayer | No | Yes |
+
+So after packing a mod, your heroes aren't listed while it is enabled; they are back when you turn it off. All packed
+mods share the `.msv` heroes, unless the `manifest.ini` of an enabled mod sets another extension with
+`saveExtension`. Hellfire does, so together with Hellfire a packed mod uses the Hellfire heroes.
+
+New monsters, objects and levels also need DevilutionX to know about them, in its data files (`txtdata`) or Lua; the
+graphics alone only replace what is already there. See [What a Mod Can and Can't Change](what-a-mod-can-change.md) for
+what is possible. [First Steps with Lua](../guides/lua/first-steps.md) shows how a
+mod gets a script and a `manifest.ini` with its name, and [How Towners Work](../guides/npcs/how-towners-work.md) how
+the data of the townspeople is changed.
 
 ## Loading the game and your mod
 
-A mod for DevilutionX only holds the files it replaces, but the tool needs the files around them: the palettes a
-graphic is shown with, and all the levels, monsters and objects for Export Tiled Tilesets. So load your mod together
-with the game's MPQs, and the tool sees the files as the game does:
+To edit graphics in D1GT, load the game alongside your mod. D1GT needs the palettes a
+graphic is shown with, and all the levels, monsters and objects for Export Tiled Tilesets.
 
 1. Use File > Manage MPQs and add `DIABDAT.MPQ` with Add MPQ... (`hellfire.mpq` is added with it if it's in the same
     folder).
@@ -148,7 +203,7 @@ from. It doesn't include any of the game's art, so the tilesets are exported fro
     [releases page](https://github.com/diasurgical/d1-modding-kit/releases) and extract it anywhere. It is the same
     as the `tiled` folder of this repository.
 
-3. **Export the tilesets.** In this tool, use Tools > Export Tiled Tilesets:
+3. **Export the tilesets.** In D1GT, use Tools > Export Tiled Tilesets:
     1. Source: `DIABDAT.MPQ` (or the folder you extracted it to). The one loaded with File > Manage MPQs is filled in
         for you.
     2. Hellfire: `hellfire.mpq`, filled in from Manage MPQs or if it is next to `DIABDAT.MPQ`. The crypt, the hive and
@@ -224,60 +279,3 @@ extension finds the tiles by their position in the tileset.
 ![The message about the number of columns of a tileset](../assets/images/tiled/tileset-columns-message.png)
 
 You're now ready to [edit DUN files](../guides/levels/editing-dun-files.md).
-
-## Putting the mod in DevilutionX
-
-DevilutionX loads mods from the `mods` folder in its data folder, the one with `diablo.ini` and the save games:
-
-| System | Data folder |
-|--------|-------------|
-| Windows | `%APPDATA%\diasurgical\devilution` |
-| Linux | `~/.local/share/diasurgical/devilution` |
-| macOS | `~/Library/Application Support/diasurgical/devilution` |
-
-A mod is a folder or an MPQ named after the mod, holding its files under the same paths as in the game's MPQs:
-
-```
-mods/
-  mymod/
-    levels/l1data/l1.cel     (with l1.min, l1.til, l1.sol and l1.amp)
-    levels/l1data/sklkng1.dun
-    lua/mods/mymod/init.lua
-    monsters/zombie/plague.trn
-    objects/mychest.cel
-```
-
-The files of the mod are loaded instead of the game's files with the same path. Leave out the game data JSON of the
-tool, the game doesn't read it.
-
-Enable the mod in the game under Settings > Mods. A `mymod.mpq` is listed there by itself. A folder is only listed and
-loaded if it has a Lua script at `lua/mods/mymod/init.lua`. For a mod without a script, make it an empty text file.
-
-To share the mod, pack the folder into an MPQ with Tools > Pack Mod to MPQ...: select the folder, and `mymod.mpq` is
-written next to it. By default it is compressed as small as DevilutionX can read; for other MPQ tools, pick None under
-Settings > Mod packing. A `(listfile)` in the folder selects which files go in, otherwise every file under the folder
-does. Files whose names can't be used in an MPQ (not ASCII, or two files in the folder whose names only differ in upper/lower case) and entries of
-the listfile that aren't in the folder are listed when it's done. On the command line:
-
-```sh
-D1GraphicsTool pack path/to/mymod
-```
-
-### Save games and multiplayer
-
-How the mod is installed decides which heroes you can play with it, and whether it works in multiplayer:
-
-| | Folder | MPQ |
-|---|--------|-----|
-| Heroes | Those of the game | Their own (`.msv`) |
-| Multiplayer | No | Yes |
-
-So after packing a mod, your heroes aren't listed while it is enabled; they are back when you turn it off. All packed
-mods share the `.msv` heroes, unless the `manifest.ini` of an enabled mod sets another extension with
-`saveExtension`. Hellfire does, so together with Hellfire a packed mod uses the Hellfire heroes.
-
-New monsters, objects and levels also need DevilutionX to know about them, in its data files (`txtdata`) or Lua; the
-graphics alone only replace what is already there. See [What a Mod Can and Can't Change](what-a-mod-can-change.md) for
-what is possible. [First Steps with Lua](../guides/lua/first-steps.md) shows how a
-mod gets a script and a `manifest.ini` with its name, and [How Towners Work](../guides/npcs/how-towners-work.md) how
-the data of the townspeople is changed.

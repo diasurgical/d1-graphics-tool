@@ -1,14 +1,14 @@
 # Creating a Map
 
-This guide makes a new map in [Tiled](https://www.mapeditor.org/): two rooms of the cathedral with a door between them,
-stairs up and stairs down. It starts from nothing and goes through every setting, as a wrong one at the start gives a
-map that the game can't use.
+Build two cathedral rooms in [Tiled](https://www.mapeditor.org/), connect them with a door and add stairs in
+both directions. Set the map orientation and tile size before placing any tiles so the game can read the
+finished map.
 
 ![The finished map in the game, with all lights on](../../assets/images/tiled/chapel-game.png)
 
-You need the [Tiled kit](../../getting-started/mod-setup.md#setting-up-the-tiled-kit) with its tilesets exported and the
-Tile Stamps view showing the stamps of the cathedral. If you haven't used Tiled before, do the small change in [Editing
-DUN Files](editing-dun-files.md) first.
+[Set up the Tiled kit](../../getting-started/mod-setup.md#setting-up-the-tiled-kit), export the tilesets and
+load the cathedral stamps in Tile Stamps. If you're new to Tiled, try the town wall edit in [Editing DUN
+Files](editing-dun-files.md) first.
 
 ## The New Map dialog
 
@@ -40,7 +40,7 @@ squares in the game.
 - A map that takes the [place of one of the game's](using-a-map.md#giving-it-a-place-in-the-game) mostly has to keep the
     size of the original.
 
-If you don't know yet, start a bit too large. You can change the size later.
+If you're unsure how much space you need, leave extra room and resize the map later.
 
 ### If a setting was wrong
 

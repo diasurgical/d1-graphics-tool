@@ -1,7 +1,7 @@
 # Rendering a Monster
 
-This guide turns an animated 3D model into the sprites of a monster: placing it in the Blender template, fitting its
-animations to the game, rendering them from all eight directions and making the CL2 files.
+Render an animated model from eight directions to make a monster's CL2 sprites. Start by setting up the model
+and its animations in Blender.
 
 You need Blender 5.0 or later and, from the
 [modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling), one of these:
@@ -88,21 +88,20 @@ These are the actions of the mannequin:
 
 ### Timing
 
-The game runs at 20 ticks per second, and so does the template. If the range is as long as `frames` times the ticks
-per frame, as above, the animation plays in Blender at the speed it has in the game.
+The game and the Blender template both run at 20 ticks per second. Set the range to the frame count multiplied
+by the ticks per frame to match the in-game speed.
 
 - **Standing** is often slowed down to 2 to 4 ticks per frame, the other animations show a new frame every tick.
 - **Attack** hits on one frame, 7 or 8 for most monsters. Remember which one, you need it later. The frames before it
     are the warning the player gets.
 - **Death** ends with the corpse, which stays on the floor.
 
-Every animation stays in place. The game moves the monster, so it must not move away from the center by itself.
+Animate the model in place. The game handles movement across tiles.
 
 ## Walking
 
-A walk always takes the monster exactly one tile further, however many frames it has. So the number of frames sets the
-speed: with 8, like most monsters, it takes 0.4 seconds for a tile, and the zombie shuffles along with 24. The game
-doesn't support more than 24.
+Each walk cycle moves the monster one tile. An 8-frame walk covers that distance in 0.4 seconds. The zombie uses
+24 frames, the game's maximum.
 
 The feet have to cover that same tile, or they slide over the floor. The **Treadmill** in the template shows how fast
 the floor passes below the monster:

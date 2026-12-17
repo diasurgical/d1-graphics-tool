@@ -1,13 +1,11 @@
 # Creating a Sprite
 
-Monsters, objects and missiles are sprites: frames of equal size, played one after the other. This guide turns your
-own frames into one, from a sheet or a folder of images, and puts it in the game.
+Import a sheet or a folder of equal-sized frames to make a sprite for a monster, object or missile.
 
-To change a sprite of the game, see [Editing a Sprite](editing-a-sprite.md). For items and heroes, see [Items and
-Player Graphics](items-and-players.md), and for towners, see [Replacing a Towner's
-Sprite](../npcs/replacing-a-towner-sprite.md). To only change the colors of a monster, you don't need a new sprite: use
-a [TRN file](../palettes/trn-files.md). To make the frames from a 3D model, see [Rendering a
-Monster](../3d-rendering/rendering-a-monster.md) and [Rendering an Item or
+To work from an existing file, see [Editing a Sprite](editing-a-sprite.md), [Items and Player
+Graphics](items-and-players.md) or [Replacing a Towner's Sprite](../npcs/replacing-a-towner-sprite.md). For a
+color variant, use a [TRN file](../palettes/trn-files.md). To render frames from a model, see [Rendering a
+Monster](../3d-rendering/rendering-a-monster.md) or [Rendering an Item or
 Object](../3d-rendering/rendering-an-item.md).
 
 ## What the game expects
@@ -47,8 +45,9 @@ The last letter of the file name tells which animation it holds:
 | `d` | Death | The last frame stays on the floor as the corpse |
 | `s` | Special | Only for some monsters, such as the war cry of the Fallen Ones |
 
-So the Fallen One with a spear is `phalln.cl2`, `phallw.cl2` and so on, in `monsters/falspear`. Each animation can have
-its own number of frames, but within a file every direction has the same number.
+For example, the spear-wielding Fallen One uses `phalln.cl2` for standing and `phallw.cl2` for walking in
+`monsters/falspear`. Each animation can have a different length. Within a file, every direction needs the same
+frame count.
 
 ## Drawing the frames
 
@@ -73,8 +72,8 @@ Save the animation in one of two ways:
 
 ## Making the sprite
 
-The example is a new monster, the imp, made by recoloring a Fallen One. It stands in 11 frames for each of the 8
-directions, 88 in total. They are 128×96 pixels, so its sheet is 1408×768.
+The example recolors a Fallen One to make an imp. Its idle animation has 11 frames across and one row for each
+of the eight directions. Each frame is 128×96 pixels, giving a 1408×768 sheet.
 
 ### From a sheet
 

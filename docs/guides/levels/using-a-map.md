@@ -1,14 +1,13 @@
 # Using a Map
 
-This guide gets the map of [Creating a Map](creating-a-map.md) into the game: you export it, try it out and give it a
-place where players can get to it. At the end is [a list of the maps of the game](#the-maps-of-the-game) and where they
-are used.
+Export the cathedral from [Creating a Map](creating-a-map.md) as a DUN file, test it and choose how players will
+reach it. See [The maps of the game](#the-maps-of-the-game) for existing maps you can replace.
 
 ![The hero at the stairs of the finished map](../../assets/images/tiled/warp-game.png)
 
 ## Exporting the map
 
-The game can't read a TMX, so make a DUN file from it:
+Export the TMX map as a DUN file for the game.
 
 1. Make a mod, as in [Editing DUN Files](editing-dun-files.md#before-you-start), and add the folder `levels/chapel` to
     it.
@@ -69,8 +68,8 @@ what can go wrong with those.
 
 ## Giving it a place in the game
 
-The console is only for testing, players don't have it. A mod can't add a level to the dungeon, or stairs to one, so a
-map needs a place that the game already has:
+The debug console lets you test a DUN. To give players access, use one of the locations the game already
+supports. Mods cannot add dungeon levels or stairs to them.
 
 | Place | How players get there | What to know |
 | --- | --- | --- |
@@ -80,8 +79,8 @@ map needs a place that the game already has:
 
 ## As an arena
 
-DevilutionX has three small maps for players to fight each other. They work just as well with monsters, and nothing in
-the game depends on what is in them. So this is the easiest place for a map of your own.
+DevilutionX includes three multiplayer arenas. They can contain monsters, and quests and dungeon generation
+don't depend on their layouts. An arena is the simplest place to try a custom map.
 
 The Church Arena uses the cathedral, like our map. The game has its stairs on tile `6, 2`, and ours are on `5, 1`, so
 everything has to move by one tile:

@@ -1,11 +1,11 @@
 # Rooms
 
-In the levels of the game, a wall fades when it would hide the hero. On a map of your own it doesn't, until you tell the
-game where the rooms are. This guide adds them to the map of [Creating a Map](creating-a-map.md).
+Assign room numbers so walls fade when they would hide the hero. This example uses the two-room cathedral from
+[Creating a Map](creating-a-map.md).
 
 ![The hero behind the wall between the rooms, without rooms on the left and with them on the right](../../assets/images/tiled/rooms-game.png)
 
-Without rooms the map works, so do this last, when the walls are where you want them.
+Finish placing the walls before assigning room numbers.
 
 Each subtile has the number of the room it belongs to. The game uses the numbers for two things:
 
@@ -74,7 +74,7 @@ is in the second room, where it isn't in the way:
 
 ### Other shapes
 
-For a room that isn't a rectangle, click Insert Polygon or press P. Click each corner, then the first one again to close
+For an irregular room, click Insert Polygon or press P. Click each corner, then the first one again to close
 it. Keep the sides along the grid. With a slanted side, a subtile is in the room if its middle is.
 
 You can also use several rectangles with the same number.

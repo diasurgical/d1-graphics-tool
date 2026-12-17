@@ -1,7 +1,7 @@
 # Items
 
-This guide adds a new item with its own icon and drop animation, and a unique version of it. It also explains the
-values of items, and how prefixes and suffixes are made.
+Add an item with a custom icon and drop animation, then give it a unique variant. The tables below also cover
+item values, prefixes and suffixes.
 
 !!! note "DevilutionX 1.6"
     This page is about DevilutionX's development version, which will be released as 1.6.
@@ -68,8 +68,8 @@ other, and can be magic or unique.
 
 ### The number at the end
 
-52000 is the number of the first item in the list, the next one is 52001 and so on. The saved game knows your items by
-it:
+The first item gets ID 52000, the second gets 52001, and each later item increments by one. Save files use those
+IDs.
 
 - Pick a high number that no other mod uses. If two items have the same one, the game stops with an error.
 - Never change it, and only add to the end of the list. Otherwise the items in saved games turn into others.
@@ -77,8 +77,8 @@ it:
 
 ### From a table
 
-If your items use icons of the game, you can keep them in a file instead. It has the header and columns of
-`itemdat.tsv`:
+For items that reuse existing icons, put the rows in a separate TSV with the same header and columns as
+`itemdat.tsv`. Load it from Lua.
 
 ```lua
 items.addItemDataFromTsv("txtdata\\items\\myitems.tsv", 52100)

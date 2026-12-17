@@ -1,7 +1,6 @@
 # Classes and Spells
 
-This guide changes what a hero starts with and how they grow, adds a new class, and sets what spells cost and who can
-learn them.
+Edit a class's starting stats and equipment, add a new class, or change spell costs and requirements.
 
 !!! note "DevilutionX 1.6"
     This page is about DevilutionX's development version, which will be released as 1.6.
@@ -96,7 +95,7 @@ monster, and 10 percent more for each one below.
 
 ## Adding a class
 
-The example is the Templar, a warrior who knows a holy spell.
+The Templar uses the warrior's files as a base and starts with level 1 Holy Bolt.
 
 1. Copy the folder of the class that comes closest, here `warrior`, to `mymod/txtdata/classes/templar`. It needs all
     five files.
@@ -155,8 +154,8 @@ Some things are tied to the classes of the game and can't be given to a new one:
 - The barbarian's strength with axes and the wide swings of some Hellfire classes, and the monk's fighting without
     weapons.
 
-To take a class of the game out of the menu, set its `classAvailabilityFlags` to `Hellfire`. Leave at least two classes in
-the menu: with a single one, DevilutionX crashes after you enter the name of a new hero.
+Set a class's `classAvailabilityFlags` to `Hellfire` to hide it in Diablo mode. Keep at least two available
+classes. With only one, DevilutionX crashes after you name a new hero.
 
 !!! warning "Saved heroes"
     A hero is saved with the number of the class, not its name. If the mod is off, or another mod that adds classes comes

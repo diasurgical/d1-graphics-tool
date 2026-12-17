@@ -1,5 +1,8 @@
 # Installation
 
+Diablo 1 Graphics Tool (D1GT) lets you browse Diablo and Hellfire archives, edit sprites, palettes and tilesets,
+and pack a mod for DevilutionX. You can also [convert files on the command line](../reference/command-line.md).
+
 Download the latest build from the [releases page](https://github.com/diasurgical/d1-modding-kit/releases).
 
 | Platform | Download | Notes |
@@ -17,6 +20,9 @@ To build the tool yourself, see [Building from Source](../development/building.m
 
 ## Game files
 
-The tool does not come with any of the game's files. To work with the original graphics, open the game's MPQ archives
+D1GT does not come with any of the game's files. To work with the original graphics, open the game's MPQ archives
 (`DIABDAT.MPQ`, `hellfire.mpq`, `spawn.mpq`, ...) with File > Manage MPQs and open their files with File > Open from
 MPQ, or extract them with an MPQ tool and open the files from the extracted folder.
+
+See [Opening an MPQ](opening-mpq.md) to find your first sprite and [The Main Window](main-window.md) to preview
+its animations and colors.

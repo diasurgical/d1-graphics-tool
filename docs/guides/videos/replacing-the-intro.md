@@ -1,12 +1,12 @@
 # Replacing the Intro
 
-The game shows short videos, such as the intro and the ending. This guide makes a new intro in Blender, adds
-sound, converts it and puts it in the game. The other videos are replaced in the same way.
+Replace the intro by converting a video to SMK and saving it under the game's filename. Use the same process for
+the ending and other videos.
 
-The video can come from anywhere. If you already have one, go straight to [Converting it](#converting-it). The sample
-is the scene `Intro` of `menu.blend` in the
-[modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling), which needs Blender 5.0 or
-later. You also need [FFmpeg](https://ffmpeg.org/) to convert videos, but not for rendered frames with a WAV file.
+If your video is ready, skip to [Converting it](#converting-it). To render the sample, open `menu.blend` from
+the [modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling) in Blender 5.0 or
+later and select the `Intro` scene. Install [FFmpeg](https://ffmpeg.org/) if you're converting a video file. The
+tool can import rendered frames and a WAV directly.
 
 ![Four moments of the sample: the arch, the walk, the close-up and the logo](../../assets/images/videos/intro.png)
 
@@ -40,8 +40,8 @@ and the others with Escape.
 
 ## Planning it
 
-Keep it short. The sample has three shots in 13 seconds: the [monster](../3d-rendering/rendering-a-monster.md) walks
-through the arch, it swings its club at the viewer, and the logo appears on the blow.
+The 13-second sample follows the [mannequin](../3d-rendering/rendering-a-monster.md) through an arch, then cuts
+to a club swing. The logo appears on impact.
 
 - **Size.** The sample is 640×360. The game scales the video to the window and fills the rest with black. The original
     videos are only 320 pixels wide.
@@ -54,8 +54,8 @@ through the arch, it swings its club at the viewer, and the logo appears on the 
 Open `menu.blend` and select `Intro` in the scene list at the top right of the window. It uses the same room as the
 main menu. Press Space to play it.
 
-In a scene of your own, set the resolution, the frame rate and the last frame in the Output properties first. The
-sample ends at frame 195, which is 13 seconds.
+For a new scene, start in Output properties. Set the resolution, frame rate and end frame. At 15 fps, the sample
+uses 195 frames for 13 seconds.
 
 ### The monster
 
@@ -108,7 +108,7 @@ Mix the sound in any audio program and save it as a WAV file as long as the vide
 To find the time of a frame, subtract 1 and divide it by 15. In the sample, the blow is on frame 136, so its sound
 starts at 9 seconds. The steps are 12 frames apart, or 0.8 seconds.
 
-The video follows the sound volume in the settings, not the music volume.
+Use the sound volume setting to adjust video audio.
 
 ## Converting it
 

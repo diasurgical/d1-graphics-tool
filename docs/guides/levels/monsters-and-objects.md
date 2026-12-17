@@ -1,12 +1,12 @@
 # Monsters and Objects
 
-This guide puts monsters, barrels, candles and a chest into the map of [Creating a Map](creating-a-map.md). It works the
-same for a map of the game that you have [opened from a DUN file](editing-dun-files.md).
+Add monsters, barrels, candles and a chest to the map from [Creating a Map](creating-a-map.md). You can also use
+these steps with an [existing DUN file](editing-dun-files.md).
 
 ![The monsters and objects in the second room, in the game](../../assets/images/tiled/monsters-game.png)
 
-In Tiled, everything that isn't part of the ground or the walls is called an object, monsters too. They aren't painted
-like tiles: they go on layers of their own, with tools of their own. Most problems come from mixing up the two.
+Tiled treats monsters and props as objects. Put them on object layers with the object tools and use tile layers
+for floors and walls.
 
 ## Turning on snapping
 
@@ -63,7 +63,7 @@ One monster and one object fit on a subtile. If there are two monsters on the sa
 
 ## Placing objects
 
-It is the same with the other tileset:
+Use the same placement steps with the objects tileset.
 
 1. Add another object layer and name it `Objects`.
 2. Click the "objects" tab in the Tilesets view.

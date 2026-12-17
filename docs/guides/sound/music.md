@@ -1,8 +1,8 @@
 # Replacing the Music
 
-The game has one track for each kind of level, one for the town and one for the menu. To replace one, save yours under
-its name in your [mod](../../getting-started/mod-setup.md#putting-the-mod-in-devilutionx), such as
-`mymod/music/dtowne.wav`. Nothing else has to change.
+To replace a music track, save your audio under the game's filename in your
+[mod](../../getting-started/mod-setup.md#putting-the-mod-in-devilutionx). For example, `mymod/music/dtowne.wav`
+replaces the town music.
 
 ## The tracks
 
@@ -41,8 +41,8 @@ ffmpeg -i mytrack.flac -af volume=-6dB -c:a pcm_s16le dtowne.wav
 
 ## Looping
 
-The track repeats for as long as the player is there. It goes back to the very beginning, there are no loop points, so
-an introduction is heard every time. There are two ways to make it work:
+The track loops from the end back to the beginning. Any intro plays on every loop. Use a fade or cut the track
+to loop seamlessly.
 
 - **Fade.** Start and end in silence, or close to it. Most of the original tracks do this, and it works with both formats.
 - **A seamless loop.** Cut the track so that the end leads into the beginning. Use WAV for this, as an MP3 can have a

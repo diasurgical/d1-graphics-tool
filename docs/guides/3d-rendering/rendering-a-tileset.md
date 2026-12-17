@@ -1,8 +1,8 @@
 # Rendering a Tileset
 
-This guide turns 3D models of walls and floors into the megatiles of a level: building a few blocks, combining them on
-the timeline, cutting the renders into a sheet and making a tileset of it. Read [How Tilesets
-Work](../tilesets/how-tilesets-work.md) first, as it explains frames, subtiles and megatiles.
+Build a set of wall and floor blocks in Blender, arrange them on the timeline and render them to a sheet for
+import. [How Tilesets Work](../tilesets/how-tilesets-work.md) explains how the game assembles frames, subtiles
+and megatiles.
 
 You need Blender 5.0 or later and, from the
 [modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling), these files:
@@ -15,7 +15,7 @@ You need Blender 5.0 or later and, from the
 
 ## Planning the tileset
 
-The cathedral has 206 megatiles, but you don't have to make that many. Decide first what the level needs.
+The cathedral has 206 megatiles. How many you need depends on where the game will use the tileset.
 
 | What you make | Megatiles | What to know |
 | --- | --- | --- |
@@ -23,9 +23,8 @@ The cathedral has 206 megatiles, but you don't have to make that many. Decide fi
 | Another look for one of the game's levels | About 40 for the cathedral, with the same numbers. The rest can be [copies](#the-megatiles-of-the-cathedral) | The game generates the levels, so no programming is needed |
 | A new kind of random level | Your choice | Needs a level generator of its own, in the code of the game |
 
-Even for a map of your own, it helps to follow the order of an existing tileset. The sample does: its megatiles have the
-numbers of the cathedral, so you can compare the two, and a map made for one works with the other. Doors and stairs only
-work with the numbers of the original.
+The sample keeps the original cathedral's megatile numbers so maps work with either set. Keep those numbers if
+you want the game's doors and stairs to work.
 
 Export the original as a reference with [Type set to 2.5D
 MegaTile](../../getting-started/exporting.md#tilesets), and keep it next to your render.
@@ -56,7 +55,7 @@ Some sizes that work:
 | Highest point that fits in 160 pixels, above the walls | 3.4 | 133 |
 | Width of an archway | 1.35 | |
 
-A wall has to repeat every 2 units, or it doesn't join the next one. The same goes for the floor, in both directions.
+Make walls repeat every 2 units so adjacent pieces meet. Repeat the floor every 2 units on both axes.
 
 ## Building the blocks
 
@@ -274,8 +273,7 @@ pixels, like the ones of the town, set it to 128 by 288.
 
 ### How a megatile is cut
 
-The rest of this guide doesn't need this, but you do if you use another 3D program, or want to cut something by hand in
-a paint program.
+Use these dimensions to cut the render by hand or to reproduce the Blender script's crops in another program.
 
 ![Megatiles 1 and 11 as rendered, and the subtiles cut from them. The arch over the left subtile is in a special frame](../../assets/images/3d-rendering/tileset-cut.png)
 
@@ -289,8 +287,8 @@ edge. Each subtile is an area of 64 by 160 pixels, with its upper left corner he
 | Left | 0 | 16 | The left half |
 | Bottom | 32 | 32 | Nothing |
 
-Of the floor, keep the diamond at the bottom: 31 rows that are 4, 8, 12 and so on up to 64 pixels wide, and back to 4.
-Everything else becomes transparent.
+Keep the 31-row floor diamond at the bottom. Its width starts at 4 pixels, grows by 4 per row to 64, then drops
+back to 4. Make the rest of the floor transparent.
 
 - Walls that continue into the megatile behind are only kept on the diamond. By hand, erase the right half of the top
     subtile above it for a V wall, and the left half for an H wall.

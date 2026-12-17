@@ -1,12 +1,10 @@
 # Creating a Main Menu
 
-The menu is the first thing a player sees of your mod. This guide replaces its background, the logo, the symbols beside
-the selected entry, the font and the title screen. The entries and their positions are part of the game and stay the
-same.
+You can replace the main menu's background, logo, selection markers and font, as well as the separate title
+screen. The game controls the menu entries and their positions.
 
-You need a paint program such as GIMP. The images can come from anywhere. The sample is rendered from `menu.blend` in
-the [modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling), which needs Blender 5.0 or
-later.
+Use a paint program such as GIMP to prepare the images. To start from the sample, open `menu.blend` from the
+[modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling) in Blender 5.0 or later.
 
 ![The menu of the sample in a window of 1600 by 600](../../assets/images/menu/menu-in-game.png)
 
@@ -40,8 +38,8 @@ difficulty and `credits.pcx`. They work in the same way as the main menu.
 
 ## The palette
 
-The game takes the palette of a menu screen from its background. Everything on top is drawn with it too: the logo,
-the symbols and the text. So the background can't use all 256 colors for itself:
+The logo, selection markers and text share the menu background's palette. Reserve the shared entries when you
+make the background.
 
 ![The palette of the sample menu, with the part for the picture marked](../../assets/images/menu/palette.png)
 
@@ -53,8 +51,8 @@ The logo and the symbols show up on several screens, so make them from 112–239
 
 ## The background
 
-Leave the top 154 pixels to the logo. The entries are in the middle below it, so keep that area dark and without much
-contrast. The symbols are at the left and right of the middle 640 pixels.
+Reserve the top 154 pixels for the logo. Keep the area below it dark and low contrast so the menu entries are
+easy to read. The selection markers sit at either side of the central 640 pixels.
 
 On screens larger than the picture, the game fills the rest with black, so let the edges [fade
 out](../3d-rendering/rendering-a-load-screen.md#fading-out-the-edges). Paint or render the wide picture first. The

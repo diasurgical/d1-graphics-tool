@@ -1,7 +1,7 @@
 # Translating a Mod
 
-DevilutionX can be played in more than 20 languages, but it only knows the texts of the game itself. The texts of your
-mod stay in English unless the mod brings them in other languages too. This guide does that with a small script.
+DevilutionX ships translations for the base game. Supply your own translations so mod text, such as a new
+dialogue option, follows the player's language setting.
 
 ![Cain's menu in German, with the option of the mod in German as well](../../assets/images/lua/cain-german.png)
 
@@ -9,7 +9,7 @@ You need a mod with a script, see [First Steps with Lua](first-steps.md).
 
 ## The texts
 
-Put all translations in a file of their own, `mymod/lua/mods/mymod/texts.lua`:
+Create `mymod/lua/mods/mymod/texts.lua` to hold the translations and look them up.
 
 ```lua
 local i18n = require("devilutionx.i18n")
@@ -31,9 +31,9 @@ return function(text)
 end
 ```
 
-Each language has a list with the English text on the left and the translation on the right. The file returns a function
-that looks a text up in the language of the player. If your mod doesn't have it, `i18n.translate` looks in the texts of
-the game, so you don't have to translate "Club" yourself. If that doesn't have it either, the text stays in English.
+Each language table maps English strings to translations. The returned function checks the mod's translations
+for the player's language, then calls `i18n.translate` for any missing strings. That reuses game translations
+such as "Club" where available. Otherwise the English text appears.
 
 The languages go by their code: `be`, `bg`, `cs`, `da`, `de`, `el`, `es`, `et`, `fi`, `fr`, `he`, `hr`, `hu`, `it`,
 `ja`, `ko`, `pl`, `pt_BR`, `ro`, `ru`, `sv`, `tr`, `uk`, `zh_CN` and `zh_TW`. Save the file as UTF-8, or letters like ü

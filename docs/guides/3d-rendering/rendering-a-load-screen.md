@@ -1,19 +1,19 @@
 # Rendering a Load Screen
 
-This guide turns the blocks of a [tileset](rendering-a-tileset.md) into a picture of the place the player is about to
-enter. It covers setting up the scene in Blender. [Creating a Load Screen](../fonts/creating-a-load-screen.md) explains
-the files of the game and the progress bar, so read that first.
+Arrange the blocks from a [tileset](rendering-a-tileset.md) in Blender to show the area the player is about to
+enter. See [Creating a Load Screen](../fonts/creating-a-load-screen.md) for image dimensions, file formats and
+progress bar placement.
 
-You need Blender 5.0 or later, a paint program such as GIMP and, from the
-[modeling folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling), `tileset.blend`. It has the room
-below in its second scene. Select `Load screen` in the scene list at the top right of the window to see it.
+You'll need Blender 5.0 or later, a paint program such as GIMP, and `tileset.blend` from the [modeling
+folder](https://github.com/diasurgical/d1-modding-kit/tree/master/modeling). Open the file and select `Load
+screen` from the scene list at the upper right to view the sample room.
 
 ![The load screen in a window of 1600 by 600, with the progress bar at the top](../../assets/images/3d-rendering/load-screen-in-game.png)
 
 ## What to show
 
-A level's load screen usually shows the stairs down, as they are the last thing the player saw. The sample replaces
-`cutl1d`, the screen of the cathedral, so it has the stairs of the cathedral in the middle.
+The sample puts the cathedral stairs at the center of the image for `cutl1d`. Keep the main subject within the
+center crop so it remains visible at 640×480.
 
 Plan the picture around these areas:
 
@@ -86,8 +86,8 @@ same way.
 
 ## Fading out the edges
 
-On screens larger than the picture, the game fills the rest with black. A vignette that gets black at all four edges
-hides where the picture ends. The sample does it in the compositor:
+Fade all four edges to black so the picture blends into the game's margins. The sample builds the vignette in
+the Blender compositor.
 
 ![The nodes of the vignette](../../assets/images/3d-rendering/load-screen-vignette.png)
 

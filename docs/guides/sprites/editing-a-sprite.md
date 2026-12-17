@@ -1,7 +1,7 @@
 # Editing a Sprite
 
-This guide changes a sprite that already exists: single frames, whole directions, or the size of every frame. To make
-one from scratch, see [Creating a Sprite](creating-a-sprite.md). To change colors only, see [Working with TRN
+Replace individual frames, edit a direction group or resize every frame in an existing sprite. To start with new
+artwork, see [Creating a Sprite](creating-a-sprite.md). For palette swaps, see [Working with TRN
 Files](../palettes/trn-files.md).
 
 ## Before you start
@@ -47,7 +47,7 @@ The game plays the same number of frames in every direction, so do this for all 
 
 ## Groups
 
-The Sprite menu changes the groups, which are the directions of a monster or a hero.
+Use the Sprite menu to edit groups. For monsters and heroes, each group is one direction.
 
 ![The Sprite menu](../../assets/images/sprites/sprite-menu.png#only-light)
 ![The Sprite menu](../../assets/images/sprites/sprite-menu-dark.png#only-dark)
@@ -112,8 +112,8 @@ save:
 - **CL2:** always has one, whatever Include Header says.
 - **CLX:** stores the size of the frame instead.
 
-There is nothing to optimize in a sprite. Tileset > Optimize Frames is about the [frame
-encoding](../tilesets/tileset-properties.md#frame-encoding) of tilesets.
+Tileset > Optimize Frames applies to [tileset frame encodings](../tilesets/tileset-properties.md#frame-encoding)
+only.
 
 ## Saving
 

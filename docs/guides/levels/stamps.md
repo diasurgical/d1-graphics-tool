@@ -1,12 +1,11 @@
 # Stamps
 
-A stamp is a ready-made piece of a map: a wall, a pillar, stairs or a whole room. The kit has a folder of them for each
-level type. This guide shows how to place them, what their variations are, how to make your own, and how to add the
-shadows afterwards. It continues with the map of [Creating a Map](creating-a-map.md).
+Use Tile Stamps to place prebuilt walls, pillars, stairs or entire rooms. The Tiled kit has a folder of stamps
+for each level type. This example continues the cathedral from [Creating a Map](creating-a-map.md).
 
-Stamps only store which tiles to place, not how they look. If your mod changes a tileset, [export the
-tilesets](../../getting-started/mod-setup.md#setting-up-the-tiled-kit) again with the mod selected, and both the stamps
-and your maps show its graphics.
+A stamp stores tile references. If your mod changes the artwork, [export the
+tilesets](../../getting-started/mod-setup.md#setting-up-the-tiled-kit) again with your mod selected so your
+stamps and maps show the new graphics.
 
 ## Placing a stamp
 
@@ -24,13 +23,13 @@ in the game the tile is back the way it was.
 
 ## Variations
 
-A stamp with an arrow in front of it has several versions of the same piece: a wall with a crack, with blood on it, or
-plain. Each time you click, Tiled picks one at random.
+An arrow beside a stamp indicates variants. For example, a wall can be plain, cracked or bloodstained. Tiled
+chooses a variant at random each time you place the stamp.
 
 ![The variations of the Wall V stamp with their probability](../../assets/images/tiled/stamp-variations.png)
 
-The number is how often a version is picked compared to the others. Of the 21 parts of `Wall V`, the plain wall has 10.
-To change it, double-click the number.
+Each number is a relative weight. The variants of `Wall V` add up to 21, and the plain wall has weight 10.
+Double-click a weight to change it.
 
 - To make a wall less uniform, drag `Wall V` over the upper right wall of the second room. Drag again if you don't like
     the result. Stop before doors and stairs, as they would be replaced.

@@ -1,8 +1,7 @@
 # Camera and Light
 
-To make a 3D model fit in with the game's own graphics, render it from the same angle, at the same scale and in the
-same light. This page has the numbers for any 3D program. If you use Blender, start from the
-[template](#the-blender-template), which has all of it set up.
+Match the game's camera angle, scale and lighting when rendering new graphics. Use the measurements below in any
+3D program, or start with the [Blender template](#the-blender-template).
 
 ![The directions of the camera and the light, from above and from the side](../../assets/images/3d-rendering/camera-and-light.png)
 
@@ -45,7 +44,7 @@ For sprites, put the point the model stands on in the middle of the frame, 13 pi
 game's own sprites vary by a few pixels. Keep the point in the same place in every animation, or the character jumps
 when it changes from one to the next.
 
-Shift the view to get there (called lens shift, film offset or similar) rather than tilting the camera.
+Keep the camera angle fixed and move the image within the frame using lens shift or film offset.
 
 ## Light
 

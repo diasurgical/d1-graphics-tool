@@ -26,8 +26,8 @@ Compare the colors on either side of the gap in each palette.
 For levels with four palettes, the game picks one at random each time it generates a level. Some quests have their
 own palettes, such as `l3pfoul.pal` for the poisoned water supply.
 
-[Load screens](../fonts/creating-a-load-screen.md) can use all 256 entries for their own artwork, and
-[menus](../fonts/creating-a-menu.md#the-palette) 80 of them.
+[Load screens](../fonts/creating-a-load-screen.md) have a dedicated 256-color palette. [Menu
+backgrounds](../fonts/creating-a-menu.md#the-palette) have 80 entries you can change.
 
 When you [open a file](../../getting-started/opening-files.md#palettes-and-translations), the tool selects its
 palette. The Palette panel lists other matching palettes in the dropdown.
@@ -61,9 +61,9 @@ shadows near the end. Use shades from the same ramp for a single surface. Mixing
 hue as a light passes over it. See [Tileset colors](../tilesets/how-tilesets-work.md#colors) for more on building
 ramps, and [A High-Contrast Palette](high-contrast-palette.md) for a mod that changes every ramp of a level at once.
 
-To check a palette before trying it in the game, open a tileset and set **Light** below the view to a light level.
-Try a few: a good ramp darkens evenly, without changing hue. Cathedral and catacombs tilesets use Caves (L3) in the
-dropdown next to it, which has the same lighting. Light only changes the view, so exports keep the full colors.
+Open a tileset and change the **Light** level below the view. Try several levels and check whether each ramp
+darkens evenly without shifting hue. For the cathedral and catacombs, choose Caves (L3), which uses the same
+lighting. Exports keep the original palette colors.
 
 To fix an uneven ramp, double-click one of its colors in the Palette panel to select it, click **Adjust...** and turn on
 **Even steps to black**. The sliders above it change the hue, saturation and brightness of the ramp.

@@ -1,8 +1,7 @@
 # Editing DUN Files
 
-Diablo stores fixed maps such as the town and quest areas in DUN files. This guide opens one of them in
-[Tiled](https://www.mapeditor.org/), changes it and shows the result in the game: the town gets a longer wall, next to
-where a new game starts.
+Diablo stores fixed maps such as the town and quest areas in DUN files. Open the town in
+[Tiled](https://www.mapeditor.org/), extend the wall near the starting point and check the change in a new game.
 
 ![A Diablo level opened in Tiled](../../assets/images/tiled/tiled.png)
 
@@ -28,9 +27,9 @@ mods/
     - Open three tilesets first: the monsters, the objects and the one of the level. Only then open the map.
     - Have only **one** level tileset open. Close the tab of any other before you open the map.
 
-A DUN file only holds the numbers of its tiles, monsters and objects, not which tileset they are from. The kit looks
-them up in the tilesets that are open in their own tabs at the moment you open the map. Without them the map comes up
-empty, and with the tileset of another level it is made of the wrong tiles.
+A DUN file stores tile, monster and object IDs. The kit resolves them using the tileset tabs open when you load
+the map. Missing tilesets leave parts of the map empty. A tileset from another level gives the same IDs
+different artwork.
 
 1. Open `diablo.tiled-project` in Tiled. The Project view on the left lists the files of the kit.
 2. Under `tilesets`, double-click `monsters.tsx`, `objects.tsx` and the tileset of the level. For the town that is
@@ -66,7 +65,7 @@ monsters and objects can stay open.
 
 ## Making a small change
 
-A new game starts in front of the house by the river. East of it is a short piece of stone wall, which we make longer.
+Find the short stone wall east of the riverside house where the hero starts a new game.
 
 1. Zoom in on the wall with Ctrl and the mouse wheel. Hold the space bar and move the mouse to move the map.
 2. Select "Tile Layer 1" in the Layers view and pick the Stamp Brush (B).
@@ -99,8 +98,7 @@ the tilesets again. An export never overwrites a DUN file that is already there,
 
     ![The longer wall next to the hero at the start of a new game](../../assets/images/tiled/town-wall-game.png)
 
-You can't walk through the new wall either: whether a tile blocks the way is part of the tileset, so it comes along
-with the tile.
+The extended wall also blocks movement because the blocking flag comes from the tileset.
 
 Each time you change the map, save it and copy it again. If the old map still shows, check that the path in the mod is
 the same as in the `levels` folder of the kit.

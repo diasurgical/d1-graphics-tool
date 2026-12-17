@@ -1,11 +1,11 @@
 # Items and Player Graphics
 
-An item has up to three graphics: its icon in the inventory, the animation of it dropping to the ground, and the hero
-carrying it. This guide shows which file holds what, and how to replace it.
+An item can have an inventory icon, a drop animation and a version carried by the hero. These graphics use
+[shared colors](../palettes/the-palette.md#the-built-in-palette). Select `_default.pal` in the Palette panel
+before [adding or replacing frames](editing-a-sprite.md).
 
-Everything here uses the [shared colors](../palettes/the-palette.md#the-built-in-palette). Select `_default.pal` in the
-Palette panel before you add or replace frames, and see [Editing a Sprite](editing-a-sprite.md) for the commands.
-To make an item from a 3D model, see [Rendering an Item or Object](../3d-rendering/rendering-an-item.md).
+To make the icon and drop animation from a 3D model, see [Rendering an Item or
+Object](../3d-rendering/rendering-an-item.md).
 
 !!! note "DevilutionX 1.6"
     The tables mentioned below are the ones of DevilutionX's development version, which will be released as 1.6. In the

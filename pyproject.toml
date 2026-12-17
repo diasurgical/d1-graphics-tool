@@ -1,6 +1,6 @@
 [project]
 name = "d1-modding-kit-docs"
-description = "Sets up the tools for building the D1 Graphics Tool documentation"
+description = "Sets up the tools for building the Diablo Modding Kit documentation"
 requires-python = ">=3.10"
 version = "0.1.0"
 dependencies = []

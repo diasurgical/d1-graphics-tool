@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to matching the camera and light of the game in 3D renders and rendering monsters, items, objects, tilesets and load screens
 - Reference of DevilutionX's Lua API and data tables
 - Reference of the game's file formats
-- Documentation website
+- Diablo Modding Kit documentation website with modding guides and a D1GT manual
 - AppImage for Linux and MSI installer for Windows
 - macOS builds
 

@@ -1,5 +1,5 @@
 [project]
-site_name = "D1 Graphics Tool"
+site_name = "Diablo Modding Kit"
 site_url = "https://diasurgical.github.io/d1-modding-kit/"
 repo_url = "https://github.com/diasurgical/d1-modding-kit"
 repo_name = "diasurgical/d1-modding-kit"
@@ -8,13 +8,18 @@ edit_uri = "edit/master/docs/"
 nav = [
   { "Home" = "index.md" },
   { "Getting Started" = [
+    { "Setting Up for Modding" = "getting-started/mod-setup.md" },
+    { "What a Mod Can and Can't Change" = "getting-started/what-a-mod-can-change.md" },
+    { "The Demo Mod" = "guides/the-demo-mod.md" },
+  ]},
+  { "Diablo 1 Graphics Tool" = [
     { "Installation" = "getting-started/installation.md" },
     { "The Main Window" = "getting-started/main-window.md" },
     { "Opening an MPQ" = "getting-started/opening-mpq.md" },
     { "Opening Files" = "getting-started/opening-files.md" },
     { "Exporting" = "getting-started/exporting.md" },
-    { "Setting Up for Modding" = "getting-started/mod-setup.md" },
-    { "What a Mod Can and Can't Change" = "getting-started/what-a-mod-can-change.md" },
+    { "Command Line" = "reference/command-line.md" },
+    { "Game Data" = "reference/game-data.md" },
   ]},
   { "Guides" = [
     { "Fonts and UI" = [
@@ -89,20 +94,17 @@ nav = [
       { "The Debug Build" = "guides/debug-mode/debug-build.md" },
       { "Testing Mods with the Console" = "guides/debug-mode/testing-with-the-console.md" },
     ]},
-    { "The Demo Mod" = "guides/the-demo-mod.md" },
   ]},
   { "Reference" = [
     { "File Formats" = "reference/file-formats.md" },
-    { "Command Line" = "reference/command-line.md" },
     { "Data Tables" = "reference/data-tables.md" },
-    { "Game Data" = "reference/game-data.md" },
     { "Lua API" = "reference/lua-api.md" },
   ]},
-  { "Development" = [
-    { "Building from Source" = "development/building.md" },
+  { "Project" = [
     { "Contributing" = "development/contributing.md" },
+    { "Building from Source" = "development/building.md" },
+    { "Changelog" = "changelog.md" },
   ]},
-  { "Changelog" = "changelog.md" },
 ]
 
 [project.theme]
