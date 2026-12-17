@@ -959,7 +959,7 @@ int runVideo(const QCoreApplication &app)
     const QCommandLineOption noSoundOption("no-sound", "Leave out the sound of the video.");
     const QCommandLineOption fpsOption("fps", QString("Frames per second, a whole number (default: %1). For a folder, the frame rate it was rendered at.").arg(Smacker::DEFAULT_FPS), "n");
     const QCommandLineOption sizeOption("size", QString("Size of the video, multiples of 4 (default: the size of the input, scaled down to fit %1x%2). Other shapes get black borders.").arg(Smacker::DEFAULT_MAX_SIZE.width()).arg(Smacker::DEFAULT_MAX_SIZE.height()), "WxH");
-    const QCommandLineOption qualityOption("quality", QString("1 for the smallest file to 100 for the best picture (default: %1).").arg(Smacker::DEFAULT_QUALITY), "n");
+    const QCommandLineOption qualityOption("quality", QString("1 for the smallest file to 100 for the best picture (default: %1).").arg(Smacker::DEFAULT_VIDEO_QUALITY), "n");
     const QCommandLineOption noDitherOption("no-dither", "Use the closest color of the palette, instead of patterns that look like the colors in between.");
     parser.addOptions({ soundOption, noSoundOption, fpsOption, sizeOption, qualityOption, noDitherOption });
     parser.addPositionalArgument("input", "A video, or a folder with an image per frame.", "<input>");
