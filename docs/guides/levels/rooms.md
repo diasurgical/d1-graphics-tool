@@ -38,12 +38,12 @@ A room is a rectangle around its floor, and its name is the number of the room:
 
 | Room | X | Y | W | H |
 | --- | --- | --- | --- | --- |
-| 1 | 96 | 96 | 640 | 640 |
-| 2 | 736 | 96 | 640 | 640 |
+| 1 | 96 | 96 | 640 | 672 |
+| 2 | 736 | 96 | 672 | 672 |
 
 ![The two rooms, with the second one selected](../../assets/images/tiled/rooms-drawn.png)
 
-The shapes seem to end in the middle of the rock. They are right: the rock is drawn higher than the grid.
+The shapes seem to end in the rock. They are right: the walls and the rock are drawn higher than the grid.
 
 ### Where a room starts and ends
 
@@ -52,13 +52,16 @@ two upper ones:
 
 - The **upper** edges of the shape run along the foot of the walls, where the floor begins. That is the middle of the
   tile with the wall on it.
-- The **lower** edges run through the middle of the tiles of the lower walls. Where another room follows, it starts on
-  the same line.
+- The **lower** edges depend on what is in front of the wall. With rock, the room has the whole tile of the wall.
+  Otherwise the rock still hides the legs of the hero.
+- Where another room follows instead, the edge runs through the middle of the tile, and the next room starts on the same
+  line.
 
 In numbers, a tile is 64 and a subtile 32. For a room with its top corner on the tile `1, 1`:
 
 - X and Y are the position of that tile times 64, plus 32: `1 × 64 + 32 = 96`.
-- W and H are the size of the room in tiles, with the walls on both sides, minus 1, times 64: `(11 - 1) × 64 = 640`.
+- W and H are the size of the room in tiles, with the walls on both sides, minus 1, times 64: `(11 - 1) × 64 = 640`. Add
+  32 on the sides that end in rock: `640 + 32 = 672`.
 
 The most common mistake is to start at the edge of the wall instead:
 
@@ -106,7 +109,7 @@ A shape without a name is room 1. The number has to come first: `2 library` is r
     and the walls of the next room stay solid until it is opened. Through an open door or an arch the hero sees both
     rooms, and the walls of both fade.
 - **Halls and passages** are rooms too. Give each its own number.
-- **The rock** around the rooms needs no number.
+- **The rock** behind the walls needs no number, only the tiles of the walls themselves.
 
 ### Where walls can fade
 
@@ -183,7 +186,7 @@ Start the game again after each change to the map.
 | --- | --- |
 | There are no numbers | The layer isn't named `Transparency`, or the map wasn't exported again |
 | All numbers are 1 | The shapes have no name, or it doesn't start with the number |
-| A wall hides the hero | It has the number of the room in front, or none. Compare the [edges of the shape](#where-a-room-starts-and-ends) |
+| A wall hides the hero, or only the legs | It has the number of the room in front, or none. Compare the [edges of the shape](#where-a-room-starts-and-ends) |
 | A wall fades that doesn't hide anything | It has the number of the room in front of it. Move the upper edge of that shape to the foot of the wall |
 | The numbers are one subtile off | The shape was drawn without snapping. X, Y, W and H must be multiples of 32 |
 | A piece of a room has the number of another | A shape overlaps it. [Change the order](#shapes-on-top-of-each-other) |

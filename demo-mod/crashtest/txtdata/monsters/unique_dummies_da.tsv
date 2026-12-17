@@ -1,0 +1,13 @@
+type	name	trn	level	maxHp	ai	intelligence	minDamage	maxDamage	reducePlayerStrength	reducePlayerMagic	reducePlayerDexterity	reducePlayerVitality	reducePlayerMaxHP	reducePlayerMaxMana	resistance	monsterPack	customToHit	customArmorClass	talkMessage
+MT_DUMMY_PRACTICE	Gamle Savsmuld	sawdust	1	26	Zombie	2	2	6	0	0	0	0	0	0		Leashed	0	0	
+MT_MANNEQUIN	Splinternes herre	splinters	2	60	SkeletonMelee	3	4	10	0	0	0	0	0	0	RESIST_LIGHTNING	Leashed	0	0	
+MT_DUMMY_CRASH	Frontal-Harry	headon	3	90	Rhino	3	6	13	0	0	0	0	0	0	IMMUNE_LIGHTNING	Independent	0	0	
+MT_DUMMY_CHARRED	Askejakob	cinderjack	4	110	SkeletonMelee	3	7	15	0	0	0	0	0	0	IMMUNE_FIRE,RESIST_MAGIC	Leashed	0	0	
+MT_DUMMY_PORCELAIN	Lady Krakelé	crackle	6	150	Bat	3	9	18	0	0	0	0	0	0	RESIST_MAGIC,RESIST_FIRE	Independent	0	0	
+MT_DUMMY_PAINTED	Andet lag	secondcoat	7	200	SkeletonMelee	3	10	20	0	0	0	0	0	0	RESIST_LIGHTNING,RESIST_FIRE	Leashed	0	0	
+MT_DUMMY_IRON	Jernside den Ubøjelige	ironside	9	340	Fat	3	14	28	0	0	0	0	0	0	RESIST_FIRE,RESIST_MAGIC,RESIST_LIGHTNING	Leashed	0	0	
+MT_DUMMY_HOLLOW	Ingen hjemme	nobody	10	280	Sneak	3	14	28	0	0	0	0	0	0	IMMUNE_MAGIC,RESIST_LIGHTNING	Independent	0	0	
+MT_DUMMY_EMBER	Ulmehjerte	smoulderheart	11	380	Succubus	3	16	30	0	0	0	0	0	0	IMMUNE_FIRE,RESIST_MAGIC	Leashed	0	0	
+MT_DUMMY_LACQUERED	Den ferniserede konge	varnished	12	480	Butcher	3	20	36	0	0	0	0	0	0	RESIST_FIRE,RESIST_LIGHTNING	Leashed	0	0	
+MT_DUMMY_GILDED	Bladguld den Forfængelige	goldleaf	14	560	SkeletonMelee	3	24	42	0	0	0	0	0	0	RESIST_MAGIC,RESIST_LIGHTNING,RESIST_FIRE	Independent	0	0	
+MT_DUMMY_EBONY	Bedstefar Ibenholt	grandfather	15	520	Counselor	3	26	46	0	0	0	0	0	0	IMMUNE_FIRE,RESIST_MAGIC	Leashed	0	0	

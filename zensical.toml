@@ -89,6 +89,7 @@ nav = [
       { "The Debug Build" = "guides/debug-mode/debug-build.md" },
       { "Testing Mods with the Console" = "guides/debug-mode/testing-with-the-console.md" },
     ]},
+    { "The Demo Mod" = "guides/the-demo-mod.md" },
   ]},
   { "Reference" = [
     { "File Formats" = "reference/file-formats.md" },

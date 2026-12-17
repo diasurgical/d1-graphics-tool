@@ -121,7 +121,10 @@ The example is the Templar, a warrior who knows a holy spell.
 4. The class looks like a warrior, with `classPath` `warrior` and `classChar` `w` in `sprites.tsv`. To tell them
     apart, set `trn` to `templar` and make the [TRN file](../palettes/trn-files.md) `mymod/plrgfx/templar.trn`. For
     graphics of its own, see [Heroes](../sprites/items-and-players.md#heroes).
-5. Make `mymod/txtdata/classes/myclasses.tsv`, with tabs between the columns:
+5. A class with the graphics of the warrior also needs two other values in `animations.tsv`: `8` for `idleFrames` and `15`
+    for `deathFrames`. He has fewer frames with a bow, and when he dies in medium or heavy armor. The game only knows that
+    for the warrior himself, a new class would get distorted frames.
+6. Make `mymod/txtdata/classes/myclasses.tsv`, with tabs between the columns:
 
     ```text
     className	folderName	portrait	inv
@@ -131,7 +134,7 @@ The example is the Templar, a warrior who knows a holy spell.
     `portrait` is the picture in the menu: 0 is the warrior, 1 the rogue and 2 the sorcerer. `inv` is the background of
     the inventory, in `data/inv`: `inv`, `inv_rog` or `inv_sor`.
 
-6. Load it in `mymod/lua/mods/mymod/init.lua`:
+7. Load it in `mymod/lua/mods/mymod/init.lua`:
 
     ```lua
     local events = require("devilutionx.events")
@@ -151,6 +154,9 @@ Some things are tied to the classes of the game and can't be given to a new one:
     half as good with bows.
 - The barbarian's strength with axes and the wide swings of some Hellfire classes, and the monk's fighting without
     weapons.
+
+To take a class of the game out of the menu, set its `classAvailabilityFlags` to `Hellfire`. Leave at least two classes in
+the menu: with a single one, DevilutionX crashes after you enter the name of a new hero.
 
 !!! warning "Saved heroes"
     A hero is saved with the number of the class, not its name. If the mod is off, or another mod that adds classes comes

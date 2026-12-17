@@ -62,6 +62,9 @@ releases/temp/*
 
 /build
 
+# Drawn by demo-mod/source/scripts/maps.py
+/demo-mod/source/maps/tilesets/crashtest.png
+
 # Documentation site
 /site/
 /.venv/

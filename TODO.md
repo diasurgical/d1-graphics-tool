@@ -9,8 +9,8 @@ its tilesets, so the two should live and be released together. This repository k
 
 ### Guides for a full mod
 
-What the docs still lack to make a whole mod. Add each guide to the nav in `zensical.toml`. Keep every example asset and
-its source files, they go into the [demo mod](#demo-mod).
+What the docs still lack to make a whole mod. Add each guide to the nav in `zensical.toml`, and its example to the
+[demo mod](demo-mod/README.md).
 
 #### Text and quests
 
@@ -19,15 +19,13 @@ its source files, they go into the [demo mod](#demo-mod).
     - Blocked by a fix in DevilutionX: with `None` as the sound of a speech, `PlaySFX` and `GetSFXLength` read outside the
       sound table. They should return early, the text then scrolls at the speed for speeches without sound.
 
-### Demo mod
+### Fixes in DevilutionX
 
-The last step, when the guides above are done: one small mod made of the example assets of all the guides. It shows the
-new things instead of adding them to the old ones.
-
-- Put the parts together. The dummies and clubs take the place of the example monster and item of the guides, and the
-  numbers of the items can't change after the first release.
-- Give it at least one map of its own, see [Using a Map](docs/guides/levels/using-a-map.md).
-- Pack it as an MPQ and offer it for download at the end of a guide that goes through the mod from start to finish,
-  including versions, save games and sharing it.
-- Offer the source files as well: the Blender files, sheets, mixed sounds, maps, data tables and scripts.
-- Make sure it has no files from the original game, and list the source and license of everything that isn't our own.
+- Crash after naming a new hero when only one class is in the menu. `SelheroNameSelect` calls `SelheroLoadSelect(1)`,
+  which reads the second entry of `vecSelHeroDlgItems`, and that list then only holds the one class.
+    - Afterwards: remove the advice to leave at least two classes in the menu from the guide on
+      [classes and spells](docs/guides/data/classes-and-spells.md).
+- Distorted frames for a new class with the graphics of the warrior. `SetPlrAnims` only lowers the idle frames with a bow
+  to 8, and the death frames in medium and heavy armor to 15, for `HeroClass::Warrior` and `HeroClass::Barbarian`.
+    - Afterwards: set `idleFrames` back to 10 and `deathFrames` to 20 in `animations.tsv` of the Templar in the demo mod,
+      and remove the step about it from the guide on [classes and spells](docs/guides/data/classes-and-spells.md).

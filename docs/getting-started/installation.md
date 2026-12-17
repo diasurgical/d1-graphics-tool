@@ -11,6 +11,7 @@ Download the latest build from the [releases page](https://github.com/diasurgica
 | Debian / Ubuntu | `D1GraphicsTool-Linux-x64.deb` | Needs Ubuntu 22.04 or newer |
 | macOS | `D1GraphicsTool-macOS.dmg` | Universal build for Apple Silicon and Intel, macOS 12 or newer |
 | Tiled kit | `D1GraphicsTool-Tiled-Kit.zip` | For editing levels, see [Setting Up for Modding](mod-setup.md#setting-up-the-tiled-kit) |
+| Demo mod | `crashtest.mpq` | A mod made with all the guides, see [The Demo Mod](../guides/the-demo-mod.md) |
 
 To build the tool yourself, see [Building from Source](../development/building.md).
 

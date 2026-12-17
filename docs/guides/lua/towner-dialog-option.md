@@ -86,7 +86,8 @@ Hellfire's `FARMER`, `GIRL`, `JERSEY`, `DEFILER`, `NAKRUL`, `CORNSTN`, `GRAVE`, 
 - **Add options when the script runs,** not in an event. The game removes all of them when mods are reloaded, and the
     script adds them again.
 - **Several options** for one towner are shown in the order they were added. A menu has room for a few more lines;
-    options that don't fit are left out, with a warning in the log. A hidden option still takes up its line.
+    options that don't fit are left out, with a warning in the log. A hidden option still takes up its line. Griswold's
+    menu is already full, so he can't have any.
 - **In multiplayer,** the functions run only on the computer of the player who talks to the towner. Changes to that
     player, like restoring mana, are seen by the others as the game sends them, but anything else stays on that
     computer.

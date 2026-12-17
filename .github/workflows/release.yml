@@ -198,9 +198,35 @@ jobs:
           name: D1GraphicsTool-Tiled-Kit
           path: D1GraphicsTool-Tiled-Kit.zip
 
+  demo-mod:
+    name: Package the demo mod
+    # Packed with the tool itself, so it has to be built first.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.RELEASE_TAG }}
+
+      - name: Install dependencies
+        run: sudo apt-get update && sudo apt-get install -y cmake qt6-base-dev libgl1-mesa-dev ffmpeg python3-numpy python3-pil
+
+      - name: Build
+        run: |
+          cmake -S. -Bbuild -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j $(nproc)
+
+      - name: Package
+        run: python3 demo-mod/source/scripts/build.py build/D1GraphicsTool dist
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: crashtest
+          path: dist/crashtest.mpq
+
   release:
     name: Attach assets to draft
-    needs: [linux, windows, macos, tiled-kit]
+    needs: [linux, windows, macos, tiled-kit, demo-mod]
     runs-on: ubuntu-latest
     steps:
       - name: Download all artifacts

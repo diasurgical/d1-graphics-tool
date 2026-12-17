@@ -140,6 +140,17 @@ Choose this one for a map of your own. Nothing in it is fixed but the entrance:
     rest.
 - The quest is done when all monsters are dead. So place at least one, and none that the hero can't reach. Without
     monsters the quest is done as soon as the hero walks in.
+- A skeleton can hide in a plain barrel or a sarcophagus, and it counts too. The hero then has to open them all to
+    finish the quest. Leave them out if you don't want that. Explosive barrels are always empty.
+
+The map can also be part of the cathedral: set `qlvlt` of the quest in
+[`quests/questdat.tsv`](../data/quests.md#what-you-can-change) to `DTYPE_CATHEDRAL`, and draw it with that tileset. It
+then has to be 40 × 40 tiles without empty ones, as the game fills what is left with a tile of the caves. The colors
+still come from `l3data/l3pfoul.pal`, and from `l3pwater.pal` once the water is clean, so both have to fit the tileset.
+The tooltip "Back to Level 2" only shows on the stairs of the caves.
+
+When the last monster dies, the game moves colors 1 to 31 of the palette two places. Walls that use those colors get
+bright specks in the dark until the hero comes back. A tileset of your own can avoid that by leaving them out.
 
 ### The other three
 

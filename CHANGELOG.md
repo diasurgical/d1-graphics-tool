@@ -44,6 +44,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Guides to monster sounds, replacing the music and replacing the intro
 - Guides to changing and adding monsters, items, classes, spells and quests
 - Overview of what a mod can and can't change
+- Demo mod with an example of nearly everything in the guides, its source files and a guide that goes through it
 - Guides to matching the camera and light of the game in 3D renders and rendering monsters, items, objects, tilesets and load screens
 - Reference of DevilutionX's Lua API and data tables
 - Reference of the game's file formats

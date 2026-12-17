@@ -22,7 +22,8 @@ The quests are in `quests/questdat.tsv`. Copy
 | `bookOrder` | Its place in the quest log, from low to high |
 | `qdmsg` | The speech the quest log plays. Many quests change it along the way |
 
-Leave the other columns as they are.
+Leave the other columns as they are. Only `qlvlt` can change, for [a map of your
+own](../levels/using-a-map.md#the-poisoned-water-supply) in the Poisoned Water Supply.
 
 How a quest plays out is part of the game: who starts it, what you have to do and what you get. What you can change
 around it is in other tables:
@@ -47,6 +48,15 @@ Find the row that ends in `The Magic Rock`, and change two values:
 | --- | --- | --- |
 | `qdlvl` | `5` | `7` |
 | `qlstr` | `The Magic Rock` | `The Fallen Star` |
+
+The stand the rock lies on is only loaded on level 5. Copy
+[`objects/objdat.tsv`](https://github.com/diasurgical/devilutionX/blob/master/assets/txtdata/objects/objdat.tsv) to
+`mymod/txtdata/objects/` as well, and change the row of `OBJ_STAND`:
+
+| Column | Before | After |
+| --- | --- | --- |
+| `minLevel` | `5` | `7` |
+| `maxLevel` | `5` | `7` |
 
 Enable the mod and start a new game. The rock now lies on level 7, and the quest log has the new name. The item is still
 called Magic Rock, until you change its `name` in `itemdat.tsv` too.
@@ -78,6 +88,8 @@ Leave Archbishop Lazarus, Diablo and the quests of Hellfire where they are, as t
     out at random, but players can turn that off, so it isn't enough that the two rarely meet.
 - **Some monsters have to move along.** For Gharbad, Zhar, Ogden's Sign (Snotspill), Lachdanan and the Warlord of Blood,
     set `level` in `unique_monstdat.tsv` to the same level. Without it the monster isn't there.
+- **Two objects have to move along.** For The Magic Rock that is `OBJ_STAND`, as in the example above, and for The
+    Chamber of Bone the book that opens it, `OBJ_BOOK2R`.
 - **The towners don't follow.** They start to ask for help once you have been on a certain level, and those levels are
     fixed:
 
@@ -92,7 +104,13 @@ Leave Archbishop Lazarus, Diablo and the quests of Hellfire where they are, as t
 - **Check the speeches.** Some name the level, such as Ogden's "entombed three levels below" about King Leoric.
 - **Lachdanan's Golden Elixir** is always one level below him.
 
-You can't turn a quest off. On a level that doesn't exist, it can't be found, but the towners still ask for it.
+## Leaving out a quest
+
+Put a quest on a level that doesn't exist, such as `25`, and it can't be found. Do the same with `qdmultlvl` if it isn't
+`-1`. This is enough for the quests that start in the dungeon: Gharbad, Zhar, Valor, Halls of the Blind, The Chamber of
+Bone, Black Mushroom, Warlord of Blood and Lachdanan. For The Butcher, also take the wounded townsman out of
+[`towners/towners.tsv`](../../reference/data-tables.md#towners). The other quests start with a towner, who still asks for
+help.
 
 ## Trying it
 
