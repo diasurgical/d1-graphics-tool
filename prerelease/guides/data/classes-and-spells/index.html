@@ -2678,6 +2678,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../the-demo-mod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Demo Mod
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3498,6 +3525,9 @@ monster, and 10 percent more for each one below.</p>
     apart, set <code>trn</code> to <code>templar</code> and make the <a href="../../palettes/trn-files/">TRN file</a> <code>mymod/plrgfx/templar.trn</code>. For
     graphics of its own, see <a href="../../sprites/items-and-players/#heroes">Heroes</a>.</p>
 </li>
+<li>A class with the graphics of the warrior also needs two other values in <code>animations.tsv</code>: <code>8</code> for <code>idleFrames</code> and <code>15</code>
+    for <code>deathFrames</code>. He has fewer frames with a bow, and when he dies in medium or heavy armor. The game only knows that
+    for the warrior himself, a new class would get distorted frames.</li>
 <li>
 <p>Make <code>mymod/txtdata/classes/myclasses.tsv</code>, with tabs between the columns:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>className   folderName  portrait    inv
@@ -3526,6 +3556,8 @@ the voice of another.</p>
 <li>The barbarian's strength with axes and the wide swings of some Hellfire classes, and the monk's fighting without
     weapons.</li>
 </ul>
+<p>To take a class of the game out of the menu, set its <code>classAvailabilityFlags</code> to <code>Hellfire</code>. Leave at least two classes in
+the menu: with a single one, DevilutionX crashes after you enter the name of a new hero.</p>
 <div class="admonition warning">
 <p class="admonition-title">Saved heroes</p>
 <p>A hero is saved with the number of the class, not its name. If the mod is off, or another mod that adds classes comes

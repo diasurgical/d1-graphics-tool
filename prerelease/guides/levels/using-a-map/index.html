@@ -2711,6 +2711,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../the-demo-mod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Demo Mod
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3497,7 +3524,16 @@ catacombs for the Chamber of Bone and the cathedral for the other two.</p>
     rest.</li>
 <li>The quest is done when all monsters are dead. So place at least one, and none that the hero can't reach. Without
     monsters the quest is done as soon as the hero walks in.</li>
+<li>A skeleton can hide in a plain barrel or a sarcophagus, and it counts too. The hero then has to open them all to
+    finish the quest. Leave them out if you don't want that. Explosive barrels are always empty.</li>
 </ul>
+<p>The map can also be part of the cathedral: set <code>qlvlt</code> of the quest in
+<a href="../../data/quests/#what-you-can-change"><code>quests/questdat.tsv</code></a> to <code>DTYPE_CATHEDRAL</code>, and draw it with that tileset. It
+then has to be 40 × 40 tiles without empty ones, as the game fills what is left with a tile of the caves. The colors
+still come from <code>l3data/l3pfoul.pal</code>, and from <code>l3pwater.pal</code> once the water is clean, so both have to fit the tileset.
+The tooltip "Back to Level 2" only shows on the stairs of the caves.</p>
+<p>When the last monster dies, the game moves colors 1 to 31 of the palette two places. Walls that use those colors get
+bright specks in the dark until the hero comes back. A tileset of your own can avoid that by leaving them out.</p>
 <h3 id="the-other-three">The other three<a class="headerlink" href="#the-other-three" title="Permanent link">&para;</a></h3>
 <p>These have rooms that open when the hero pulls a lever, breaks a crucifix or reads a book. The game has the position of
 everything that belongs to this in its code. So change them, but don't replace them:</p>

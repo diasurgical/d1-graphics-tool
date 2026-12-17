@@ -2706,6 +2706,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../the-demo-mod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Demo Mod
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3291,32 +3318,35 @@ for each room.</p>
 <td>96</td>
 <td>96</td>
 <td>640</td>
-<td>640</td>
+<td>672</td>
 </tr>
 <tr>
 <td>2</td>
 <td>736</td>
 <td>96</td>
-<td>640</td>
-<td>640</td>
+<td>672</td>
+<td>672</td>
 </tr>
 </tbody>
 </table>
 <p><img alt="The two rooms, with the second one selected" src="../../../assets/images/tiled/rooms-drawn.png" /></p>
-<p>The shapes seem to end in the middle of the rock. They are right: the rock is drawn higher than the grid.</p>
+<p>The shapes seem to end in the rock. They are right: the walls and the rock are drawn higher than the grid.</p>
 <h3 id="where-a-room-starts-and-ends">Where a room starts and ends<a class="headerlink" href="#where-a-room-starts-and-ends" title="Permanent link">&para;</a></h3>
 <p>A wall takes the number of the room <strong>behind</strong> it, the one it would hide. So a room has its two lower walls, but not its
 two upper ones:</p>
 <ul>
 <li>The <strong>upper</strong> edges of the shape run along the foot of the walls, where the floor begins. That is the middle of the
   tile with the wall on it.</li>
-<li>The <strong>lower</strong> edges run through the middle of the tiles of the lower walls. Where another room follows, it starts on
-  the same line.</li>
+<li>The <strong>lower</strong> edges depend on what is in front of the wall. With rock, the room has the whole tile of the wall.
+  Otherwise the rock still hides the legs of the hero.</li>
+<li>Where another room follows instead, the edge runs through the middle of the tile, and the next room starts on the same
+  line.</li>
 </ul>
 <p>In numbers, a tile is 64 and a subtile 32. For a room with its top corner on the tile <code>1, 1</code>:</p>
 <ul>
 <li>X and Y are the position of that tile times 64, plus 32: <code>1 × 64 + 32 = 96</code>.</li>
-<li>W and H are the size of the room in tiles, with the walls on both sides, minus 1, times 64: <code>(11 - 1) × 64 = 640</code>.</li>
+<li>W and H are the size of the room in tiles, with the walls on both sides, minus 1, times 64: <code>(11 - 1) × 64 = 640</code>. Add
+  32 on the sides that end in rock: <code>640 + 32 = 672</code>.</li>
 </ul>
 <p>The most common mistake is to start at the edge of the wall instead:</p>
 <p><img alt="The second room starts at the foot of the wall on the left, and in the wall on the right" src="../../../assets/images/tiled/rooms-wall.png" /></p>
@@ -3374,7 +3404,7 @@ higher number.</p>
     and the walls of the next room stay solid until it is opened. Through an open door or an arch the hero sees both
     rooms, and the walls of both fade.</li>
 <li><strong>Halls and passages</strong> are rooms too. Give each its own number.</li>
-<li><strong>The rock</strong> around the rooms needs no number.</li>
+<li><strong>The rock</strong> behind the walls needs no number, only the tiles of the walls themselves.</li>
 </ul>
 <h3 id="where-walls-can-fade">Where walls can fade<a class="headerlink" href="#where-walls-can-fade" title="Permanent link">&para;</a></h3>
 <p>A wall also needs the flag <a href="../../tilesets/tileset-properties/">Transparent</a> in its tileset. The cathedral, the
@@ -3527,7 +3557,7 @@ wall, so it should be faded.</p>
 <td>The shapes have no name, or it doesn't start with the number</td>
 </tr>
 <tr>
-<td>A wall hides the hero</td>
+<td>A wall hides the hero, or only the legs</td>
 <td>It has the number of the room in front, or none. Compare the <a href="#where-a-room-starts-and-ends">edges of the shape</a></td>
 </tr>
 <tr>

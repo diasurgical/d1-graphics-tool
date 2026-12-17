@@ -1903,6 +1903,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#leaving-out-a-quest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Leaving out a quest
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#trying-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -2611,6 +2622,33 @@
 
                 
               
+                
+                  
+  
+  
+  
+  
+    <li class="md-nav__item">
+      <a href="../../the-demo-mod/" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  The Demo Mod
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+                
+              
             </ul>
           </nav>
         
@@ -3016,6 +3054,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#leaving-out-a-quest" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Leaving out a quest
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#trying-it" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -3096,7 +3145,8 @@ can't be added, but a script can make <a href="../../lua/creating-a-task/">a sma
 </tr>
 </tbody>
 </table>
-<p>Leave the other columns as they are.</p>
+<p>Leave the other columns as they are. Only <code>qlvlt</code> can change, for <a href="../../levels/using-a-map/#the-poisoned-water-supply">a map of your
+own</a> in the Poisoned Water Supply.</p>
 <p>How a quest plays out is part of the game: who starts it, what you have to do and what you get. What you can change
 around it is in other tables:</p>
 <ul>
@@ -3131,6 +3181,30 @@ moves it from level 5 to level 7.</p>
 <td><code>qlstr</code></td>
 <td><code>The Magic Rock</code></td>
 <td><code>The Fallen Star</code></td>
+</tr>
+</tbody>
+</table>
+<p>The stand the rock lies on is only loaded on level 5. Copy
+<a href="https://github.com/diasurgical/devilutionX/blob/master/assets/txtdata/objects/objdat.tsv"><code>objects/objdat.tsv</code></a> to
+<code>mymod/txtdata/objects/</code> as well, and change the row of <code>OBJ_STAND</code>:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Before</th>
+<th>After</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>minLevel</code></td>
+<td><code>5</code></td>
+<td><code>7</code></td>
+</tr>
+<tr>
+<td><code>maxLevel</code></td>
+<td><code>5</code></td>
+<td><code>7</code></td>
 </tr>
 </tbody>
 </table>
@@ -3240,6 +3314,8 @@ called Magic Rock, until you change its <code>name</code> in <code>itemdat.tsv</
     out at random, but players can turn that off, so it isn't enough that the two rarely meet.</li>
 <li><strong>Some monsters have to move along.</strong> For Gharbad, Zhar, Ogden's Sign (Snotspill), Lachdanan and the Warlord of Blood,
     set <code>level</code> in <code>unique_monstdat.tsv</code> to the same level. Without it the monster isn't there.</li>
+<li><strong>Two objects have to move along.</strong> For The Magic Rock that is <code>OBJ_STAND</code>, as in the example above, and for The
+    Chamber of Bone the book that opens it, <code>OBJ_BOOK2R</code>.</li>
 <li>
 <p><strong>The towners don't follow.</strong> They start to ask for help once you have been on a certain level, and those levels are
     fixed:</p>
@@ -3279,7 +3355,12 @@ called Magic Rock, until you change its <code>name</code> in <code>itemdat.tsv</
 </li>
 <li><strong>Lachdanan's Golden Elixir</strong> is always one level below him.</li>
 </ul>
-<p>You can't turn a quest off. On a level that doesn't exist, it can't be found, but the towners still ask for it.</p>
+<h2 id="leaving-out-a-quest">Leaving out a quest<a class="headerlink" href="#leaving-out-a-quest" title="Permanent link">&para;</a></h2>
+<p>Put a quest on a level that doesn't exist, such as <code>25</code>, and it can't be found. Do the same with <code>qdmultlvl</code> if it isn't
+<code>-1</code>. This is enough for the quests that start in the dungeon: Gharbad, Zhar, Valor, Halls of the Blind, The Chamber of
+Bone, Black Mushroom, Warlord of Blood and Lachdanan. For The Butcher, also take the wounded townsman out of
+<a href="../../../reference/data-tables/#towners"><code>towners/towners.tsv</code></a>. The other quests start with a towner, who still asks for
+help.</p>
 <h2 id="trying-it">Trying it<a class="headerlink" href="#trying-it" title="Permanent link">&para;</a></h2>
 <p>The levels of the quests are in the saved game, so start a new one to see a quest move. A new name shows in old games as
 well.</p>
